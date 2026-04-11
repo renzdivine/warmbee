@@ -1,17 +1,31 @@
-﻿WarmBee 🐝
+🐝 WarmBee
 
-A dual-interface mobile health companion bridging the gap between elderly users and their remote family caregivers.
+Bridging distance with care — a dual-interface mobile health companion for elderly users and their remote family caregivers.
 
-WarmBee connects aging individuals with their distant loved ones through two paired interfaces — an elder-facing app with large buttons, pill photo ID, medication reminders, and one-tap SOS with GPS; and a caregiver dashboard for remotely scheduling medications, tracking dose consistency, managing appointments, and receiving missed-dose alerts. Families link accounts via a 6-digit code, enabling multiple co-managers to stay informed in real time. A Daily Affirmations module lets caregivers send personal morning messages to their elders, keeping emotional bonds strong across any distance.
-Key Features
 
-💊 Medication scheduling, reminders & stock monitoring
-📅 Appointment tracking with caregiver alerts
-🗓️ Color-coded dose consistency calendar
-📸 Pill photo identification
-🆘 One-tap emergency SOS with GPS location sharing
-💛 Daily Affirmations from family to elder
-🔗 6-digit account linking for multiple co-managers
-♿ Elder-accessible UI with large action buttons
+📖 Overview
+WarmBee is a mobile health companion application designed to address the growing challenge of remote eldercare. As elderly parents and adult children become increasingly separated by urbanization, labor migration, and overseas work, WarmBee bridges the gap by pairing an elder-accessible interface with a caregiver dashboard — keeping families connected, informed, and prepared.
 
-Empowering remote caregiving. Sustaining family bonds.
+✨ Features
+👴 Elder Interface
+Large-button, accessibility-first UI with medication reminders and pill photo identification. Includes a color-coded dose consistency calendar, medication stock monitoring, one-tap emergency SOS with real-time GPS location sharing, and Daily Affirmations from family members each morning.
+👨‍👩‍👧 Caregiver Dashboard
+Remote medication schedule configuration with dose consistency monitoring and history. Supports appointment tracking, missed-dose and emergency alerts, a Daily Affirmations composer, and a real-time health activity feed.
+🔗 Account Linking
+Accounts are connected via a simple 6-digit code, with support for multiple co-managers per elder account.
+
+🎯 Problem It Solves
+Elderly individuals are particularly vulnerable to medication inconsistency due to age-related memory decline. Existing apps fail to simultaneously serve elder accessibility needs and structured remote caregiving. WarmBee addresses both in a single, unified system.
+
+💛 Daily Affirmations
+Co-managers can compose personal messages that are displayed to the elder each morning — sustaining emotional connection and psychological wellbeing across any distance.
+
+🆘 Emergency Preparedness
+A one-tap SOS button immediately alerts all linked co-managers with the elder's live GPS location, enabling rapid response regardless of physical distance.
+
+👥 Team
+
+BSIT 2A
+HAYAG, ELISHA JESSEL P.
+BAÑARES, IA KASSANDRA P.
+DELA CRUZ, JHON ERICH
