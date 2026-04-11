@@ -9,21 +9,21 @@ WarmBee is a mobile health companion application designed to address the growing
 ✨ Features
 👴 Elder Interface
 
-Large-button, accessibility-first UI
-Medication reminders with pill photo identification
-One-tap emergency SOS with real-time GPS location sharing
-Color-coded dose consistency calendar
-Medication stock monitoring
-Daily Affirmations from family members each morning
+-Large-button, accessibility-first UI
+-Medication reminders with pill photo identification
+-One-tap emergency SOS with real-time GPS location sharing
+-Color-coded dose consistency calendar
+-Medication stock monitoring
+-Daily Affirmations from family members each morning
 
 👨‍👩‍👧 Caregiver Dashboard
 
-Remote medication schedule configuration
-Dose consistency monitoring and history
-Appointment tracking and management
-Missed-dose and emergency alerts
-Daily Affirmations composer
-Real-time health activity feed
+-Remote medication schedule configuration
+-Dose consistency monitoring and history
+-Appointment tracking and management
+-Missed-dose and emergency alerts
+-Daily Affirmations composer
+-Real-time health activity feed
 
 🔗 Account Linking
 
