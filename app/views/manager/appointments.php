@@ -1,0 +1,164 @@
+<?php $pageTitle = 'Appointments'; ?>
+<?php require __DIR__ . '/../partials/head.php'; ?>
+<?php require __DIR__ . '/../partials/icons.php'; ?>
+<?php
+$activeTab   = 'appointments';
+$managerName = htmlspecialchars($manager['cm_FullName'] ?? $_SESSION['user_name'] ?? 'Manager');
+$elderFull   = $elder ? trim(($elder['user_FirstName'] ?? '') . ' ' . ($elder['user_LastName'] ?? '')) : 'No Elder Linked';
+$elderName   = htmlspecialchars($elderFull);
+?>
+<div id="managerApp" style="display:block;">
+  <?php include __DIR__ . '/nav.php'; ?>
+  <div class="mgr-shell">
+    <div class="mgr-side-overlay" id="mgrSideOverlay" onclick="closeMgrSidenav()"></div>
+    <?php include __DIR__ . '/sidenav.php'; ?>
+    <div class="mgr-main">
+      <?php if (!empty($flash)): ?><div id="serverFlash" data-type="<?= $flash['type'] ?>" data-msg="<?= htmlspecialchars($flash['msg']) ?>"></div><?php endif; ?>
+      <div class="page active">
+        <div class="page-title-bar">
+          <div class="h2">Appointments</div>
+          <div class="small text-muted mt-6">Manage upcoming doctor visits for <?= $elderName ?></div>
+        </div>
+        <?php if (!$elder): ?>
+          <div class="alert alert-warn mb-14">
+            <svg class="icon icon-sm" style="flex-shrink:0;"><use href="#icon-alert-triangle"/></svg>
+            <div>No elder linked to your account. Link an elder first to manage appointments.</div>
+          </div>
+        <?php else: ?>
+        <div class="flex-between mb-14">
+          <div class="small text-muted"><?= count($upcoming) ?> upcoming · <?= count($past) ?> past</div>
+          <button class="btn btn-brand" onclick="document.getElementById('addApptModal').classList.remove('hidden')">
+            <svg class="icon icon-sm"><use href="#icon-plus"/></svg> Add Appointment
+          </button>
+        </div>
+        <?php if (empty($upcoming)): ?>
+          <div class="card card-p" style="text-align:center;padding:32px;margin-bottom:18px;">
+            <svg class="icon icon-xl" style="color:var(--muted);margin-bottom:10px;"><use href="#icon-calendar"/></svg>
+            <div class="small text-muted">No upcoming appointments.</div>
+          </div>
+        <?php else: ?>
+        <?php foreach ($upcoming as $a): ?>
+        <div class="appt-item" style="margin-bottom:12px;">
+          <div class="appt-date">
+            <div class="appt-month"><?= date('M', strtotime($a['apm_DateTime'])) ?></div>
+            <div class="appt-day"><?= date('j', strtotime($a['apm_DateTime'])) ?></div>
+          </div>
+          <div style="flex:1;">
+            <div class="h3"><?= htmlspecialchars($a['apm_DoctorName']) ?></div>
+            <div class="small text-muted"><?= date('g:i A', strtotime($a['apm_DateTime'])) ?></div>
+            <?php if ($a['apm_Location']): ?><div class="tiny text-muted mt-6"><svg class="icon icon-sm"><use href="#icon-map-pin"/></svg> <?= htmlspecialchars($a['apm_Location']) ?></div><?php endif; ?>
+            <?php if ($a['apm_ClinicalNotes']): ?><div class="tiny text-muted mt-6" style="font-style:italic;"><?= htmlspecialchars($a['apm_ClinicalNotes']) ?></div><?php endif; ?>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
+            <button class="btn btn-ghost btn-sm" onclick='openEditApptModal(<?= json_encode([
+              "id"       => $a["apm_id"],
+              "doctor"   => $a["apm_DoctorName"],
+              "datetime" => date("Y-m-d\TH:i", strtotime($a["apm_DateTime"])),
+              "location" => $a["apm_Location"],
+              "notes"    => $a["apm_ClinicalNotes"],
+            ], JSON_HEX_APOS) ?>)'>
+              <svg class="icon icon-sm"><use href="#icon-edit"/></svg> Edit
+            </button>
+            <form method="POST" action="index.php?page=manager&tab=appointments" onsubmit="return confirm('Delete this appointment?')">
+              <input type="hidden" name="_action" value="delete">
+              <input type="hidden" name="id" value="<?= $a['apm_id'] ?>">
+              <button type="submit" class="btn btn-sm" style="background:var(--red-l);color:var(--red);border:1.5px solid var(--red);">
+                <svg class="icon icon-sm"><use href="#icon-trash"/></svg> Remove
+              </button>
+            </form>
+          </div>
+        </div>
+        <?php endforeach; ?>
+        <?php endif; ?>
+        <?php if (!empty($past)): ?>
+        <div class="divider" style="margin:24px 0;"></div>
+        <div class="flex-between mb-14"><div class="h3">Past Appointments &amp; Notes</div><span class="badge badge-neutral"><?= count($past) ?> records</span></div>
+        <div class="card">
+          <div style="padding:0;">
+            <?php foreach ($past as $i => $a): ?>
+            <div style="display:flex;align-items:flex-start;gap:14px;padding:14px 20px;<?= $i < count($past)-1 ? 'border-bottom:1.5px solid var(--rule);' : '' ?>">
+              <div style="background:var(--canvas-2);color:var(--muted);border-radius:var(--r-md);padding:8px 12px;text-align:center;flex-shrink:0;min-width:52px;">
+                <div class="tiny fw-800" style="text-transform:uppercase;"><?= date('M', strtotime($a['apm_DateTime'])) ?></div>
+                <div style="font-size:1.3rem;font-weight:900;line-height:1;font-family:'DM Mono',monospace;"><?= date('j', strtotime($a['apm_DateTime'])) ?></div>
+              </div>
+              <div style="flex:1;">
+                <div class="small fw-700"><?= htmlspecialchars($a['apm_DoctorName']) ?></div>
+                <div class="tiny text-muted mt-6"><?= date('g:i A', strtotime($a['apm_DateTime'])) ?><?= $a['apm_Location'] ? ' · ' . htmlspecialchars($a['apm_Location']) : '' ?></div>
+                <?php if ($a['apm_ClinicalNotes']): ?>
+                <div class="tiny text-muted mt-6" style="font-style:italic;">Notes: <?= htmlspecialchars($a['apm_ClinicalNotes']) ?></div>
+                <?php endif; ?>
+              </div>
+              <span class="badge badge-neutral">Done</span>
+            </div>
+            <?php endforeach; ?>
+          </div>
+        </div>
+        <?php endif; ?>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="overlay hidden" id="addApptModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Add Appointment</span>
+      <button class="modal-close" onclick="document.getElementById('addApptModal').classList.add('hidden')"><svg class="icon icon-sm"><use href="#icon-x-circle"/></svg></button>
+    </div>
+    <form method="POST" action="index.php?page=manager&tab=appointments">
+      <input type="hidden" name="_action" value="add">
+      <div class="modal-body">
+        <div class="form-group"><label class="form-label">Doctor Name</label><input class="form-control" name="doctor_name" placeholder="e.g., Dr. Maria Santos" required></div>
+        <div class="form-group"><label class="form-label">Date &amp; Time</label><input class="form-control" type="datetime-local" name="datetime" required></div>
+        <div class="form-group"><label class="form-label">Location / Clinic</label><input class="form-control" name="location" placeholder="e.g., Heart Center, Cebu City"></div>
+        <div class="form-group" style="margin-bottom:0;"><label class="form-label">Clinical Notes (optional)</label><textarea class="form-control" name="notes" rows="3" placeholder="Any notes about the appointment..."></textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="document.getElementById('addApptModal').classList.add('hidden')">Cancel</button>
+        <button type="submit" class="btn btn-brand">Save Appointment</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="overlay hidden" id="editApptModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Edit Appointment</span>
+      <button class="modal-close" onclick="document.getElementById('editApptModal').classList.add('hidden')"><svg class="icon icon-sm"><use href="#icon-x-circle"/></svg></button>
+    </div>
+    <form method="POST" action="index.php?page=manager&tab=appointments">
+      <input type="hidden" name="_action" value="edit">
+      <input type="hidden" name="id" id="editApptId">
+      <div class="modal-body">
+        <div class="form-group"><label class="form-label">Doctor Name</label><input class="form-control" name="doctor_name" id="editApptDoctor" required></div>
+        <div class="form-group"><label class="form-label">Date &amp; Time</label><input class="form-control" type="datetime-local" name="datetime" id="editApptDatetime" required></div>
+        <div class="form-group"><label class="form-label">Location / Clinic</label><input class="form-control" name="location" id="editApptLocation"></div>
+        <div class="form-group" style="margin-bottom:0;"><label class="form-label">Clinical Notes</label><textarea class="form-control" name="notes" id="editApptNotes" rows="3"></textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="document.getElementById('editApptModal').classList.add('hidden')">Cancel</button>
+        <button type="submit" class="btn btn-brand">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
+<script src="assets/javascript/app.js"></script>
+<script>
+function openEditApptModal(a) {
+  document.getElementById('editApptId').value       = a.id;
+  document.getElementById('editApptDoctor').value   = a.doctor;
+  document.getElementById('editApptDatetime').value = a.datetime;
+  document.getElementById('editApptLocation').value = a.location || '';
+  document.getElementById('editApptNotes').value    = a.notes || '';
+  document.getElementById('editApptModal').classList.remove('hidden');
+}
+function toggleMgrSidenav() {
+  const nav = document.getElementById('mgrSidenav'), overlay = document.getElementById('mgrSideOverlay');
+  if (window.innerWidth <= 900) { const o = !nav.classList.contains('open'); nav.classList.toggle('open', o); if(overlay) overlay.classList.toggle('active', o); }
+  else nav.classList.toggle('collapsed');
+}
+function closeMgrSidenav() { document.getElementById('mgrSidenav')?.classList.remove('open'); document.getElementById('mgrSideOverlay')?.classList.remove('active'); }
+const flash = document.getElementById('serverFlash'); if(flash) showToast(flash.dataset.type, flash.dataset.msg);
+</script>
+</body></html>
