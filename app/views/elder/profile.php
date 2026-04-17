@@ -1,0 +1,81 @@
+<?php $pageTitle = 'My Profile'; ?>
+<?php require __DIR__ . '/../partials/head.php'; ?>
+<?php require __DIR__ . '/../partials/icons.php'; ?>
+<?php $activeTab = 'profile'; $elderName = htmlspecialchars($elder['name'] ?? 'Elder'); ?>
+<div id="elderApp" style="display:block;">
+  <?php include __DIR__ . '/nav.php'; ?>
+  <div class="elder-shell">
+    <div class="elder-side-overlay" id="elderSideOverlay" onclick="closeElderSidenav()"></div>
+    <?php include __DIR__ . '/sidenav.php'; ?>
+    <div class="elder-main">
+      <?php if (!empty($flash)): ?><div id="serverFlash" data-type="<?= $flash['type'] ?>" data-msg="<?= htmlspecialchars($flash['msg']) ?>"></div><?php endif; ?>
+      <div class="elder-page active">
+        <div style="font-family:'Nunito',sans-serif;font-size:1.5rem;font-weight:900;color:var(--ink);margin-bottom:20px;display:flex;align-items:center;gap:8px;">
+          <svg class="icon icon-lg"><use href="#icon-user"/></svg> My Profile
+        </div>
+        <div class="e-card e-card-p" style="margin-bottom:20px;">
+          <div class="e-profile-avatar"><svg width="60" height="60" class="icon"><use href="#icon-user-circle"/></svg></div>
+          <div class="e-profile-name"><?= $elderName ?></div>
+          <div class="e-profile-detail">Elder · ID: USR-<?= str_pad($elder['id'] ?? 0, 3, '0', STR_PAD_LEFT) ?></div>
+          <div style="margin-top:20px;">
+            <form method="POST" action="index.php?page=elder&tab=profile">
+              <div class="e-info-row">
+                <span class="e-info-label"><svg class="icon icon-sm"><use href="#icon-user"/></svg> First Name</span>
+                <input class="form-control" name="first_name" value="<?= htmlspecialchars($elder['first_name'] ?? '') ?>" style="max-width:200px;padding:6px 12px;">
+              </div>
+              <div class="e-info-row">
+                <span class="e-info-label"><svg class="icon icon-sm"><use href="#icon-user"/></svg> Last Name</span>
+                <input class="form-control" name="last_name" value="<?= htmlspecialchars($elder['last_name'] ?? '') ?>" style="max-width:200px;padding:6px 12px;">
+              </div>
+              <div class="e-info-row">
+                <span class="e-info-label"><svg class="icon icon-sm"><use href="#icon-phone"/></svg> Phone</span>
+                <input class="form-control" name="phone" value="<?= htmlspecialchars($elder['phone'] ?? '') ?>" style="max-width:200px;padding:6px 12px;">
+              </div>
+              <div class="e-info-row">
+                <span class="e-info-label"><svg class="icon icon-sm"><use href="#icon-droplet"/></svg> Blood Type</span>
+                <span class="e-info-value"><?= htmlspecialchars($elder['blood_type'] ?? '—') ?></span>
+              </div>
+              <div class="e-info-row" style="border-bottom:none;">
+                <span class="e-info-label"><svg class="icon icon-sm"><use href="#icon-alert-triangle"/></svg> Allergies</span>
+                <span class="e-info-value"><?= htmlspecialchars($elder['allergies'] ?? '—') ?></span>
+              </div>
+              <button type="submit" class="btn btn-brand" style="width:100%;margin-top:16px;">Save Changes</button>
+            </form>
+          </div>
+        </div>
+        <div class="e-card e-card-p" style="margin-bottom:20px;">
+          <div style="font-family:'Nunito',sans-serif;font-size:1.1rem;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:8px;">
+            <svg class="icon icon-sm"><use href="#icon-link"/></svg> My Pairing Code
+          </div>
+          <div class="e-pair-code"><?= htmlspecialchars($elder['pairing_code'] ?? 'WB-??????') ?></div>
+          <div style="font-family:'Nunito',sans-serif;font-size:0.9rem;color:var(--muted);text-align:center;font-weight:600;">Share this with your family to link accounts!</div>
+        </div>
+        <?php if (!empty($messages)): ?>
+        <div style="font-family:'Nunito',sans-serif;font-size:1.2rem;font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+          <svg class="icon"><use href="#icon-mail"/></svg> Messages from Family
+        </div>
+        <div class="e-card" style="margin-bottom:20px;">
+          <?php foreach ($messages as $i => $msg): 
+                $body = $msg['am_MessageContent'] ?? $msg['body'] ?? '';
+                $sender = $msg['sender_name'] ?? 'Family';
+                $createdAt = $msg['am_DateAdded'] ?? $msg['created_at'] ?? '';
+          ?>
+          <div style="padding:16px 20px;<?= $i < count($messages)-1 ? 'border-bottom:2px solid var(--rule);' : '' ?><?= $i===0 ? 'background:var(--brand-lll);border-left:3px solid var(--brand);' : '' ?>">
+            <div style="font-family:'Nunito',sans-serif;font-weight:700;color:var(--ink);line-height:1.6;">"<?= htmlspecialchars($body) ?>"</div>
+            <div style="font-family:'Nunito',sans-serif;font-size:0.85rem;color:var(--muted);margin-top:6px;">— <?= htmlspecialchars($sender) ?> · <?= !empty($createdAt) ? date('M j', strtotime($createdAt)) : '' ?></div>
+          </div>
+          <?php endforeach; ?>
+        </div>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
+<script src="assets/javascript/app.js"></script>
+<script>
+function toggleElderSidenav() { const n=document.getElementById('elderSidenav'),o=document.getElementById('elderSideOverlay'); if(window.innerWidth<=900){const op=!n.classList.contains('open');n.classList.toggle('open',op);if(o)o.classList.toggle('active',op);}else n.classList.toggle('collapsed'); }
+function closeElderSidenav() { document.getElementById('elderSidenav')?.classList.remove('open'); document.getElementById('elderSideOverlay')?.classList.remove('active'); }
+const flash = document.getElementById('serverFlash'); if(flash) showToast(flash.dataset.type,flash.dataset.msg);
+</script>
+</body></html>
