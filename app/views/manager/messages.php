@@ -1,0 +1,65 @@
+<?php $pageTitle = 'Messages'; ?>
+<?php require __DIR__ . '/../partials/head.php'; ?>
+<?php require __DIR__ . '/../partials/icons.php'; ?>
+<?php $activeTab = 'messages'; $managerName = htmlspecialchars($manager['name'] ?? $_SESSION['user_name']); $elderName = htmlspecialchars($elder['name'] ?? 'Elder'); ?>
+<div id="managerApp" style="display:block;">
+  <?php include __DIR__ . '/nav.php'; ?>
+  <div class="mgr-shell">
+    <div class="mgr-side-overlay" id="mgrSideOverlay" onclick="closeMgrSidenav()"></div>
+    <?php include __DIR__ . '/sidenav.php'; ?>
+    <div class="mgr-main">
+      <?php if (!empty($flash)): ?><div id="serverFlash" data-type="<?= $flash['type'] ?>" data-msg="<?= htmlspecialchars($flash['msg']) ?>"></div><?php endif; ?>
+      <div class="page active">
+        <div class="page-title-bar"><div class="h2">Daily Messages</div><div class="small text-muted mt-6">Send encouraging notes to <?= $elderName ?></div></div>
+        <div class="g2">
+          <div class="card card-p">
+            <div class="h3 mb-14" style="display:flex;align-items:center;gap:8px;"><svg class="icon icon-sm" style="color:var(--brand-dd)"><use href="#icon-mail"/></svg> Send a Message</div>
+            <form method="POST" action="index.php?page=manager&tab=messages">
+              <div class="form-group"><label class="form-label">Message Content</label><textarea class="form-control" name="body" id="msgBody" rows="4" placeholder="You are doing amazing, Mama!" required></textarea></div>
+              <div class="form-group"><label class="form-label">Sign as</label><input class="form-control" name="sender_label" value="<?= htmlspecialchars($manager['name'] ?? '') ?>"></div>
+              <div style="margin-bottom:14px;">
+                <div class="small text-muted fw-700" style="margin-bottom:6px;">Quick messages:</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('msgBody').value='You are loved every single day. We are so proud of you!'">Loved every day</button>
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('msgBody').value='Keep going! Your strength inspires us all.'">Keep going</button>
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="document.getElementById('msgBody').value='Good morning! Wishing you a healthy and happy day!'">Good morning</button>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-brand" style="width:100%;"><svg class="icon icon-sm"><use href="#icon-mail"/></svg> Send to <?= $elderName ?></button>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-header-title">Sent Messages</span><span class="badge badge-brand"><?= count($messages) ?> sent</span></div>
+            <div style="padding:0;max-height:400px;overflow-y:auto;">
+              <?php if (empty($messages)): ?>
+                <div class="small text-muted" style="padding:24px;text-align:center;">No messages sent yet.</div>
+              <?php else: foreach ($messages as $i => $msg): 
+                    $isRead = $msg['am_IsRead'] ?? $msg['is_read'] ?? 0;
+                    $createdAt = $msg['am_DateAdded'] ?? $msg['created_at'] ?? '';
+                    $body = $msg['am_MessageContent'] ?? $msg['body'] ?? '';
+                    $sender = $msg['sender_name'] ?? 'Family';
+              ?>
+              <div style="padding:16px 20px;<?= $i < count($messages)-1 ? 'border-bottom:1.5px solid var(--rule);' : '' ?><?= $i === 0 ? 'background:var(--brand-lll);border-left:3px solid var(--brand);' : '' ?>">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                  <span class="badge <?= $isRead ? 'badge-neutral' : 'badge-brand' ?>"><?= $isRead ? 'Read' : 'Unread' ?></span>
+                  <span class="tiny text-muted mono"><?= !empty($createdAt) ? date('M j, g:i A', strtotime($createdAt)) : '' ?></span>
+                </div>
+                <div class="small fw-700" style="color:var(--ink);line-height:1.6;">"<?= htmlspecialchars($body) ?>"</div>
+                <div class="tiny text-muted mt-6">— <?= htmlspecialchars($sender) ?></div>
+              </div>
+              <?php endforeach; endif; ?>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
+<script src="assets/javascript/app.js"></script>
+<script>
+function toggleMgrSidenav() { const n=document.getElementById('mgrSidenav'),o=document.getElementById('mgrSideOverlay'); if(window.innerWidth<=900){const op=!n.classList.contains('open');n.classList.toggle('open',op);if(o)o.classList.toggle('active',op);}else n.classList.toggle('collapsed'); }
+function closeMgrSidenav() { document.getElementById('mgrSidenav')?.classList.remove('open'); document.getElementById('mgrSideOverlay')?.classList.remove('active'); }
+const flash = document.getElementById('serverFlash'); if(flash) showToast(flash.dataset.type,flash.dataset.msg);
+</script>
+</body></html>
