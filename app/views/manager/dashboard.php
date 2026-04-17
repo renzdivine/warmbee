@@ -1,0 +1,215 @@
+<?php $pageTitle = 'Manager Dashboard'; ?>
+<?php require __DIR__ . '/../partials/head.php'; ?>
+<?php require __DIR__ . '/../partials/icons.php'; ?>
+<?php
+$activeTab   = $tab ?? 'dashboard';
+$elderFull   = $elder ? trim(($elder['user_FirstName'] ?? '') . ' ' . ($elder['user_LastName'] ?? '')) : 'No Elder Linked';
+$elderName   = htmlspecialchars($elderFull);
+$managerName = htmlspecialchars($manager['cm_FullName'] ?? $_SESSION['user_name'] ?? 'Manager');
+?>
+<div id="managerApp" style="display:block;">
+  <div class="mgr-topnav">
+    <button onclick="toggleMgrSidenav()" style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;border:1.5px solid var(--rule);background:var(--surface);color:var(--muted);cursor:pointer;flex-shrink:0;margin-left:16px;">
+      <svg class="icon icon-sm"><use href="#icon-menu"/></svg>
+    </button>
+    <div class="nav-logo" style="margin-left:12px;"><svg width="22" height="22" viewBox="0 0 64 64"><use href="#beepill-logo"/></svg></div>
+    <span class="warmbee-brand-name" style="margin-left:10px;">Warm<span class="bee">Bee</span></span>
+    <div style="width:1.5px;height:28px;background:var(--rule);margin:0 8px;"></div>
+    <span class="badge badge-brand" style="font-size:0.7rem;">Manager</span>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:14px;padding-right:8px;">
+      <span style="font-size:0.9rem;font-weight:700;color:var(--ink);"><?= $managerName ?></span>
+      <a href="index.php?page=auth&action=logout" class="btn btn-ghost btn-sm">
+        <svg class="icon icon-sm"><use href="#icon-logout"/></svg> Log Out
+      </a>
+    </div>
+  </div>
+  <div style="height:3px;background:linear-gradient(90deg,var(--brand) 0%,var(--brand-dd) 100%);"></div>
+  <div class="mgr-shell">
+    <div class="mgr-side-overlay" id="mgrSideOverlay" onclick="closeMgrSidenav()"></div>
+    <nav class="mgr-sidenav" id="mgrSidenav">
+      <div class="mgr-nav-items">
+        <?php
+        $navItems = [
+          'dashboard'    => ['icon' => 'icon-home',          'label' => 'Dashboard'],
+          'medicines'    => ['icon' => 'icon-pill',          'label' => 'Medicines'],
+          'schedules'    => ['icon' => 'icon-clock',         'label' => 'Schedules'],
+          'doselog'      => ['icon' => 'icon-file-text',     'label' => 'Dose Log'],
+          'alerts'       => ['icon' => 'icon-alert-triangle','label' => 'Alerts'],
+          'appointments' => ['icon' => 'icon-calendar',      'label' => 'Appointments'],
+          'messages'     => ['icon' => 'icon-mail',          'label' => 'Messages'],
+          'profile'      => ['icon' => 'icon-user',          'label' => 'Profile'],
+        ];
+        foreach ($navItems as $key => $item):
+        ?>
+        <a href="index.php?page=manager&tab=<?= $key ?>" class="m-nav-item <?= $activeTab === $key ? 'active' : '' ?>">
+          <div class="m-nav-icon"><svg class="icon icon-sm"><use href="#<?= $item['icon'] ?>"/></svg></div>
+          <div class="m-nav-label"><?= $item['label'] ?></div>
+        </a>
+        <?php endforeach; ?>
+      </div>
+      <div class="mgr-sidenav-footer">
+        <a href="index.php?page=auth&action=logout" style="display:flex;align-items:center;gap:12px;padding:14px 16px;width:100%;border:2px solid var(--rule-2);border-radius:var(--r-xl);background:transparent;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;text-decoration:none;transition:all 0.2s;color:var(--red);" onmouseover="this.style.background='var(--red-l)'" onmouseout="this.style.background='transparent'">
+          <svg class="icon"><use href="#icon-logout"/></svg>
+          <span class="mgr-logout-label" style="font-size:0.95rem;font-weight:700;">Log Out</span>
+        </a>
+      </div>
+    </nav>
+    <div class="mgr-main">
+      <?php if (!empty($flash)): ?>
+        <div id="serverFlash" data-type="<?= $flash['type'] ?>" data-msg="<?= htmlspecialchars($flash['msg']) ?>"></div>
+      <?php endif; ?>
+      <?php
+      $elderBlood  = htmlspecialchars($elder['user_BloodType'] ?? '—');
+      $lowStock    = $low_stock    ?? [];
+      $nextAppt    = $next_appt   ?? null;
+      $todayLogs   = $today_logs  ?? [];
+      $recentLogs  = $recent      ?? [];
+      ?>
+      <div class="page active">
+        <div class="page-title-bar">
+          <div class="h2">Dashboard</div>
+          <div class="small text-muted mt-6">Overview for <?= $elderName ?></div>
+        </div>
+        <?php if ($elder): ?>
+        <div class="elder-banner">
+          <div class="elder-av"><svg class="icon icon-lg"><use href="#icon-user-circle"/></svg></div>
+          <div style="position:relative;z-index:1;">
+            <div style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;opacity:0.7;margin-bottom:4px;">You're caring for</div>
+            <div style="font-size:1.3rem;font-weight:900;letter-spacing:-0.3px;"><?= $elderName ?></div>
+            <div style="font-size:0.75rem;opacity:0.75;margin-top:3px;">Blood: <?= $elderBlood ?></div>
+          </div>
+          <div style="margin-left:auto;display:flex;align-items:center;gap:10px;position:relative;z-index:1;flex-wrap:wrap;">
+            <div style="background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.2);border-radius:var(--r-lg);padding:10px 16px;text-align:center;min-width:80px;">
+              <div style="font-size:1.4rem;font-weight:900;color:#fff;line-height:1;"><?= $adherence ?>%</div>
+              <div style="font-size:0.62rem;color:rgba(255,255,255,0.7);font-weight:700;margin-top:3px;text-transform:uppercase;">Consistency</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.2);border-radius:var(--r-lg);padding:10px 16px;text-align:center;min-width:80px;">
+              <div style="font-size:1.4rem;font-weight:900;color:#fff;line-height:1;"><?= count($lowStock) ?></div>
+              <div style="font-size:0.62rem;color:rgba(255,255,255,0.7);font-weight:700;margin-top:3px;text-transform:uppercase;">Low Stock</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.2);border-radius:var(--r-lg);padding:10px 16px;text-align:center;min-width:80px;">
+              <div style="font-size:1.4rem;font-weight:900;color:#fff;line-height:1;"><?= $nextAppt ? date('M j', strtotime($nextAppt['apm_DateTime'])) : '—' ?></div>
+              <div style="font-size:0.62rem;color:rgba(255,255,255,0.7);font-weight:700;margin-top:3px;text-transform:uppercase;">Next Appt</div>
+            </div>
+          </div>
+        </div>
+        <?php endif; ?>
+        <?php if (!empty($lowStock)): foreach ($lowStock as $ls): ?>
+        <div class="alert alert-warn mb-14">
+          <svg class="icon icon-sm" style="flex-shrink:0;margin-top:2px;"><use href="#icon-alert-triangle"/></svg>
+          <div><strong>Low Stock Alert:</strong> <?= htmlspecialchars($ls['mdn_Name']) ?> <?= htmlspecialchars($ls['mdn_Dosage']) ?> has only <?= (int)$ls['mdn_StockCount'] ?> tablets remaining.</div>
+        </div>
+        <?php endforeach; endif; ?>
+        <div class="g2">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-header-title">Recent Activity</span>
+              <a href="index.php?page=manager&tab=doselog" class="btn btn-ghost btn-sm">View all</a>
+            </div>
+            <div style="padding:0 20px;">
+              <?php if (empty($recentLogs)): ?>
+                <div class="small text-muted" style="padding:16px 0;">No recent activity.</div>
+              <?php else: foreach ($recentLogs as $log): ?>
+                <?php $dot = ($log['dl_Status'] ?? '') === 'taken' ? 'var(--brand)' : (($log['dl_Status'] ?? '') === 'missed' ? 'var(--red)' : 'var(--muted-2)'); ?>
+                <div class="log-row">
+                  <div class="log-dot" style="background:<?= $dot ?>"></div>
+                  <div style="flex:1;">
+                    <div class="small fw-700"><?= htmlspecialchars($log['mdn_Name'] ?? 'Medicine') ?> — <?= ucfirst($log['dl_Status'] ?? 'pending') ?></div>
+                    <div class="tiny text-muted"><?= date('M j · g:i A', strtotime($log['dl_ScheduledDate'] ?? 'now')) ?></div>
+                  </div>
+                  <span class="log-time"><?= date('M j', strtotime($log['dl_ScheduledDate'] ?? 'now')) ?></span>
+                </div>
+              <?php endforeach; endif; ?>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-header-title">Today's Dose Summary</span>
+              <span class="badge badge-brand"><?= date('M j, Y') ?></span>
+            </div>
+            <div style="padding:14px 20px;">
+              <?php
+              $taken   = array_filter($todayLogs, fn($l) => ($l['dl_Status'] ?? '') === 'taken');
+              $missed  = array_filter($todayLogs, fn($l) => ($l['dl_Status'] ?? '') === 'missed');
+              $pending = array_filter($todayLogs, fn($l) => ($l['dl_Status'] ?? '') === 'pending');
+              ?>
+              <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                <div style="flex:1;min-width:80px;background:var(--brand-lll);border:1.5px solid var(--brand-l);border-radius:var(--r-lg);padding:16px;text-align:center;">
+                  <div style="font-size:2rem;font-weight:900;color:var(--brand);"><?= count($taken) ?></div>
+                  <div class="tiny fw-700 text-muted">Taken</div>
+                </div>
+                <div style="flex:1;min-width:80px;background:var(--red-l);border:1.5px solid #FCA5A5;border-radius:var(--r-lg);padding:16px;text-align:center;">
+                  <div style="font-size:2rem;font-weight:900;color:var(--red);"><?= count($missed) ?></div>
+                  <div class="tiny fw-700 text-muted">Missed</div>
+                </div>
+                <div style="flex:1;min-width:80px;background:var(--canvas-2);border:1.5px solid var(--rule);border-radius:var(--r-lg);padding:16px;text-align:center;">
+                  <div style="font-size:2rem;font-weight:900;color:var(--muted);"><?= count($pending) ?></div>
+                  <div class="tiny fw-700 text-muted">Pending</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <?php if (!empty($todayLogs)): ?>
+        <div class="card mt-18">
+          <div class="card-header">
+            <span class="card-header-title">Today's Dose Log</span>
+            <span class="badge badge-brand"><?= date('M j, Y') ?></span>
+          </div>
+          <div class="table-wrap" style="border-radius:0;border:none;">
+            <table>
+              <thead><tr><th>Medicine</th><th>Scheduled</th><th>Status</th><th>Taken At</th></tr></thead>
+              <tbody>
+                <?php foreach ($todayLogs as $log): ?>
+                <tr>
+                  <td class="td-name"><?= htmlspecialchars($log['mdn_Name'] ?? '—') ?> <span class="tiny text-muted"><?= htmlspecialchars($log['mdn_Dosage'] ?? '') ?></span></td>
+                  <td class="text-muted"><?= $log['ms_ScheduledTime'] ?? '—' ?></td>
+                  <td>
+                    <?php if (($log['dl_Status'] ?? '') === 'taken'): ?>
+                      <span class="badge badge-brand">Taken</span>
+                    <?php elseif (($log['dl_Status'] ?? '') === 'missed'): ?>
+                      <span class="badge badge-red">Missed</span>
+                    <?php else: ?>
+                      <span class="badge badge-neutral">Pending</span>
+                    <?php endif; ?>
+                  </td>
+                  <td class="mono" style="font-size:0.75rem;color:var(--muted);">
+                    <?= $log['dl_ActionTimestamp'] ? date('g:i A', strtotime($log['dl_ActionTimestamp'])) : '—' ?>
+                  </td>
+                </tr>
+                <?php endforeach; ?>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
+<script src="assets/javascript/app.js"></script>
+<script>
+function toggleMgrSidenav() {
+  const nav = document.getElementById('mgrSidenav');
+  const overlay = document.getElementById('mgrSideOverlay');
+  if (!nav) return;
+  if (window.innerWidth <= 900) {
+    const open = !nav.classList.contains('open');
+    nav.classList.toggle('open', open);
+    if (overlay) overlay.classList.toggle('active', open);
+  } else {
+    nav.classList.toggle('collapsed');
+  }
+}
+function closeMgrSidenav() {
+  const nav = document.getElementById('mgrSidenav');
+  const overlay = document.getElementById('mgrSideOverlay');
+  if (nav) nav.classList.remove('open');
+  if (overlay) overlay.classList.remove('active');
+}
+const flash = document.getElementById('serverFlash');
+if (flash) showToast(flash.dataset.type, flash.dataset.msg);
+</script>
+</body>
+</html>
