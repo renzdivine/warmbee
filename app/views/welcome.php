@@ -2,7 +2,13 @@
 <?php require __DIR__ . '/partials/head.php'; ?>
 <?php require __DIR__ . '/partials/icons.php'; ?>
 <?php if (!empty($flash)): ?>
-<div id="serverFlash" data-type="<?= $flash['type'] ?>" data-msg="<?= htmlspecialchars($flash['msg']) ?>"></div>
+<div id="serverFlash"
+  data-type="<?= $flash['type'] ?>"
+  data-msg="<?= htmlspecialchars($flash['msg']) ?>"
+  data-tab="<?= htmlspecialchars($flash['tab'] ?? 'signin') ?>"
+  data-email="<?= htmlspecialchars($flash['email'] ?? '') ?>"
+  data-login-role="<?= htmlspecialchars($flash['login_role'] ?? 'manager') ?>">
+</div>
 <?php endif; ?>
 <div id="splash">
   <div class="splash-grid"></div>
@@ -374,6 +380,24 @@ if (serverFlash) {
   if (splashEl2) { splashEl2.style.opacity = '0'; splashEl2.style.display = 'none'; }
   if (wsEl)      wsEl.style.display = 'none';
   if (asEl)      asEl.style.display = 'block';
+
+  // Reopen the correct tab (signin or signup)
+  const tab = serverFlash.dataset.tab || 'signin';
+  if (tab === 'signup') {
+    document.getElementById('tab-signup')?.click();
+  } else {
+    document.getElementById('tab-signin')?.click();
+    // Restore login role and pre-fill email
+    const loginRole = serverFlash.dataset.loginRole || 'manager';
+    const email     = serverFlash.dataset.email || '';
+    const roleBtn   = loginRole === 'elder'
+      ? document.getElementById('login-eld-btn')
+      : document.getElementById('login-mgr-btn');
+    if (roleBtn) selectLoginRole(roleBtn, loginRole);
+    const emailInput = document.querySelector('#auth-signin [name="email"]');
+    if (emailInput && email) emailInput.value = email;
+  }
+
   setTimeout(() => showToast(serverFlash.dataset.type, serverFlash.dataset.msg), 300);
 }
 </script>
