@@ -16,12 +16,12 @@ class AuthController {
         if ($role === 'manager') {
             $mgr = $this->cms->findByEmail($email);
             if (!$mgr) {
-                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Manager account not found.'];
+                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Manager account not found.', 'tab' => 'signin', 'email' => $email, 'login_role' => 'manager'];
                 $this->redirect('welcome');
                 return;
             }
             if (!password_verify($password, $mgr['cm_Password'] ?? '')) {
-                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Incorrect password.'];
+                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Incorrect password.', 'tab' => 'signin', 'email' => $email, 'login_role' => 'manager'];
                 $this->redirect('welcome');
                 return;
             }
@@ -34,14 +34,14 @@ class AuthController {
         } else {
             $user = $this->users->findByPairingCode($email);
             if (!$user) {
-                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Elder pairing code not found. Check your code and try again.'];
+                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Elder pairing code not found. Check your code and try again.', 'tab' => 'signin', 'email' => $email, 'login_role' => 'elder'];
                 $this->redirect('welcome');
                 return;
             }
             $savedPin = $user['user_PIN'] ?? '';
             $isPinValid = password_verify($password, $savedPin) || (!$savedPin && $password === '1234');
             if (!$isPinValid) {
-                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Incorrect 4-digit PIN.'];
+                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Incorrect 4-digit PIN.', 'tab' => 'signin', 'email' => $email, 'login_role' => 'elder'];
                 $this->redirect('welcome');
                 return;
             }
@@ -64,7 +64,7 @@ class AuthController {
             $password  = trim($_POST['password']   ?? '');
             $phone     = trim($_POST['phone']      ?? '');
             if ($this->cms->findByEmail($email)) {
-                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Email already registered.'];
+                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Email already registered.', 'tab' => 'signup'];
                 $this->redirect('welcome');
                 return;
             }
