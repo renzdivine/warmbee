@@ -178,9 +178,9 @@
         <form method="POST" action="index.php?page=auth&action=login" id="loginForm">
           <input type="hidden" name="role" id="loginRoleInput" value="manager">
           <label class="auth-label">Email Address</label>
-          <input class="auth-input" type="email" name="email" placeholder="your@email.com" required>
+          <input class="auth-input" type="email" name="email" placeholder="your@email.com" autocomplete="off" required>
           <label class="auth-label" id="loginSecondLabel">Password</label>
-          <input class="auth-input" type="password" name="password" placeholder="••••••••" id="loginPasswordField">
+          <input class="auth-input" type="password" name="password" placeholder="••••••••" id="loginPasswordField" autocomplete="new-password">
           <div class="auth-role-note" id="elderLoginNote" style="display:none;">
             <svg class="icon icon-sm" style="color:var(--bee)"></svg>
             Enter your WarmBee pairing code above (e.g. WB-XXXXXX)
@@ -218,9 +218,9 @@
           <label class="auth-label">Phone Number</label>
           <input class="auth-input" type="tel" name="phone" placeholder="+63 912 345 6789">
           <label class="auth-label" id="signupEmailLabel">Email Address</label>
-          <input class="auth-input" type="email" name="email" placeholder="your@email.com" id="signupEmailField">
+          <input class="auth-input" type="email" name="email" placeholder="your@email.com" autocomplete="off" id="signupEmailField">
           <label class="auth-label" id="signupPassLabel">Password</label>
-          <input class="auth-input" type="password" name="password" placeholder="Min. 8 characters" id="signupPassField" minlength="8">
+          <input class="auth-input" type="password" name="password" placeholder="Min. 8 characters" id="signupPassField" minlength="8" autocomplete="new-password">
           <label class="auth-label" id="signupPinLabel" style="display:none;">Create 4-Digit PIN</label>
           <input class="auth-input" type="password" name="pin" placeholder="Enter 4-digit PIN" id="signupPinField" maxlength="4" pattern="[0-9]*" inputmode="numeric" style="display:none;">
           <input type="hidden" name="name" id="signupFullName">
@@ -238,7 +238,7 @@
             </div>
           </div>
           <button type="submit" class="auth-btn" id="signupBtn"
-            onclick="document.getElementById('signupFullName').value = this.form.first_name.value + ' ' + this.form.last_name.value">
+            onclick="document.getElementById('signupFullName').value = this.form.first_name.value + ' ' + this.form.last_name.value; return validateSignupForm();">
             Create Account
           </button>
         </form>
@@ -313,6 +313,25 @@ function selectLoginRole(el, role) {
     document.getElementById('elderLoginNote').style.display = 'none';
     document.getElementById('signinBtn').textContent = 'Sign In to WarmBee';
   }
+}
+// ── Signup form validation (handles hidden required fields)
+function validateSignupForm() {
+  const role = document.getElementById('signupRoleInput').value;
+  if (role === 'elder') {
+    // Remove required from hidden manager-only fields so browser doesn't block submit
+    const emailField = document.getElementById('signupEmailField');
+    const passField  = document.getElementById('signupPassField');
+    emailField.required = false;
+    passField.required  = false;
+    // Ensure PIN is required
+    const pinField = document.getElementById('signupPinField');
+    pinField.required = true;
+    if (!pinField.value || pinField.value.length !== 4) {
+      showToast('error', 'Please enter a 4-digit PIN.');
+      return false;
+    }
+  }
+  return true;
 }
 // ── Signup role toggle
 let signupRole = 'manager';

@@ -139,7 +139,7 @@ class ElderController {
             $id = (int) ($_POST['alert_id'] ?? 0);
             if ($id) $this->alerts->acknowledgeMissed($id);
             else     $this->alerts->acknowledgeAllMissed($this->userId);
-            $this->redirectTab('notifications');
+            $this->redirectTab('notification');
             return;
         }
         $data = [
@@ -149,7 +149,7 @@ class ElderController {
             'unread'        => $this->alerts->countUnacknowledgedMissed($this->userId),
             'tab'           => 'notifications',
         ];
-        $this->render('elder/notifications', $data);
+        $this->render('elder/notification', $data);
     }
     public function profile(): void {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
