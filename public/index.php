@@ -1,0 +1,71 @@
+<?php
+session_start();
+define('BASE_PATH', dirname(__DIR__));
+require_once BASE_PATH . '/config/Database.php';
+$page   = $_GET['page']   ?? 'welcome';
+$tab    = $_GET['tab']    ?? null;
+$action = $_GET['action'] ?? 'index';
+$isLoggedIn = isset($_SESSION['user_role']);
+$userRole   = $_SESSION['user_role'] ?? null;
+if (!$isLoggedIn && !in_array($page, ['welcome', 'auth'])) {
+    header('Location: index.php?page=welcome');
+    exit;
+}
+if ($isLoggedIn && $page === 'welcome') {
+    header('Location: index.php?page=' . $userRole);
+    exit;
+}
+match ($page) {
+    'auth' => (function () use ($action) {
+        require_once BASE_PATH . '/app/controllers/AuthController.php';
+        $ctrl = new AuthController();
+        match ($action) {
+            'login'    => $ctrl->login(),
+            'register' => $ctrl->register(),
+            'logout'   => $ctrl->logout(),
+            default    => header('Location: index.php?page=welcome'),
+        };
+    })(),
+    'manager' => (function () use ($tab) {
+        if (($_SESSION['user_role'] ?? '') !== 'manager') {
+            header('Location: index.php?page=welcome'); exit;
+        }
+        require_once BASE_PATH . '/app/controllers/ManagerController.php';
+        $ctrl = new ManagerController();
+        match ($tab) {
+            'medicines'    => $ctrl->medicines(),
+            'schedules'    => $ctrl->schedules(),
+            'doselog'      => $ctrl->doselog(),
+            'alerts'       => $ctrl->alerts(),
+            'appointments' => $ctrl->appointments(),
+            'messages'     => $ctrl->messages(),
+            'profile'      => $ctrl->profile(),
+            default        => $ctrl->dashboard(),
+        };
+    })(),
+    'elder' => (function () use ($tab, $action) {
+        if (($_SESSION['user_role'] ?? '') !== 'elder') {
+            header('Location: index.php?page=welcome'); exit;
+        }
+        require_once BASE_PATH . '/app/controllers/ElderController.php';
+        $ctrl = new ElderController();
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'take_dose') {
+            $ctrl->takeDose(); return;
+        }
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'sos') {
+            $ctrl->sos(); return;
+        }
+        match ($tab) {
+            'history'       => $ctrl->history(),
+            'appointments'  => $ctrl->appointments(),
+            'notifications' => $ctrl->notifications(),
+            'profile'       => $ctrl->profile(),
+            default         => $ctrl->home(),
+        };
+    })(),
+    default => (function () {
+        $flash             = $_SESSION['flash'] ?? null;
+        $_SESSION['flash'] = null;
+        require BASE_PATH . '/app/views/welcome.php';
+    })(),
+};
