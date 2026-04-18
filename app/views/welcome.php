@@ -50,11 +50,11 @@
         <div class="wl-bg-grid-sm"></div>
         <div class="wl-bg-circle"></div>
         <img
-          src="https://images.unsplash.com/photo-1612349317150-e410f624c427?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+          src="assets/images/filipino_doctor.jpg"
           class="wl-doc-img" alt="Doctor smiling"
           onerror="this.src='https://images.pexels.com/photos/5327585/pexels-photo-5327585.jpeg?auto=compress&cs=tinysrgb&w=800'">
         <div class="wl-glass wl-fc-1" onclick="showAuth('login')">
-          <img src="https://images.unsplash.com/photo-1612349317150-e410f624c427?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80" class="wl-fc-1-av" alt="Doctor"
+          <img src="assets/images/filipino_doctor.jpg" class="wl-fc-1-av" alt="Doctor"
             onerror="this.src='https://images.pexels.com/photos/5327585/pexels-photo-5327585.jpeg?auto=compress&cs=tinysrgb&w=150'">
           <div class="wl-fc-1-info">
             <h4>Dr. Maria Santos</h4>
@@ -66,9 +66,9 @@
           <div class="wl-fc-2-title">Connected Caregivers</div>
           <div class="wl-fc-2-row">
             <div class="wl-fc-2-avs">
-              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="User">
-              <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="User">
-              <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="User">
+              <img src="assets/images/caregiver_1.jpg" alt="User">
+              <img src="assets/images/caregiver_2.avif" alt="User">
+              <img src="assets/images/caregiver_3.webp" alt="User">
             </div>
             <div class="wl-fc-2-add">+</div>
           </div>
@@ -121,29 +121,29 @@
         <div class="wl-card wl-c-list" onclick="showAuth('login')">
           <h3 class="wl-c-title" style="margin-bottom:20px;">Active Patient Logs</h3>
           <div class="wl-l-item">
-            <img src="https://images.unsplash.com/photo-1551884831-bbf3cdc6469e?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80" class="wl-l-av" alt="User">
+            <img src="assets/images/elder_photo_3.jpg" class="wl-l-av" alt="User">
             <div class="wl-l-info"><div class="wl-l-name">Lola Rosa Dela Cruz</div><div class="wl-l-sub">Status: Morning meds taken ✓</div></div>
             <div class="wl-l-radio"></div>
           </div>
           <div class="wl-l-item active">
-            <img src="https://images.unsplash.com/photo-1473830394358-91588751b241?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80" class="wl-l-av" alt="User">
+            <img src="assets/images/elder_photo_1.jpg" class="wl-l-av" alt="User">
             <div class="wl-l-info"><div class="wl-l-name">Lolo Jose Macaraeg</div><div class="wl-l-sub">Alert: Metformin stock low ⚠</div></div>
             <div class="wl-l-radio"></div>
           </div>
           <div class="wl-l-item">
-            <img src="https://images.unsplash.com/photo-1549887534-1541e9326642?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80" class="wl-l-av" alt="User">
+            <img src="assets/images/elder_photo_2.webp" class="wl-l-av" alt="User">
             <div class="wl-l-info"><div class="wl-l-name">Tita Flor Reyes</div><div class="wl-l-sub">Next dose: 8:00 PM</div></div>
             <div class="wl-l-radio"></div>
           </div>
         </div>
         <div class="wl-card wl-c-image" onclick="showAuth('signup')">
-          <img src="https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="wl-ci-img" alt="Caregiver"
+          <img src="assets/images/doctor&elder.png" class="wl-ci-img" alt="Caregiver"
                onerror="this.src='https://images.pexels.com/photos/5722158/pexels-photo-5722158.jpeg?auto=compress&cs=tinysrgb&w=600'">
           <div class="wl-ci-content">
             <h3 class="wl-ci-title">Peace of mind for the family</h3>
             <p class="wl-ci-desc">Whether you're down the street or across the country, WarmBee keeps you connected to your loved one's daily health routine.</p>
             <div class="wl-ci-prof">
-              <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" class="wl-ci-pav" alt="Profile">
+              <img src="assets/images/profile.jpg" class="wl-ci-pav" alt="Profile">
               <div class="wl-ci-pinfo"><h5>Family Dashboard</h5><span>Real-time sync</span></div>
             </div>
             <button class="wl-ci-btn" onclick="event.stopPropagation();showAuth('signup')">Join Now</button>
