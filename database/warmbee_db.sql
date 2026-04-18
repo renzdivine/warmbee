@@ -62,8 +62,10 @@ CREATE TABLE `tbl_appointment` (
 
 CREATE TABLE `tbl_comanager` (
   `cm_id` int(11) NOT NULL,
-  `cm_FullName` varchar(200) NOT NULL,
+  `cm_FirstName` varchar(100) NOT NULL,
+  `cm_LastName` varchar(100) NOT NULL,
   `cm_Email` varchar(150) NOT NULL,
+  `cm_Password` varchar(255) NOT NULL,
   `cm_PhoneNumber` varchar(20) DEFAULT NULL,
   `cm_DateAdded` datetime DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -178,7 +180,6 @@ CREATE TABLE `tbl_sosalert` (
 CREATE TABLE `tbl_user` (
   `user_id` int(11) NOT NULL,
   `user_FirstName` varchar(100) NOT NULL,
-  `user_MiddleName` varchar(100) DEFAULT NULL,
   `user_LastName` varchar(100) NOT NULL,
   `user_PhoneNumber` varchar(20) DEFAULT NULL,
   `user_PIN` varchar(255) DEFAULT NULL,

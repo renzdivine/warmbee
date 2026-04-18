@@ -3,7 +3,7 @@
 <?php require __DIR__ . '/../partials/icons.php'; ?>
 <?php
 $activeTab   = 'alerts';
-$managerName = htmlspecialchars($manager['cm_FullName'] ?? $_SESSION['user_name'] ?? 'Manager');
+$managerName = htmlspecialchars($manager['name'] ?? $_SESSION['user_name'] ?? 'Manager');
 $elderFull   = $elder ? trim(($elder['user_FirstName'] ?? '') . ' ' . ($elder['user_LastName'] ?? '')) : 'No Elder Linked';
 $elderName   = htmlspecialchars($elderFull);
 $missedAlerts = $missed_alerts ?? [];

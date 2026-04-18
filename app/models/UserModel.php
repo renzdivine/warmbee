@@ -20,13 +20,12 @@ class UserModel {
     }
     public function create(array $d): int {
         $stmt = $this->db->prepare(
-            'INSERT INTO tbl_user (user_FirstName, user_MiddleName, user_LastName, user_PhoneNumber,
+            'INSERT INTO tbl_user (user_FirstName, user_LastName, user_PhoneNumber,
                                    user_PIN, user_PairingCode, user_BloodType, user_Allergies)
-             VALUES (:fn, :mn, :ln, :phone, :pin, :pair, :blood, :allergy)'
+             VALUES (:fn, :ln, :phone, :pin, :pair, :blood, :allergy)'
         );
         $stmt->execute([
             ':fn'     => $d['first_name'],
-            ':mn'     => $d['middle_name'] ?? null,
             ':ln'     => $d['last_name'],
             ':phone'  => $d['phone']       ?? null,
             ':pin'    => $d['pin']         ?? null,

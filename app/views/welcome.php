@@ -238,7 +238,7 @@
             </div>
           </div>
           <button type="submit" class="auth-btn" id="signupBtn"
-            onclick="document.getElementById('signupFullName').value = this.form.first_name.value + ' ' + this.form.last_name.value; return validateSignupForm();">
+            onclick="return validateSignupForm();">
             Create Account
           </button>
         </form>

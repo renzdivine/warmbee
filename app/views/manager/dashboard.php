@@ -5,7 +5,7 @@
 $activeTab   = $tab ?? 'dashboard';
 $elderFull   = $elder ? trim(($elder['user_FirstName'] ?? '') . ' ' . ($elder['user_LastName'] ?? '')) : 'No Elder Linked';
 $elderName   = htmlspecialchars($elderFull);
-$managerName = htmlspecialchars($manager['cm_FullName'] ?? $_SESSION['user_name'] ?? 'Manager');
+$managerName = htmlspecialchars($manager['name'] ?? $_SESSION['user_name'] ?? 'Manager');
 ?>
 <div id="managerApp" style="display:block;">
   <div class="mgr-topnav">

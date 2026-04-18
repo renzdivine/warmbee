@@ -21,7 +21,10 @@
               <div class="small text-muted mt-6">ID: MGR-<?= str_pad($manager['id'] ?? 0, 3, '0', STR_PAD_LEFT) ?> · Manager</div>
             </div>
             <form method="POST" action="index.php?page=manager&tab=profile">
-              <div class="form-group"><label class="form-label">Full Name</label><input class="form-control" name="name" value="<?= $managerName ?>" required></div>
+              <div class="form-group" style="display:flex;gap:12px;">
+                <div style="flex:1;"><label class="form-label">First Name</label><input class="form-control" name="first_name" value="<?= htmlspecialchars($manager['first_name'] ?? '') ?>" required></div>
+                <div style="flex:1;"><label class="form-label">Last Name</label><input class="form-control" name="last_name" value="<?= htmlspecialchars($manager['last_name'] ?? '') ?>" required></div>
+              </div>
               <div class="form-group"><label class="form-label">Email Address</label><input class="form-control" type="email" name="email" value="<?= htmlspecialchars($manager['email'] ?? '') ?>" required></div>
               <div class="form-group"><label class="form-label">Phone Number</label><input class="form-control" type="tel" name="phone" value="<?= htmlspecialchars($manager['phone'] ?? '') ?>"></div>
               <button type="submit" class="btn btn-brand" style="width:100%;">Save Changes</button>

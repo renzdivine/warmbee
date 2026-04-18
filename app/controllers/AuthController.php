@@ -20,10 +20,15 @@ class AuthController {
                 $this->redirect('welcome');
                 return;
             }
+            if (!password_verify($password, $mgr['cm_Password'] ?? '')) {
+                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Incorrect password.'];
+                $this->redirect('welcome');
+                return;
+            }
             session_unset();
             session_regenerate_id(true);
             $_SESSION['cm_id']     = $mgr['cm_id'];
-            $_SESSION['user_name'] = $mgr['cm_FullName'];
+            $_SESSION['user_name'] = trim(($mgr['cm_FirstName'] ?? '') . ' ' . ($mgr['cm_LastName'] ?? ''));
             $_SESSION['user_role'] = 'manager';
             $this->redirect('manager');
         } else {
@@ -53,19 +58,27 @@ class AuthController {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') { $this->redirect('welcome'); return; }
         $role = trim($_POST['role'] ?? 'elder');
         if ($role === 'manager') {
-            $name  = trim($_POST['name']  ?? '');
-            $email = trim($_POST['email'] ?? '');
-            $phone = trim($_POST['phone'] ?? '');
+            $firstName = trim($_POST['first_name'] ?? '');
+            $lastName  = trim($_POST['last_name']  ?? '');
+            $email     = trim($_POST['email']      ?? '');
+            $password  = trim($_POST['password']   ?? '');
+            $phone     = trim($_POST['phone']      ?? '');
             if ($this->cms->findByEmail($email)) {
                 $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Email already registered.'];
                 $this->redirect('welcome');
                 return;
             }
-            $cmId = $this->cms->create(['name' => $name, 'email' => $email, 'phone' => $phone]);
+            $cmId = $this->cms->create([
+                'first_name' => $firstName,
+                'last_name'  => $lastName,
+                'email'      => $email,
+                'password'   => password_hash($password, PASSWORD_DEFAULT),
+                'phone'      => $phone,
+            ]);
             session_unset();
             session_regenerate_id(true);
             $_SESSION['cm_id']     = $cmId;
-            $_SESSION['user_name'] = $name;
+            $_SESSION['user_name'] = trim("{$firstName} {$lastName}");
             $_SESSION['user_role'] = 'manager';
             $this->redirect('manager');
         } else {

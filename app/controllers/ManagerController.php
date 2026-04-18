@@ -31,11 +31,15 @@ class ManagerController {
         $this->elder   = $this->normalizeElderData($elderRaw);
     }
     private function normalizeManager(array $raw): array {
+        $first = $raw['cm_FirstName'] ?? '';
+        $last  = $raw['cm_LastName']  ?? '';
         return array_merge($raw, [
-            'id'    => $raw['cm_id']          ?? $raw['id']    ?? 0,
-            'name'  => $raw['cm_FullName']    ?? $raw['name']  ?? '',
-            'email' => $raw['cm_Email']       ?? $raw['email'] ?? '',
-            'phone' => $raw['cm_PhoneNumber'] ?? $raw['phone'] ?? '',
+            'id'         => $raw['cm_id']          ?? $raw['id']         ?? 0,
+            'first_name' => $first,
+            'last_name'  => $last,
+            'name'       => trim("{$first} {$last}"),
+            'email'      => $raw['cm_Email']        ?? $raw['email']      ?? '',
+            'phone'      => $raw['cm_PhoneNumber']  ?? $raw['phone']      ?? '',
         ]);
     }
     private function normalizeElderData(?array $raw): ?array {
@@ -232,11 +236,12 @@ class ManagerController {
                 return;
             }
             $this->cms->update($this->cmId, [
-                'name'  => trim($_POST['name']  ?? ''),
-                'email' => trim($_POST['email'] ?? ''),
-                'phone' => trim($_POST['phone'] ?? ''),
+                'first_name' => trim($_POST['first_name'] ?? ''),
+                'last_name'  => trim($_POST['last_name']  ?? ''),
+                'email'      => trim($_POST['email']      ?? ''),
+                'phone'      => trim($_POST['phone']      ?? ''),
             ]);
-            $_SESSION['user_name'] = trim($_POST['name'] ?? '');
+            $_SESSION['user_name'] = trim(($_POST['first_name'] ?? '') . ' ' . ($_POST['last_name'] ?? ''));
             $_SESSION['flash']     = ['type' => 'success', 'msg' => 'Profile updated!'];
             $this->redirectTab('profile');
             return;
