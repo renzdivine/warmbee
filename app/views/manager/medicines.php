@@ -189,7 +189,6 @@ function openEditMedModal(m) {
   document.getElementById('editMedStock').value   = m.stock;
   document.getElementById('editMedTime').value    = (m.scheduled_time || '08:00').substring(0,5);
   document.getElementById('editMedStatus').value  = m.is_active;
-  // Match days dropdown
   const daysEl = document.getElementById('editMedDays');
   const days = m.days || 'Mon,Tue,Wed,Thu,Fri,Sat,Sun';
   for (let opt of daysEl.options) { if (opt.value === days) { opt.selected = true; break; } }

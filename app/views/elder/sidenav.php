@@ -4,18 +4,18 @@
       <svg class="icon" style="color:var(--bee);width:52px;height:52px;"><use href="#icon-user-circle"/></svg>
     </div>
     <div class="e-side-name" style="font-family:'Nunito',sans-serif;font-size:1rem;font-weight:800;color:var(--ink);margin-top:4px;"><?= htmlspecialchars($elder['name'] ?? '') ?></div>
-    <div style="font-size:0.72rem;font-weight:700;color:var(--bee-dd);background:var(--bee-ll);border-radius:var(--r-pill);padding:4px 10px;margin:6px auto 0;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;">
+    <div class="e-side-badge" style="font-size:0.72rem;font-weight:700;color:var(--bee-dd);background:var(--bee-ll);border-radius:var(--r-pill);padding:4px 10px;margin:6px auto 0;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;">
       <svg class="icon icon-sm" style="flex-shrink:0;"><use href="#icon-star"/></svg> Explorer Bee
     </div>
   </div>
   <div class="elder-nav-items">
     <?php
     $navItems = [
-      'home'          => ['icon' => 'icon-home',      'label' => 'Home Base'],
-      'history'       => ['icon' => 'icon-file-text', 'label' => 'Quest History'],
+      'home'          => ['icon' => 'icon-home',      'label' => 'Home'],
+      'history'       => ['icon' => 'icon-file-text', 'label' => 'History'],
       'appointments'  => ['icon' => 'icon-calendar',  'label' => 'Appointments'],
       'notifications' => ['icon' => 'icon-bell',      'label' => 'Notifications'],
-      'profile'       => ['icon' => 'icon-user',      'label' => 'My Profile'],
+      'profile'       => ['icon' => 'icon-user',      'label' => 'Profile'],
     ];
     foreach ($navItems as $key => $item):
     ?>

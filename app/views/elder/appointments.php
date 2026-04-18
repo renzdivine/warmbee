@@ -10,7 +10,7 @@
     <div class="elder-main">
       <div class="elder-page active">
         <div style="font-family:'Nunito',sans-serif;font-size:1.5rem;font-weight:900;color:var(--ink);margin-bottom:6px;display:flex;align-items:center;gap:8px;">
-          <svg class="icon icon-lg"><use href="#icon-calendar"/></svg> My Appointments
+          <svg class="icon icon-lg"><use href="#icon-calendar"/></svg> Appointments
         </div>
         <div style="font-family:'Nunito',sans-serif;font-size:0.9rem;color:var(--muted);margin-bottom:20px;font-weight:600;">Your upcoming doctor visits</div>
         <?php if (empty($upcoming)): ?>

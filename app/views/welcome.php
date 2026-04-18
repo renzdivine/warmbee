@@ -254,14 +254,12 @@
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
 <script src="assets/js/app.js"></script>
 <script>
-// ── Auth tab switching
 function switchAuthTab(tab, btn) {
   document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
   document.querySelectorAll('.auth-section').forEach(s => s.classList.remove('active'));
   btn.classList.add('active');
   document.getElementById('auth-' + tab).classList.add('active');
 }
-// ── Show auth screen (separate, full screen)
 function showAuth(tab) {
   document.getElementById('welcomeScreen').style.display = 'none';
   document.getElementById('authScreen').style.display   = 'block';
@@ -271,12 +269,10 @@ function showAuth(tab) {
     document.getElementById('tab-signin').click();
   }
 }
-// ── Back to welcome
 function backToWelcome() {
   document.getElementById('authScreen').style.display   = 'none';
   document.getElementById('welcomeScreen').style.display = 'block';
 }
-// ── Login role toggle
 function selectLoginRole(el, role) {
   loginRole = role;
   document.getElementById('loginRoleInput').value = role;
@@ -284,14 +280,10 @@ function selectLoginRole(el, role) {
   document.getElementById('login-eld-btn').classList.remove('selected');
   el.classList.add('selected');
   const emailInput = document.querySelector('[name="email"]');
-  // For elder: label becomes "Pairing Code", hide password field
-  // IMPORTANT: switch input type to 'text' so pairing codes (WB-XXXXXX)
-  // pass browser validation (they are not valid emails).
   if (role === 'elder') {
     emailInput.type = 'text';
     emailInput.placeholder = 'Your WarmBee code (e.g. WB-A3F2D1)';
     emailInput.previousElementSibling.textContent = 'Pairing Code';
-    // Switch password field to PIN mode for Elder
     const passInput = document.getElementById('loginPasswordField');
     passInput.style.display = 'block';
     passInput.setAttribute('maxlength', '4');
@@ -306,7 +298,6 @@ function selectLoginRole(el, role) {
     emailInput.type = 'email';
     emailInput.placeholder = 'your@email.com';
     emailInput.previousElementSibling.textContent = 'Email Address';
-    // Reset password field back for Manager
     const passInput = document.getElementById('loginPasswordField');
     passInput.style.display = 'block';
     passInput.removeAttribute('maxlength');
@@ -319,16 +310,13 @@ function selectLoginRole(el, role) {
     document.getElementById('signinBtn').textContent = 'Sign In to WarmBee';
   }
 }
-// ── Signup form validation (handles hidden required fields)
 function validateSignupForm() {
   const role = document.getElementById('signupRoleInput').value;
   if (role === 'elder') {
-    // Remove required from hidden manager-only fields so browser doesn't block submit
     const emailField = document.getElementById('signupEmailField');
     const passField  = document.getElementById('signupPassField');
     emailField.required = false;
     passField.required  = false;
-    // Ensure PIN is required
     const pinField = document.getElementById('signupPinField');
     pinField.required = true;
     if (!pinField.value || pinField.value.length !== 4) {
@@ -338,7 +326,6 @@ function validateSignupForm() {
   }
   return true;
 }
-// ── Signup role toggle
 let signupRole = 'manager';
 function selectSignupRole(el, role) {
   signupRole = role;
@@ -346,7 +333,6 @@ function selectSignupRole(el, role) {
   document.getElementById('signup-mgr-btn').classList.remove('selected');
   document.getElementById('signup-eld-btn').classList.remove('selected');
   el.classList.add('selected');
-  // Elder signup doesn't need email/password (gets auto pairing code + PIN)
   if (role === 'elder') {
     document.getElementById('signupEmailField').style.display = 'none';
     document.getElementById('signupEmailField').required = false;
@@ -381,13 +367,11 @@ if (serverFlash) {
   if (wsEl)      wsEl.style.display = 'none';
   if (asEl)      asEl.style.display = 'block';
 
-  // Reopen the correct tab (signin or signup)
   const tab = serverFlash.dataset.tab || 'signin';
   if (tab === 'signup') {
     document.getElementById('tab-signup')?.click();
   } else {
     document.getElementById('tab-signin')?.click();
-    // Restore login role and pre-fill email
     const loginRole = serverFlash.dataset.loginRole || 'manager';
     const email     = serverFlash.dataset.email || '';
     const roleBtn   = loginRole === 'elder'

@@ -183,7 +183,6 @@ $managerName = htmlspecialchars($manager['name'] ?? $_SESSION['user_name'] ?? 'M
 </div>
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
 
-<!-- Logout Confirmation Modal -->
 <div id="logoutModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(26,18,8,0.45);backdrop-filter:blur(6px);align-items:center;justify-content:center;">
   <div style="background:#fff;border-radius:20px;padding:32px 28px;max-width:360px;width:90%;box-shadow:0 20px 60px rgba(26,18,8,0.2);text-align:center;animation:slideUpFade 0.2s ease;">
     <div style="width:56px;height:56px;border-radius:50%;background:var(--red-l);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">

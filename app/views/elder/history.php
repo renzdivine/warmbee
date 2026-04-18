@@ -1,4 +1,4 @@
-<?php $pageTitle = 'Quest History'; ?>
+<?php $pageTitle = 'History'; ?>
 <?php require __DIR__ . '/../partials/head.php'; ?>
 <?php require __DIR__ . '/../partials/icons.php'; ?>
 <?php $activeTab = 'history'; ?>
@@ -11,8 +11,9 @@
       <?php if (!empty($flash)): ?><div id="serverFlash" data-type="<?= $flash['type'] ?>" data-msg="<?= htmlspecialchars($flash['msg']) ?>"></div><?php endif; ?>
       <div class="elder-page active">
         <div style="font-family:'Nunito',sans-serif;font-size:1.5rem;font-weight:900;color:var(--ink);margin-bottom:20px;display:flex;align-items:center;gap:8px;">
-          <svg class="icon icon-lg"><use href="#icon-file-text"/></svg> Quest History
+          <svg class="icon icon-lg"><use href="#icon-file-text"/></svg> History
         </div>
+        <div style="font-family:'Nunito',sans-serif;font-size:0.9rem;color:var(--muted);margin-bottom:20px;font-weight:600;">Your medication intake records</div>
         <?php if (empty($dates)): ?>
           <div class="e-card e-card-p" style="text-align:center;padding:40px;">
             <div style="font-family:'Nunito';font-weight:700;color:var(--muted);">No history yet!</div>
