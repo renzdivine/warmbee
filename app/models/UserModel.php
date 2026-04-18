@@ -1,0 +1,60 @@
+<?php
+require_once __DIR__ . '/../../config/Database.php';
+class UserModel {
+    private PDO $db;
+    public function __construct() {
+        $this->db = Database::getInstance();
+    }
+    public function findById(int $id): array|false {
+        $stmt = $this->db->prepare('SELECT * FROM tbl_user WHERE user_id = ? LIMIT 1');
+        $stmt->execute([$id]);
+        return $stmt->fetch();
+    }
+    public function findByPairingCode(string $code): array|false {
+        $stmt = $this->db->prepare('SELECT * FROM tbl_user WHERE user_PairingCode = ? LIMIT 1');
+        $stmt->execute([$code]);
+        return $stmt->fetch();
+    }
+    public function getAll(): array {
+        return $this->db->query('SELECT * FROM tbl_user ORDER BY user_DateAdded DESC')->fetchAll();
+    }
+    public function create(array $d): int {
+        $stmt = $this->db->prepare(
+            'INSERT INTO tbl_user (user_FirstName, user_MiddleName, user_LastName, user_PhoneNumber,
+                                   user_PairingCode, user_BloodType, user_Allergies)
+             VALUES (:fn, :mn, :ln, :phone, :pair, :blood, :allergy)'
+        );
+        $stmt->execute([
+            ':fn'     => $d['first_name'],
+            ':mn'     => $d['middle_name'] ?? null,
+            ':ln'     => $d['last_name'],
+            ':phone'  => $d['phone']       ?? null,
+            ':pair'   => $d['pairing_code'],
+            ':blood'  => $d['blood_type']  ?? null,
+            ':allergy'=> $d['allergies']   ?? null,
+        ]);
+        return (int) $this->db->lastInsertId();
+    }
+    public function update(int $id, array $d): bool {
+        $stmt = $this->db->prepare(
+            'UPDATE tbl_user
+             SET user_FirstName = :fn, user_LastName = :ln, user_PhoneNumber = :phone
+             WHERE user_id = :id'
+        );
+        return $stmt->execute([':fn' => $d['first_name'], ':ln' => $d['last_name'],
+                                ':phone' => $d['phone'], ':id' => $id]);
+    }
+    public function touchActivity(int $id): void {
+        $this->db->prepare('UPDATE tbl_user SET user_LastAppActivity = NOW() WHERE user_id = ?')
+                 ->execute([$id]);
+    }
+    public function getLinkedElder(int $cmId): array|false {
+        $stmt = $this->db->prepare(
+            'SELECT u.* FROM tbl_user u
+             JOIN tbl_eldercomanagerlink l ON u.user_id = l.user_id
+             WHERE l.cm_id = ? LIMIT 1'
+        );
+        $stmt->execute([$cmId]);
+        return $stmt->fetch();
+    }
+}

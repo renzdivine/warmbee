@@ -1,0 +1,80 @@
+<?php
+require_once __DIR__ . '/../../config/Database.php';
+class MedicineModel {
+    private PDO $db;
+    public function __construct() {
+        $this->db = Database::getInstance();
+    }
+    public function getAllByUser(int $userId): array {
+        $stmt = $this->db->prepare(
+            'SELECT m.*, ms.ms_id, ms.ms_ScheduledTime, ms.ms_DaysOfWeek, ms.ms_IsActive
+             FROM tbl_medication m
+             LEFT JOIN tbl_medicationschedule ms ON ms.mdn_id = m.mdn_id
+             WHERE m.user_id = ?
+             ORDER BY ms.ms_ScheduledTime ASC'
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
+    public function findById(int $id): array|false {
+        $stmt = $this->db->prepare(
+            'SELECT m.*, ms.ms_id, ms.ms_ScheduledTime, ms.ms_DaysOfWeek, ms.ms_IsActive
+             FROM tbl_medication m
+             LEFT JOIN tbl_medicationschedule ms ON ms.mdn_id = m.mdn_id
+             WHERE m.mdn_id = ? LIMIT 1'
+        );
+        $stmt->execute([$id]);
+        return $stmt->fetch();
+    }
+    public function create(array $d): int {
+        $this->db->beginTransaction();
+        $stmt = $this->db->prepare(
+            'INSERT INTO tbl_medication (user_id, mdn_Name, mdn_Dosage, mdn_StockCount)
+             VALUES (:uid, :name, :dosage, :stock)'
+        );
+        $stmt->execute([':uid' => $d['user_id'], ':name' => $d['name'],
+                         ':dosage' => $d['dosage'], ':stock' => $d['stock'] ?? 0]);
+        $mdnId = (int) $this->db->lastInsertId();
+        $stmt2 = $this->db->prepare(
+            'INSERT INTO tbl_medicationschedule (mdn_id, ms_ScheduledTime, ms_DaysOfWeek)
+             VALUES (?, ?, ?)'
+        );
+        $stmt2->execute([$mdnId, $d['scheduled_time'], $d['days_of_week'] ?? 'Mon,Tue,Wed,Thu,Fri,Sat,Sun']);
+        $this->db->commit();
+        return $mdnId;
+    }
+    public function update(int $id, array $d): bool {
+        $stmt = $this->db->prepare(
+            'UPDATE tbl_medication
+             SET mdn_Name = :name, mdn_Dosage = :dosage, mdn_StockCount = :stock
+             WHERE mdn_id = :id'
+        );
+        $ok = $stmt->execute([':name' => $d['name'], ':dosage' => $d['dosage'],
+                               ':stock' => $d['stock'], ':id' => $id]);
+        if (!empty($d['ms_id'])) {
+            $stmt2 = $this->db->prepare(
+                'UPDATE tbl_medicationschedule
+                 SET ms_ScheduledTime = :time, ms_DaysOfWeek = :days, ms_IsActive = :active
+                 WHERE ms_id = :msid'
+            );
+            $stmt2->execute([':time' => $d['scheduled_time'], ':days' => $d['days_of_week'],
+                              ':active' => $d['is_active'] ?? 1, ':msid' => $d['ms_id']]);
+        }
+        return $ok;
+    }
+    public function updateStock(int $id, int $stock): bool {
+        $stmt = $this->db->prepare('UPDATE tbl_medication SET mdn_StockCount = ? WHERE mdn_id = ?');
+        return $stmt->execute([$stock, $id]);
+    }
+    public function delete(int $id): bool {
+        $stmt = $this->db->prepare('DELETE FROM tbl_medication WHERE mdn_id = ?');
+        return $stmt->execute([$id]);
+    }
+    public function getLowStock(int $userId, int $threshold = 10): array {
+        $stmt = $this->db->prepare(
+            'SELECT * FROM tbl_medication WHERE user_id = ? AND mdn_StockCount <= ?'
+        );
+        $stmt->execute([$userId, $threshold]);
+        return $stmt->fetchAll();
+    }
+}
