@@ -7,7 +7,7 @@ class MessageModel {
     }
     public function getForUser(int $userId): array {
         $stmt = $this->db->prepare(
-            'SELECT a.*, c.cm_FullName AS sender_name
+            'SELECT a.*, CONCAT(c.cm_FirstName, \' \', c.cm_LastName) AS sender_name
              FROM tbl_affirmationmessage a
              JOIN tbl_comanager c ON a.cm_id = c.cm_id
              WHERE a.user_id = ?
@@ -18,7 +18,7 @@ class MessageModel {
     }
     public function getForDate(int $userId, string $date): array|false {
         $stmt = $this->db->prepare(
-            'SELECT a.*, c.cm_FullName AS sender_name
+            'SELECT a.*, CONCAT(c.cm_FirstName, \' \', c.cm_LastName) AS sender_name
              FROM tbl_affirmationmessage a
              JOIN tbl_comanager c ON a.cm_id = c.cm_id
              WHERE a.user_id = ? AND a.am_DisplayDate = ?
@@ -29,7 +29,7 @@ class MessageModel {
     }
     public function getLatestForUser(int $userId): array|false {
         $stmt = $this->db->prepare(
-            'SELECT a.*, c.cm_FullName AS sender_name
+            'SELECT a.*, CONCAT(c.cm_FirstName, \' \', c.cm_LastName) AS sender_name
              FROM tbl_affirmationmessage a
              JOIN tbl_comanager c ON a.cm_id = c.cm_id
              WHERE a.user_id = ?

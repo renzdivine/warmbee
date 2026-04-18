@@ -21,12 +21,4 @@
     </a>
     <?php endforeach; ?>
   </div>
-  <div class="mgr-sidenav-footer">
-    <a href="index.php?page=auth&action=logout"
-       style="display:flex;align-items:center;gap:12px;padding:14px 16px;width:100%;border:2px solid var(--rule-2);border-radius:var(--r-xl);background:transparent;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;text-decoration:none;transition:all 0.2s;color:var(--red);"
-       onmouseover="this.style.background='var(--red-l)'" onmouseout="this.style.background='transparent'">
-      <svg class="icon"><use href="#icon-logout"/></svg>
-      <span class="mgr-logout-label" style="font-size:0.95rem;font-weight:700;">Log Out</span>
-    </a>
-  </div>
 </nav>

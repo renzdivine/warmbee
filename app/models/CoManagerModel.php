@@ -17,18 +17,28 @@ class CoManagerModel {
     }
     public function create(array $d): int {
         $stmt = $this->db->prepare(
-            'INSERT INTO tbl_comanager (cm_FullName, cm_Email, cm_PhoneNumber)
-             VALUES (:name, :email, :phone)'
+            'INSERT INTO tbl_comanager (cm_FirstName, cm_LastName, cm_Email, cm_Password, cm_PhoneNumber)
+             VALUES (:fn, :ln, :email, :password, :phone)'
         );
-        $stmt->execute([':name' => $d['name'], ':email' => $d['email'], ':phone' => $d['phone'] ?? null]);
+        $stmt->execute([
+            ':fn'       => $d['first_name'],
+            ':ln'       => $d['last_name'],
+            ':email'    => $d['email'],
+            ':password' => $d['password'],
+            ':phone'    => $d['phone'] ?? null,
+        ]);
         return (int) $this->db->lastInsertId();
     }
     public function update(int $id, array $d): bool {
         $stmt = $this->db->prepare(
-            'UPDATE tbl_comanager SET cm_FullName = :name, cm_Email = :email, cm_PhoneNumber = :phone WHERE cm_id = :id'
+            'UPDATE tbl_comanager SET cm_FirstName = :fn, cm_LastName = :ln, cm_Email = :email, cm_PhoneNumber = :phone WHERE cm_id = :id'
         );
-        return $stmt->execute([':name' => $d['name'], ':email' => $d['email'],
+        return $stmt->execute([':fn' => $d['first_name'], ':ln' => $d['last_name'], ':email' => $d['email'],
                                 ':phone' => $d['phone'], ':id' => $id]);
+    }
+    public function updatePassword(int $id, string $hashedPassword): bool {
+        $stmt = $this->db->prepare('UPDATE tbl_comanager SET cm_Password = ? WHERE cm_id = ?');
+        return $stmt->execute([$hashedPassword, $id]);
     }
     public function linkElder(int $cmId, int $userId): void {
         $stmt = $this->db->prepare(

@@ -11,7 +11,7 @@
   <div class="splash-logo-wrap">
     <svg width="48" height="48" viewBox="0 0 64 64"><use href="#beepill-logo"/></svg>
   </div>
-  <div class="splash-title">Warm<span>Bee</span></div>
+  <div class="splash-title">WarmBee</div>
   <div class="splash-sub">Caring for your loved ones, together</div>
   <div class="splash-tagline">Smart Medication Management</div>
   <div class="splash-dots">
@@ -19,7 +19,6 @@
     <div class="splash-dot"></div>
     <div class="splash-dot"></div>
   </div>
-  <div class="splash-ver">v2.0 · WarmBee</div>
 </div>
 <div id="welcomeScreen" style="display:none;">
   <div class="wl-bg-elements">
@@ -33,7 +32,7 @@
         <div class="wl-logo-icon">
           <svg width="20" height="20" viewBox="0 0 64 64"><use href="#beepill-logo"/></svg>
         </div>
-        Warm<span class="bee">Bee</span>
+        WarmBee</span>
       </div>
       <button class="wl-btn-nav" onclick="showAuth('login')">Log In / Sign Up</button>
     </header>
@@ -50,11 +49,11 @@
         <div class="wl-bg-grid-sm"></div>
         <div class="wl-bg-circle"></div>
         <img
-          src="https://images.unsplash.com/photo-1612349317150-e410f624c427?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+          src="assets/images/filipino_doctor.jpg"
           class="wl-doc-img" alt="Doctor smiling"
           onerror="this.src='https://images.pexels.com/photos/5327585/pexels-photo-5327585.jpeg?auto=compress&cs=tinysrgb&w=800'">
         <div class="wl-glass wl-fc-1" onclick="showAuth('login')">
-          <img src="https://images.unsplash.com/photo-1612349317150-e410f624c427?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&q=80" class="wl-fc-1-av" alt="Doctor"
+          <img src="assets/images/filipino_doctor.jpg" class="wl-fc-1-av" alt="Doctor"
             onerror="this.src='https://images.pexels.com/photos/5327585/pexels-photo-5327585.jpeg?auto=compress&cs=tinysrgb&w=150'">
           <div class="wl-fc-1-info">
             <h4>Dr. Maria Santos</h4>
@@ -66,9 +65,9 @@
           <div class="wl-fc-2-title">Connected Caregivers</div>
           <div class="wl-fc-2-row">
             <div class="wl-fc-2-avs">
-              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="User">
-              <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="User">
-              <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="User">
+              <img src="assets/images/caregiver_1.jpg" alt="User">
+              <img src="assets/images/caregiver_2.avif" alt="User">
+              <img src="assets/images/caregiver_3.webp" alt="User">
             </div>
             <div class="wl-fc-2-add">+</div>
           </div>
@@ -121,29 +120,29 @@
         <div class="wl-card wl-c-list" onclick="showAuth('login')">
           <h3 class="wl-c-title" style="margin-bottom:20px;">Active Patient Logs</h3>
           <div class="wl-l-item">
-            <img src="https://images.unsplash.com/photo-1551884831-bbf3cdc6469e?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80" class="wl-l-av" alt="User">
+            <img src="assets/images/elder_photo_3.jpg" class="wl-l-av" alt="User">
             <div class="wl-l-info"><div class="wl-l-name">Lola Rosa Dela Cruz</div><div class="wl-l-sub">Status: Morning meds taken ✓</div></div>
             <div class="wl-l-radio"></div>
           </div>
           <div class="wl-l-item active">
-            <img src="https://images.unsplash.com/photo-1473830394358-91588751b241?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80" class="wl-l-av" alt="User">
+            <img src="assets/images/elder_photo_1.jpg" class="wl-l-av" alt="User">
             <div class="wl-l-info"><div class="wl-l-name">Lolo Jose Macaraeg</div><div class="wl-l-sub">Alert: Metformin stock low ⚠</div></div>
             <div class="wl-l-radio"></div>
           </div>
           <div class="wl-l-item">
-            <img src="https://images.unsplash.com/photo-1549887534-1541e9326642?ixlib=rb-1.2.1&auto=format&fit=crop&w=100&q=80" class="wl-l-av" alt="User">
+            <img src="assets/images/elder_photo_2.webp" class="wl-l-av" alt="User">
             <div class="wl-l-info"><div class="wl-l-name">Tita Flor Reyes</div><div class="wl-l-sub">Next dose: 8:00 PM</div></div>
             <div class="wl-l-radio"></div>
           </div>
         </div>
         <div class="wl-card wl-c-image" onclick="showAuth('signup')">
-          <img src="https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" class="wl-ci-img" alt="Caregiver"
+          <img src="assets/images/doctor&elder.png" class="wl-ci-img" alt="Caregiver"
                onerror="this.src='https://images.pexels.com/photos/5722158/pexels-photo-5722158.jpeg?auto=compress&cs=tinysrgb&w=600'">
           <div class="wl-ci-content">
             <h3 class="wl-ci-title">Peace of mind for the family</h3>
             <p class="wl-ci-desc">Whether you're down the street or across the country, WarmBee keeps you connected to your loved one's daily health routine.</p>
             <div class="wl-ci-prof">
-              <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" class="wl-ci-pav" alt="Profile">
+              <img src="assets/images/profile.jpg" class="wl-ci-pav" alt="Profile">
               <div class="wl-ci-pinfo"><h5>Family Dashboard</h5><span>Real-time sync</span></div>
             </div>
             <button class="wl-ci-btn" onclick="event.stopPropagation();showAuth('signup')">Join Now</button>
@@ -178,9 +177,9 @@
         <form method="POST" action="index.php?page=auth&action=login" id="loginForm">
           <input type="hidden" name="role" id="loginRoleInput" value="manager">
           <label class="auth-label">Email Address</label>
-          <input class="auth-input" type="email" name="email" placeholder="your@email.com" required>
+          <input class="auth-input" type="email" name="email" placeholder="your@email.com" autocomplete="off" required>
           <label class="auth-label" id="loginSecondLabel">Password</label>
-          <input class="auth-input" type="password" name="password" placeholder="••••••••" id="loginPasswordField">
+          <input class="auth-input" type="password" name="password" placeholder="••••••••" id="loginPasswordField" autocomplete="new-password">
           <div class="auth-role-note" id="elderLoginNote" style="display:none;">
             <svg class="icon icon-sm" style="color:var(--bee)"></svg>
             Enter your WarmBee pairing code above (e.g. WB-XXXXXX)
@@ -218,9 +217,9 @@
           <label class="auth-label">Phone Number</label>
           <input class="auth-input" type="tel" name="phone" placeholder="+63 912 345 6789">
           <label class="auth-label" id="signupEmailLabel">Email Address</label>
-          <input class="auth-input" type="email" name="email" placeholder="your@email.com" id="signupEmailField">
+          <input class="auth-input" type="email" name="email" placeholder="your@email.com" autocomplete="off" id="signupEmailField">
           <label class="auth-label" id="signupPassLabel">Password</label>
-          <input class="auth-input" type="password" name="password" placeholder="Min. 8 characters" id="signupPassField" minlength="8">
+          <input class="auth-input" type="password" name="password" placeholder="Min. 8 characters" id="signupPassField" minlength="8" autocomplete="new-password">
           <label class="auth-label" id="signupPinLabel" style="display:none;">Create 4-Digit PIN</label>
           <input class="auth-input" type="password" name="pin" placeholder="Enter 4-digit PIN" id="signupPinField" maxlength="4" pattern="[0-9]*" inputmode="numeric" style="display:none;">
           <input type="hidden" name="name" id="signupFullName">
@@ -238,7 +237,7 @@
             </div>
           </div>
           <button type="submit" class="auth-btn" id="signupBtn"
-            onclick="document.getElementById('signupFullName').value = this.form.first_name.value + ' ' + this.form.last_name.value">
+            onclick="return validateSignupForm();">
             Create Account
           </button>
         </form>
@@ -247,7 +246,7 @@
   </div>
 </div>
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
-<script src="assets/javascript/app.js"></script>
+<script src="assets/js/app.js"></script>
 <script>
 // ── Auth tab switching
 function switchAuthTab(tab, btn) {
@@ -313,6 +312,25 @@ function selectLoginRole(el, role) {
     document.getElementById('elderLoginNote').style.display = 'none';
     document.getElementById('signinBtn').textContent = 'Sign In to WarmBee';
   }
+}
+// ── Signup form validation (handles hidden required fields)
+function validateSignupForm() {
+  const role = document.getElementById('signupRoleInput').value;
+  if (role === 'elder') {
+    // Remove required from hidden manager-only fields so browser doesn't block submit
+    const emailField = document.getElementById('signupEmailField');
+    const passField  = document.getElementById('signupPassField');
+    emailField.required = false;
+    passField.required  = false;
+    // Ensure PIN is required
+    const pinField = document.getElementById('signupPinField');
+    pinField.required = true;
+    if (!pinField.value || pinField.value.length !== 4) {
+      showToast('error', 'Please enter a 4-digit PIN.');
+      return false;
+    }
+  }
+  return true;
 }
 // ── Signup role toggle
 let signupRole = 'manager';

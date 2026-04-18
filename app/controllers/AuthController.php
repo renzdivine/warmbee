@@ -1,0 +1,115 @@
+<?php
+require_once __DIR__ . '/../models/CoManagerModel.php';
+require_once __DIR__ . '/../models/UserModel.php';
+class AuthController {
+    private CoManagerModel $cms;
+    private UserModel      $users;
+    public function __construct() {
+        $this->cms   = new CoManagerModel();
+        $this->users = new UserModel();
+    }
+    public function login(): void {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') { $this->redirect('welcome'); return; }
+        $email    = trim($_POST['email']    ?? '');
+        $password = trim($_POST['password'] ?? '');
+        $role     = trim($_POST['role']     ?? 'manager');
+        if ($role === 'manager') {
+            $mgr = $this->cms->findByEmail($email);
+            if (!$mgr) {
+                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Manager account not found.'];
+                $this->redirect('welcome');
+                return;
+            }
+            if (!password_verify($password, $mgr['cm_Password'] ?? '')) {
+                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Incorrect password.'];
+                $this->redirect('welcome');
+                return;
+            }
+            session_unset();
+            session_regenerate_id(true);
+            $_SESSION['cm_id']     = $mgr['cm_id'];
+            $_SESSION['user_name'] = trim(($mgr['cm_FirstName'] ?? '') . ' ' . ($mgr['cm_LastName'] ?? ''));
+            $_SESSION['user_role'] = 'manager';
+            $this->redirect('manager');
+        } else {
+            $user = $this->users->findByPairingCode($email);
+            if (!$user) {
+                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Elder pairing code not found. Check your code and try again.'];
+                $this->redirect('welcome');
+                return;
+            }
+            $savedPin = $user['user_PIN'] ?? '';
+            $isPinValid = password_verify($password, $savedPin) || (!$savedPin && $password === '1234');
+            if (!$isPinValid) {
+                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Incorrect 4-digit PIN.'];
+                $this->redirect('welcome');
+                return;
+            }
+            session_unset();
+            session_regenerate_id(true);
+            $_SESSION['user_id']   = $user['user_id'];
+            $_SESSION['user_name'] = $user['user_FirstName'] . ' ' . $user['user_LastName'];
+            $_SESSION['user_role'] = 'elder';
+            $this->users->touchActivity($user['user_id']);
+            $this->redirect('elder');
+        }
+    }
+    public function register(): void {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') { $this->redirect('welcome'); return; }
+        $role = trim($_POST['role'] ?? 'elder');
+        if ($role === 'manager') {
+            $firstName = trim($_POST['first_name'] ?? '');
+            $lastName  = trim($_POST['last_name']  ?? '');
+            $email     = trim($_POST['email']      ?? '');
+            $password  = trim($_POST['password']   ?? '');
+            $phone     = trim($_POST['phone']      ?? '');
+            if ($this->cms->findByEmail($email)) {
+                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Email already registered.'];
+                $this->redirect('welcome');
+                return;
+            }
+            $cmId = $this->cms->create([
+                'first_name' => $firstName,
+                'last_name'  => $lastName,
+                'email'      => $email,
+                'password'   => password_hash($password, PASSWORD_DEFAULT),
+                'phone'      => $phone,
+            ]);
+            session_unset();
+            session_regenerate_id(true);
+            $_SESSION['cm_id']     = $cmId;
+            $_SESSION['user_name'] = trim("{$firstName} {$lastName}");
+            $_SESSION['user_role'] = 'manager';
+            $this->redirect('manager');
+        } else {
+            $firstName = trim($_POST['first_name'] ?? '');
+            $lastName  = trim($_POST['last_name']  ?? '');
+            $phone     = trim($_POST['phone']      ?? '');
+            $blood     = trim($_POST['blood_type'] ?? '');
+            $pin       = trim($_POST['pin']        ?? '1234');
+            $code      = 'WB-' . strtoupper(substr(md5(uniqid()), 0, 6));
+            $userId = $this->users->create([
+                'first_name'   => $firstName,
+                'last_name'    => $lastName,
+                'phone'        => $phone,
+                'pin'          => password_hash($pin, PASSWORD_DEFAULT),
+                'pairing_code' => $code,
+                'blood_type'   => $blood,
+            ]);
+            session_unset();
+            session_regenerate_id(true);
+            $_SESSION['user_id']   = $userId;
+            $_SESSION['user_name'] = "{$firstName} {$lastName}";
+            $_SESSION['user_role'] = 'elder';
+            $this->redirect('elder');
+        }
+    }
+    public function logout(): void {
+        session_destroy();
+        $this->redirect('welcome');
+    }
+    private function redirect(string $page): void {
+        header("Location: index.php?page={$page}");
+        exit;
+    }
+}

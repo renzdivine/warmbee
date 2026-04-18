@@ -8,7 +8,7 @@
   <span class="badge" style="background:var(--bee-ll);color:var(--bee-dd);font-size:0.75rem;"><svg class="icon icon-sm"><use href="#icon-star"/></svg> Explorer Bee</span>
   <div style="margin-left:auto;display:flex;align-items:center;gap:16px;">
     <div class="elder-time-text" id="elderClock">12:00 PM</div>
-    <a href="index.php?page=auth&action=logout" class="btn btn-ghost btn-sm" style="margin-right:8px;" onclick="return confirm('Are you sure you want to log out?');">
+    <a href="index.php?page=auth&action=logout" class="btn btn-ghost btn-sm" style="margin-right:8px;" onclick="event.preventDefault();showLogoutModal();">
       <svg class="icon icon-sm"><use href="#icon-logout"/></svg> Log Out
     </a>
   </div>
