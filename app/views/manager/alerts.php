@@ -111,7 +111,7 @@ $unackedCount = count(array_filter($missedAlerts, fn($a) => !($a['mds_Acknowledg
   </div>
 </div>
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
-<script src="assets/javascript/app.js"></script>
+<script src="assets/js/app.js"></script>
 <script>
 function toggleMgrSidenav() {
   const nav = document.getElementById('mgrSidenav'), overlay = document.getElementById('mgrSideOverlay');

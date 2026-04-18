@@ -92,7 +92,7 @@
   </div>
 </div>
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
-<script src="assets/javascript/app.js"></script>
+<script src="assets/js/app.js"></script>
 <script>
 function toggleElderSidenav() { const n=document.getElementById('elderSidenav'),o=document.getElementById('elderSideOverlay'); if(window.innerWidth<=900){const op=!n.classList.contains('open');n.classList.toggle('open',op);if(o)o.classList.toggle('active',op);}else n.classList.toggle('collapsed'); }
 function closeElderSidenav() { document.getElementById('elderSidenav')?.classList.remove('open'); document.getElementById('elderSideOverlay')?.classList.remove('active'); }

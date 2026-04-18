@@ -247,7 +247,7 @@
   </div>
 </div>
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
-<script src="assets/javascript/app.js"></script>
+<script src="assets/js/app.js"></script>
 <script>
 // ── Auth tab switching
 function switchAuthTab(tab, btn) {
