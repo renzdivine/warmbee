@@ -18,7 +18,7 @@ $managerName = htmlspecialchars($manager['cm_FullName'] ?? $_SESSION['user_name'
     <span class="badge badge-brand" style="font-size:0.7rem;">Manager</span>
     <div style="margin-left:auto;display:flex;align-items:center;gap:14px;padding-right:8px;">
       <span style="font-size:0.9rem;font-weight:700;color:var(--ink);"><?= $managerName ?></span>
-      <a href="index.php?page=auth&action=logout" class="btn btn-ghost btn-sm">
+      <a href="index.php?page=auth&action=logout" class="btn btn-ghost btn-sm" onclick="event.preventDefault();showLogoutModal();">
         <svg class="icon icon-sm"><use href="#icon-logout"/></svg> Log Out
       </a>
     </div>
@@ -41,17 +41,11 @@ $managerName = htmlspecialchars($manager['cm_FullName'] ?? $_SESSION['user_name'
         ];
         foreach ($navItems as $key => $item):
         ?>
-        <a href="index.php?page=manager&tab=<?= $key ?>" class="m-nav-item <?= $activeTab === $key ? 'active' : '' ?>">
+        <a href="index.php?page=manager&tab=<?= $key ?>" class="m-nav-item <?= $activeTab === $key ? 'active' : '' ?>" style="text-decoration:none;">
           <div class="m-nav-icon"><svg class="icon icon-sm"><use href="#<?= $item['icon'] ?>"/></svg></div>
           <div class="m-nav-label"><?= $item['label'] ?></div>
         </a>
         <?php endforeach; ?>
-      </div>
-      <div class="mgr-sidenav-footer">
-        <a href="index.php?page=auth&action=logout" style="display:flex;align-items:center;gap:12px;padding:14px 16px;width:100%;border:2px solid var(--rule-2);border-radius:var(--r-xl);background:transparent;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;text-decoration:none;transition:all 0.2s;color:var(--red);" onmouseover="this.style.background='var(--red-l)'" onmouseout="this.style.background='transparent'">
-          <svg class="icon"><use href="#icon-logout"/></svg>
-          <span class="mgr-logout-label" style="font-size:0.95rem;font-weight:700;">Log Out</span>
-        </a>
       </div>
     </nav>
     <div class="mgr-main">
@@ -188,6 +182,21 @@ $managerName = htmlspecialchars($manager['cm_FullName'] ?? $_SESSION['user_name'
   </div>
 </div>
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
+
+<!-- Logout Confirmation Modal -->
+<div id="logoutModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(26,18,8,0.45);backdrop-filter:blur(6px);align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:20px;padding:32px 28px;max-width:360px;width:90%;box-shadow:0 20px 60px rgba(26,18,8,0.2);text-align:center;animation:slideUpFade 0.2s ease;">
+    <div style="width:56px;height:56px;border-radius:50%;background:var(--red-l);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+      <svg class="icon" style="color:var(--red);width:28px;height:28px;"><use href="#icon-logout"/></svg>
+    </div>
+    <div style="font-size:1.15rem;font-weight:800;color:var(--ink);margin-bottom:8px;">Log Out?</div>
+    <div style="font-size:0.88rem;color:var(--muted);margin-bottom:24px;">Are you sure you want to log out of WarmBee?</div>
+    <div style="display:flex;gap:10px;">
+      <button onclick="closeLogoutModal()" style="flex:1;padding:12px;border-radius:12px;border:2px solid var(--rule);background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:700;color:var(--muted);cursor:pointer;">No, Stay</button>
+      <a href="index.php?page=auth&action=logout" style="flex:1;padding:12px;border-radius:12px;border:none;background:var(--red);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:700;color:#fff;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;">Yes, Log Out</a>
+    </div>
+  </div>
+</div>
 <script src="assets/js/app.js"></script>
 <script>
 function toggleMgrSidenav() {
@@ -210,6 +219,9 @@ function closeMgrSidenav() {
 }
 const flash = document.getElementById('serverFlash');
 if (flash) showToast(flash.dataset.type, flash.dataset.msg);
+function showLogoutModal()  { document.getElementById('logoutModal').style.display = 'flex'; }
+function closeLogoutModal() { document.getElementById('logoutModal').style.display = 'none'; }
+document.getElementById('logoutModal').addEventListener('click', function(e) { if (e.target === this) closeLogoutModal(); });
 </script>
 </body>
 </html>
