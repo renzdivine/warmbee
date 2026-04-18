@@ -1,0 +1,48 @@
+<?php
+require_once __DIR__ . '/../../config/Database.php';
+class CoManagerModel {
+    private PDO $db;
+    public function __construct() {
+        $this->db = Database::getInstance();
+    }
+    public function findByEmail(string $email): array|false {
+        $stmt = $this->db->prepare('SELECT * FROM tbl_comanager WHERE cm_Email = ? LIMIT 1');
+        $stmt->execute([$email]);
+        return $stmt->fetch();
+    }
+    public function findById(int $id): array|false {
+        $stmt = $this->db->prepare('SELECT * FROM tbl_comanager WHERE cm_id = ? LIMIT 1');
+        $stmt->execute([$id]);
+        return $stmt->fetch();
+    }
+    public function create(array $d): int {
+        $stmt = $this->db->prepare(
+            'INSERT INTO tbl_comanager (cm_FullName, cm_Email, cm_PhoneNumber)
+             VALUES (:name, :email, :phone)'
+        );
+        $stmt->execute([':name' => $d['name'], ':email' => $d['email'], ':phone' => $d['phone'] ?? null]);
+        return (int) $this->db->lastInsertId();
+    }
+    public function update(int $id, array $d): bool {
+        $stmt = $this->db->prepare(
+            'UPDATE tbl_comanager SET cm_FullName = :name, cm_Email = :email, cm_PhoneNumber = :phone WHERE cm_id = :id'
+        );
+        return $stmt->execute([':name' => $d['name'], ':email' => $d['email'],
+                                ':phone' => $d['phone'], ':id' => $id]);
+    }
+    public function linkElder(int $cmId, int $userId): void {
+        $stmt = $this->db->prepare(
+            'INSERT IGNORE INTO tbl_eldercomanagerlink (user_id, cm_id) VALUES (?, ?)'
+        );
+        $stmt->execute([$userId, $cmId]);
+    }
+    public function unlinkElder(int $cmId): void {
+        $stmt = $this->db->prepare('DELETE FROM tbl_eldercomanagerlink WHERE cm_id = ?');
+        $stmt->execute([$cmId]);
+    }
+    public function getLinkedElderIds(int $cmId): array {
+        $stmt = $this->db->prepare('SELECT user_id FROM tbl_eldercomanagerlink WHERE cm_id = ?');
+        $stmt->execute([$cmId]);
+        return array_column($stmt->fetchAll(), 'user_id');
+    }
+}
