@@ -11,7 +11,7 @@
   <div class="splash-logo-wrap">
     <svg width="48" height="48" viewBox="0 0 64 64"><use href="#beepill-logo"/></svg>
   </div>
-  <div class="splash-title">Warm<span>Bee</span></div>
+  <div class="splash-title">WarmBee</div>
   <div class="splash-sub">Caring for your loved ones, together</div>
   <div class="splash-tagline">Smart Medication Management</div>
   <div class="splash-dots">
@@ -19,7 +19,6 @@
     <div class="splash-dot"></div>
     <div class="splash-dot"></div>
   </div>
-  <div class="splash-ver">v2.0 · WarmBee</div>
 </div>
 <div id="welcomeScreen" style="display:none;">
   <div class="wl-bg-elements">
@@ -33,7 +32,7 @@
         <div class="wl-logo-icon">
           <svg width="20" height="20" viewBox="0 0 64 64"><use href="#beepill-logo"/></svg>
         </div>
-        Warm<span class="bee">Bee</span>
+        WarmBee</span>
       </div>
       <button class="wl-btn-nav" onclick="showAuth('login')">Log In / Sign Up</button>
     </header>
