@@ -6,7 +6,7 @@ class Database {
     private string $username = 'root';
     private string $password = '';
     private string $charset  = 'utf8mb4';
-    private int    $port     = 3306;
+    private int    $port     = 3307;
     private function __construct() {}
     public static function getInstance(): PDO {
         if (self::$instance === null) {

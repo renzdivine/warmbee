@@ -1,0 +1,261 @@
+<?php
+require_once __DIR__ . '/../models/CoManagerModel.php';
+require_once __DIR__ . '/../models/UserModel.php';
+require_once __DIR__ . '/../models/MedicineModel.php';
+require_once __DIR__ . '/../models/DoseLogModel.php';
+require_once __DIR__ . '/../models/AppointmentModel.php';
+require_once __DIR__ . '/../models/AlertModel.php';
+require_once __DIR__ . '/../models/MessageModel.php';
+class ManagerController {
+    private int   $cmId;
+    private array $manager;
+    private ?array $elder;
+    private CoManagerModel   $cms;
+    private UserModel        $users;
+    private MedicineModel    $medicines;
+    private DoseLogModel     $doseLogs;
+    private AppointmentModel $appointments;
+    private AlertModel       $alerts;
+    private MessageModel     $messages;
+    public function __construct() {
+        $this->cmId         = (int) $_SESSION['cm_id'];
+        $this->cms          = new CoManagerModel();
+        $this->users        = new UserModel();
+        $this->medicines    = new MedicineModel();
+        $this->doseLogs     = new DoseLogModel();
+        $this->appointments = new AppointmentModel();
+        $this->alerts       = new AlertModel();
+        $this->messages     = new MessageModel();
+        $this->manager = $this->normalizeManager($this->cms->findById($this->cmId) ?: []);
+        $elderRaw      = $this->users->getLinkedElder($this->cmId) ?: null;
+        $this->elder   = $this->normalizeElderData($elderRaw);
+    }
+    private function normalizeManager(array $raw): array {
+        return array_merge($raw, [
+            'id'    => $raw['cm_id']          ?? $raw['id']    ?? 0,
+            'name'  => $raw['cm_FullName']    ?? $raw['name']  ?? '',
+            'email' => $raw['cm_Email']       ?? $raw['email'] ?? '',
+            'phone' => $raw['cm_PhoneNumber'] ?? $raw['phone'] ?? '',
+        ]);
+    }
+    private function normalizeElderData(?array $raw): ?array {
+        if (!$raw) return null;
+        $first = $raw['user_FirstName'] ?? $raw['first_name'] ?? '';
+        $last  = $raw['user_LastName']  ?? $raw['last_name']  ?? '';
+        return array_merge($raw, [
+            'id'           => $raw['user_id']         ?? $raw['id']          ?? 0,
+            'name'         => trim($first . ' ' . $last),
+            'first_name'   => $first,
+            'last_name'    => $last,
+            'phone'        => $raw['user_PhoneNumber']  ?? $raw['phone']        ?? '',
+            'pairing_code' => $raw['user_PairingCode']  ?? $raw['pairing_code'] ?? '',
+            'blood_type'   => $raw['user_BloodType']    ?? $raw['blood_type']   ?? '',
+        ]);
+    }
+    public function dashboard(): void {
+        $elderId = $this->elder['user_id'] ?? 0;
+        $data = [
+            'manager'   => $this->manager,
+            'elder'     => $this->elder,
+            'today_logs'=> $elderId ? $this->doseLogs->getByUserAndDate($elderId, date('Y-m-d')) : [],
+            'recent'    => $elderId ? $this->doseLogs->getRecentByUser($elderId, 4) : [],
+            'adherence' => $elderId ? $this->doseLogs->getAdherencePercent($elderId) : 0,
+            'low_stock' => $elderId ? $this->medicines->getLowStock($elderId) : [],
+            'next_appt' => $elderId ? ($this->appointments->getUpcoming($elderId)[0] ?? null) : null,
+            'missed_alerts' => $elderId ? $this->alerts->getMissedAlerts($elderId) : [],
+            'tab'       => 'dashboard',
+        ];
+        $this->render('manager/dashboard', $data);
+    }
+    public function medicines(): void {
+        $elderId = $this->elder['user_id'] ?? 0;
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $action = $_POST['_action'] ?? '';
+            if ($action === 'add' && $elderId) {
+                $this->medicines->create([
+                    'user_id'        => $elderId,
+                    'name'           => trim($_POST['name']           ?? ''),
+                    'dosage'         => trim($_POST['dosage']         ?? ''),
+                    'scheduled_time' => trim($_POST['scheduled_time'] ?? '08:00:00'),
+                    'days_of_week'   => trim($_POST['days_of_week']   ?? 'Mon,Tue,Wed,Thu,Fri,Sat,Sun'),
+                    'stock'          => (int) ($_POST['stock']        ?? 0),
+                ]);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Medicine added!'];
+            }
+            if ($action === 'edit') {
+                $this->medicines->update((int) $_POST['id'], [
+                    'name'           => trim($_POST['name']           ?? ''),
+                    'dosage'         => trim($_POST['dosage']         ?? ''),
+                    'scheduled_time' => trim($_POST['scheduled_time'] ?? ''),
+                    'days_of_week'   => trim($_POST['days_of_week']   ?? ''),
+                    'stock'          => (int) ($_POST['stock']        ?? 0),
+                    'is_active'      => (int) ($_POST['is_active']    ?? 1),
+                    'ms_id'          => (int) ($_POST['ms_id']        ?? 0),
+                ]);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Medicine updated!'];
+            }
+            if ($action === 'delete') {
+                $this->medicines->delete((int) $_POST['id']);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Medicine removed.'];
+            }
+            $this->redirectTab('medicines');
+            return;
+        }
+        $data = [
+            'manager'   => $this->manager,
+            'elder'     => $this->elder,
+            'medicines' => $elderId ? $this->medicines->getAllByUser($elderId) : [],
+            'low_stock' => $elderId ? $this->medicines->getLowStock($elderId) : [],
+            'tab'       => 'medicines',
+        ];
+        $this->render('manager/medicines', $data);
+    }
+    public function schedules(): void {
+        $elderId = $this->elder['user_id'] ?? 0;
+        $data = [
+            'manager'   => $this->manager,
+            'elder'     => $this->elder,
+            'medicines' => $elderId ? $this->medicines->getAllByUser($elderId) : [],
+            'tab'       => 'schedules',
+        ];
+        $this->render('manager/schedules', $data);
+    }
+    public function doselog(): void {
+        $elderId = $this->elder['user_id'] ?? 0;
+        $date    = $_GET['date'] ?? date('Y-m-d');
+        $data = [
+            'manager' => $this->manager,
+            'elder'   => $this->elder,
+            'logs'    => $elderId ? $this->doseLogs->getByUserAndDate($elderId, $date) : [],
+            'date'    => $date,
+            'tab'     => 'doselog',
+        ];
+        $this->render('manager/doselog', $data);
+    }
+    public function alerts(): void {
+        $elderId = $this->elder['user_id'] ?? 0;
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $action = $_POST['_action'] ?? '';
+            if ($action === 'ack')     $this->alerts->acknowledgeMissed((int) $_POST['id']);
+            if ($action === 'ack_all') $this->alerts->acknowledgeAllMissed($elderId);
+            $this->redirectTab('alerts');
+            return;
+        }
+        $data = [
+            'manager'       => $this->manager,
+            'elder'         => $this->elder,
+            'missed_alerts' => $elderId ? $this->alerts->getMissedAlerts($elderId) : [],
+            'sos_alerts'    => $elderId ? $this->alerts->getSosAlerts($elderId) : [],
+            'tab'           => 'alerts',
+        ];
+        $this->render('manager/alerts', $data);
+    }
+    public function appointments(): void {
+        $elderId = $this->elder['user_id'] ?? 0;
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $action = $_POST['_action'] ?? '';
+            if ($action === 'add' && $elderId) {
+                $this->appointments->create([
+                    'user_id'     => $elderId,
+                    'cm_id'       => $this->cmId,
+                    'doctor_name' => trim($_POST['doctor_name'] ?? ''),
+                    'location'    => trim($_POST['location']    ?? ''),
+                    'datetime'    => trim($_POST['datetime']    ?? ''),
+                    'notes'       => trim($_POST['notes']       ?? ''),
+                ]);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment saved!'];
+            }
+            if ($action === 'edit') {
+                $this->appointments->update((int) $_POST['id'], [
+                    'doctor_name' => trim($_POST['doctor_name'] ?? ''),
+                    'location'    => trim($_POST['location']    ?? ''),
+                    'datetime'    => trim($_POST['datetime']    ?? ''),
+                    'notes'       => trim($_POST['notes']       ?? ''),
+                ]);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment updated!'];
+            }
+            if ($action === 'delete') {
+                $this->appointments->delete((int) $_POST['id']);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment removed.'];
+            }
+            $this->redirectTab('appointments');
+            return;
+        }
+        $data = [
+            'manager'  => $this->manager,
+            'elder'    => $this->elder,
+            'upcoming' => $elderId ? $this->appointments->getUpcoming($elderId) : [],
+            'past'     => $elderId ? $this->appointments->getPast($elderId) : [],
+            'tab'      => 'appointments',
+        ];
+        $this->render('manager/appointments', $data);
+    }
+    public function messages(): void {
+        $elderId = $this->elder['user_id'] ?? 0;
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $body = trim($_POST['body'] ?? '');
+            $date = trim($_POST['display_date'] ?? date('Y-m-d'));
+            if ($body && $elderId) {
+                $this->messages->send($this->cmId, $elderId, $body, $date);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Message sent! 💌'];
+            }
+            $this->redirectTab('messages');
+            return;
+        }
+        $data = [
+            'manager'  => $this->manager,
+            'elder'    => $this->elder,
+            'messages' => $this->messages->getSentByManager($this->cmId),
+            'tab'      => 'messages',
+        ];
+        $this->render('manager/messages', $data);
+    }
+    public function profile(): void {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $action = $_POST['_action'] ?? 'update';
+            if ($action === 'link_elder') {
+                $code  = strtoupper(trim($_POST['pairing_code'] ?? ''));
+                $elder = $this->users->findByPairingCode($code);
+                if (!$elder) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Pairing code not found. Ask your elder for their WB-XXXXXX code.'];
+                } else {
+                    $this->cms->linkElder($this->cmId, $elder['user_id']);
+                    $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Elder account linked successfully! 🎉'];
+                }
+                $this->redirectTab('profile');
+                return;
+            }
+            if ($action === 'unlink_elder') {
+                $this->cms->unlinkElder($this->cmId);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Elder account unlinked.'];
+                $this->redirectTab('profile');
+                return;
+            }
+            $this->cms->update($this->cmId, [
+                'name'  => trim($_POST['name']  ?? ''),
+                'email' => trim($_POST['email'] ?? ''),
+                'phone' => trim($_POST['phone'] ?? ''),
+            ]);
+            $_SESSION['user_name'] = trim($_POST['name'] ?? '');
+            $_SESSION['flash']     = ['type' => 'success', 'msg' => 'Profile updated!'];
+            $this->redirectTab('profile');
+            return;
+        }
+        $data = [
+            'manager' => $this->normalizeManager($this->cms->findById($this->cmId) ?: []),
+            'elder'   => $this->elder,
+            'tab'     => 'profile',
+        ];
+        $this->render('manager/profile', $data);
+    }
+    private function render(string $view, array $data = []): void {
+        extract($data);
+        $flash             = $_SESSION['flash'] ?? null;
+        $_SESSION['flash'] = null;
+        require __DIR__ . "/../views/{$view}.php";
+    }
+    private function redirectTab(string $tab): void {
+        header("Location: index.php?page=manager&tab={$tab}");
+        exit;
+    }
+}
