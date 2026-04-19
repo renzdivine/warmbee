@@ -1,4 +1,4 @@
-<?php $pageTitle = 'My Profile'; ?>
+<?php $pageTitle = 'Profile'; ?>
 <?php require __DIR__ . '/../partials/head.php'; ?>
 <?php require __DIR__ . '/../partials/icons.php'; ?>
 <?php $activeTab = 'profile'; $elderName = htmlspecialchars($elder['name'] ?? 'Elder'); ?>
@@ -11,8 +11,9 @@
       <?php if (!empty($flash)): ?><div id="serverFlash" data-type="<?= $flash['type'] ?>" data-msg="<?= htmlspecialchars($flash['msg']) ?>"></div><?php endif; ?>
       <div class="elder-page active">
         <div style="font-family:'Nunito',sans-serif;font-size:1.5rem;font-weight:900;color:var(--ink);margin-bottom:20px;display:flex;align-items:center;gap:8px;">
-          <svg class="icon icon-lg"><use href="#icon-user"/></svg> My Profile
+          <svg class="icon icon-lg"><use href="#icon-user"/></svg> Profile
         </div>
+        <div style="font-family:'Nunito',sans-serif;font-size:0.9rem;color:var(--muted);margin-bottom:20px;font-weight:600;">Your personal info and pairing code</div>
         <div class="e-card e-card-p" style="margin-bottom:20px;">
           <div class="e-profile-avatar"><svg width="60" height="60" class="icon"><use href="#icon-user-circle"/></svg></div>
           <div class="e-profile-name"><?= $elderName ?></div>

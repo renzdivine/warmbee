@@ -11,7 +11,7 @@
     height: 64px;
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 8px;
     box-shadow: var(--shadow-sm);
     position: sticky;
     top: 0;
@@ -128,7 +128,7 @@
     padding: 13px 14px;
     border-radius: var(--r-xl);
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background 0.2s ease, border-color 0.2s ease, padding 0.3s cubic-bezier(0.4, 0, 0.2, 1), gap 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s ease;
     border: 2px solid transparent;
     background: transparent;
     width: 100%;
@@ -154,7 +154,7 @@
     display: flex;
     align-items: center;
     min-width: 22px;
-    transition: transform 0.2s;
+    transition: color 0.3s, transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .e-nav-item.active .e-nav-icon {
@@ -210,8 +210,12 @@
 .elder-sidenav.collapsed .e-side-name {
     opacity: 0;
     max-height: 0;
-    margin-top: 0 !important;
     overflow: hidden;
+    margin: 0;
+}
+
+.elder-sidenav.collapsed .e-side-badge {
+    display: none !important;
 }
 
 .elder-sidenav.collapsed .e-side-lvl-text {
@@ -229,7 +233,7 @@
 }
 
 .e-greeting {
-    background: linear-gradient(135deg, #F7A531 0%, var(--bee-d) 50%, #E8870A 100%);
+    background: linear-gradient(to right, #F7B731 0%, #C8780A 100%);
     border-radius: var(--r-xl);
     padding: 32px 36px;
     color: #fff;

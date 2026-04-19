@@ -269,7 +269,6 @@ function showToast(type, msg) {
 }
 
 
-// Splash dismiss — only if splash element exists (welcome page only)
 (function() {
   const splash = document.getElementById('splash');
   if (!splash) return;
