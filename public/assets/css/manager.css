@@ -293,3 +293,49 @@
         gap: 14px;
     }
 }
+
+/* Icon Hover Buttons */
+.btn-icon-hover {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 12px;
+  border: 1.5px solid var(--rule);
+  background: var(--btn-bg, var(--surface));
+  color: var(--btn-color, var(--muted));
+  cursor: pointer;
+  transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+  max-width: 38px;
+  white-space: nowrap;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  gap: 0;
+}
+
+.btn-icon-hover span {
+  opacity: 0;
+  max-width: 0;
+  transition: all 0.24s ease;
+  margin-left: 0;
+}
+
+.btn-icon-hover:hover {
+  max-width: 140px;
+  padding: 8px 14px;
+  gap: 8px;
+  border-color: var(--btn-color, var(--brand));
+  color: var(--btn-color, var(--brand));
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-icon-hover:hover span {
+  opacity: 1;
+  max-width: 100px;
+}
+
+.btn-icon-hover .icon {
+  flex-shrink: 0;
+}
