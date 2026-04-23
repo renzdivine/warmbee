@@ -46,6 +46,7 @@ class ElderController {
             'pairing_code' => $raw['user_PairingCode'] ?? $raw['pairing_code'] ?? '',
             'blood_type'   => $raw['user_BloodType']   ?? $raw['blood_type']   ?? '',
             'allergies'    => $raw['user_Allergies']   ?? $raw['allergies']    ?? '',
+            'photo_url'    => $raw['user_PhotoURL']    ?? $raw['photo_url']    ?? '',
         ]);
     }
     public function home(): void {
@@ -94,7 +95,7 @@ class ElderController {
     }
     public function takeDose(): void {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $dlId = (int) ($_POST['dl_id'] ?? 0);
+            $dlId = (int) ($_POST['log_id'] ?? $_POST['dl_id'] ?? 0);
             if ($dlId) {
                 $this->doseLogs->markTaken($dlId);
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Great job! Medicine marked as taken! +10 🍯'];
@@ -139,7 +140,7 @@ class ElderController {
             $id = (int) ($_POST['alert_id'] ?? 0);
             if ($id) $this->alerts->acknowledgeMissed($id);
             else     $this->alerts->acknowledgeAllMissed($this->userId);
-            $this->redirectTab('notification');
+            $this->redirectTab('notifications');
             return;
         }
         $data = [
@@ -164,7 +165,17 @@ class ElderController {
             } elseif ($action === 'del_contact') {
                 $this->contacts->delete((int) $_POST['ec_id']);
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Contact removed.'];
-            } else {
+            } elseif ($action === 'update_photo') {
+                if (isset($_FILES['profile_photo']) && $_FILES['profile_photo']['error'] === UPLOAD_ERR_OK) {
+                    $ext = pathinfo($_FILES['profile_photo']['name'], PATHINFO_EXTENSION);
+                    $filename = uniqid('elder_') . '.' . $ext;
+                    $target = __DIR__ . '/../../public/assets/images/' . $filename;
+                    if (move_uploaded_file($_FILES['profile_photo']['tmp_name'], $target)) {
+                        $this->users->update($this->userId, ['photo_url' => 'assets/images/' . $filename]);
+                        $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Profile photo updated!'];
+                    }
+                }
+            } elseif ($action === 'update_info') {
                 $this->users->update($this->userId, [
                     'first_name' => trim($_POST['first_name'] ?? ''),
                     'last_name'  => trim($_POST['last_name']  ?? ''),
