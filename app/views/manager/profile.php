@@ -13,14 +13,25 @@
         <div class="page-title-bar"><div class="h2">Manager Profile</div><div class="small text-muted mt-6">Caregiver settings and linked account</div></div>
         <div class="g2">
           <div class="card card-p">
-            <div style="text-align:center;margin-bottom:20px;">
-              <div style="width:80px;height:80px;border-radius:50%;background:var(--brand-ll);border:3px solid var(--brand);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">
-                <svg class="icon icon-xl" style="color:var(--brand)"><use href="#icon-user-circle"/></svg>
+            <form method="POST" action="index.php?page=manager&tab=profile" enctype="multipart/form-data">
+              <input type="hidden" name="_action" value="update">
+              <div style="text-align:center;margin-bottom:20px;">
+                <?php if (!empty($manager['cm_PhotoURL'])): ?>
+                <img src="<?= htmlspecialchars($manager['cm_PhotoURL']) ?>" class="img-zoom" style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin:0 auto 14px;border:3px solid var(--brand);">
+                <?php else: ?>
+                <div style="width:80px;height:80px;border-radius:50%;background:var(--brand-ll);border:3px solid var(--brand);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">
+                  <svg class="icon icon-xl" style="color:var(--brand)"><use href="#icon-user-circle"/></svg>
+                </div>
+                <?php endif; ?>
+                <div style="margin-bottom:14px;">
+                  <label class="btn btn-sm btn-ghost" style="cursor:pointer;">
+                    Upload Photo
+                    <input type="file" name="profile_photo" accept="image/*" style="display:none;" onchange="this.form.submit()">
+                  </label>
+                </div>
+                <div style="font-size:1.4rem;font-weight:900;"><?= $managerName ?></div>
+                <div class="small text-muted mt-6">ID: <?= $manager['cm_id'] ?? $manager['id'] ?? 0 ?> · Manager</div>
               </div>
-              <div style="font-size:1.4rem;font-weight:900;"><?= $managerName ?></div>
-              <div class="small text-muted mt-6">ID: MGR-<?= str_pad($manager['id'] ?? 0, 3, '0', STR_PAD_LEFT) ?> · Manager</div>
-            </div>
-            <form method="POST" action="index.php?page=manager&tab=profile">
               <div class="form-group" style="display:flex;gap:12px;">
                 <div style="flex:1;"><label class="form-label">First Name</label><input class="form-control" name="first_name" value="<?= htmlspecialchars($manager['first_name'] ?? '') ?>" required></div>
                 <div style="flex:1;"><label class="form-label">Last Name</label><input class="form-control" name="last_name" value="<?= htmlspecialchars($manager['last_name'] ?? '') ?>" required></div>
@@ -31,17 +42,29 @@
             </form>
           </div>
           <div class="card card-p">
-            <div class="h3 mb-14">Linked Elder Account</div>
+            <?php 
+              $isIndependent = isset($_SESSION['independent']) && $_SESSION['independent'];
+              $linkedTitle = $isIndependent ? 'Managed by the Elder' : 'Linked Elder Account';
+            ?>
+            <div class="h3 mb-14"><?= $linkedTitle ?></div>
             <?php if ($elder): ?>
             <div style="background:var(--canvas);border:1.5px solid var(--rule);border-radius:var(--r-lg);padding:16px;margin-bottom:14px;">
-              <div class="small fw-800">Linked to: <?= htmlspecialchars($elder['name']) ?></div>
-              <div class="tiny text-muted mt-6">ID: USR-<?= str_pad($elder['id'], 3, '0', STR_PAD_LEFT) ?></div>
-              <div style="margin-top:10px;display:flex;gap:8px;"><span class="badge badge-brand">Active Link</span><span class="badge badge-neutral">Full Access</span></div>
+              <div class="small fw-800"><?= $isIndependent ? 'Managing:' : 'Linked to:' ?> <?= htmlspecialchars($elder['name']) ?></div>
+              <div class="tiny text-muted mt-6">ID: <?= $elder['user_id'] ?? $elder['id'] ?? 0 ?></div>
+              <div style="margin-top:10px;display:flex;gap:8px;">
+                <?php if ($isIndependent): ?>
+                  <span class="badge badge-brand">Self-Managed</span><span class="badge badge-neutral">Full Access</span>
+                <?php else: ?>
+                  <span class="badge badge-brand">Active Link</span><span class="badge badge-neutral">Full Access</span>
+                <?php endif; ?>
+              </div>
             </div>
-            <form method="POST" action="index.php?page=manager&tab=profile" onsubmit="return confirm('Are you sure you want to unlink this elder account?');">
+            <?php if (!$isIndependent): ?>
+            <form method="POST" action="index.php?page=manager&tab=profile" onsubmit="event.preventDefault(); showConfirmModal('Unlink Account', 'Are you sure you want to unlink this elder account?', () => this.submit());">
               <input type="hidden" name="_action" value="unlink_elder">
               <button type="submit" class="btn btn-outline" style="width:100%;color:var(--red);border-color:var(--red-l);">Unlink Account</button>
             </form>
+            <?php endif; ?>
             <?php else: ?>
             <div style="background:var(--canvas);border:1.5px solid var(--rule);border-radius:var(--r-lg);padding:16px;margin-bottom:14px;">
               <div class="small text-muted">No elder account linked yet.</div>
@@ -74,7 +97,7 @@
     </div>
   </div>
 </div>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/app.js?v=<?= time() ?>"></script>
 <script>
 function toggleMgrSidenav() { const n=document.getElementById('mgrSidenav'),o=document.getElementById('mgrSideOverlay'); if(window.innerWidth<=900){const op=!n.classList.contains('open');n.classList.toggle('open',op);if(o)o.classList.toggle('active',op);}else n.classList.toggle('collapsed'); }
 function closeMgrSidenav() { document.getElementById('mgrSidenav')?.classList.remove('open'); document.getElementById('mgrSideOverlay')?.classList.remove('active'); }
