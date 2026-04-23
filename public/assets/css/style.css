@@ -338,6 +338,41 @@ body {
     border-color: var(--brand);
 }
 
+input.form-control[type="date"],
+input.form-control[type="time"],
+input.form-control[type="datetime-local"] {
+    position: relative;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+input.form-control[type="date"]:hover,
+input.form-control[type="time"]:hover,
+input.form-control[type="datetime-local"]:hover {
+    border-color: var(--brand);
+    background-color: var(--brand-lll);
+}
+
+.days-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 5px 12px;
+    border-radius: var(--r-pill);
+    font-size: 0.7rem;
+    font-weight: 800;
+    background: var(--brand-lll);
+    color: var(--brand-dd);
+    border: 1px solid var(--brand-l);
+    transition: all 0.2s ease;
+    cursor: default;
+}
+
+.days-badge:hover {
+    background: var(--brand-ll);
+    transform: translateY(-1px);
+}
+
 textarea.form-control {
     resize: vertical;
     min-height: 90px;
@@ -345,12 +380,58 @@ textarea.form-control {
 
 select.form-control {
     cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 40px;
+}
+
+select.form-control:hover {
+    border-color: var(--brand);
+    background-color: var(--brand-lll);
+}
+
+.independent-badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 3px 10px;
+    border-radius: var(--r-pill);
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    backdrop-filter: blur(4px);
+}
+
+.form-control[type="file"] {
+    padding: 8px;
+    font-size: 0.8rem;
+    background: var(--canvas-2);
+}
+
+.form-control[type="file"]::file-selector-button {
+    background: var(--brand);
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-right: 10px;
+    font-family: inherit;
+    font-weight: 700;
+    transition: background 0.2s;
+}
+
+.form-control[type="file"]::file-selector-button:hover {
+    background: var(--brand-d);
 }
 
 .table-wrap {
     border-radius: var(--r-lg);
     border: 1.5px solid var(--rule);
-    overflow: hidden;
+    overflow-x: auto;
     box-shadow: var(--shadow-xs);
 }
 
@@ -358,6 +439,20 @@ table {
     width: 100%;
     border-collapse: collapse;
     background: var(--surface);
+    min-width: 700px;
+}
+
+.days-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 10px;
+    border-radius: var(--r-pill);
+    font-size: 0.68rem;
+    font-weight: 700;
+    background: var(--brand-lll);
+    color: var(--brand-dd);
+    border: 1px solid var(--brand-l);
 }
 
 thead th {
@@ -492,6 +587,85 @@ td {
     border-radius: var(--r-lg);
     margin-bottom: 12px;
     box-shadow: var(--shadow-xs);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.appt-item:hover {
+    border-color: var(--brand-l);
+    box-shadow: var(--shadow-sm);
+}
+
+/* Calendar Grid */
+.cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+}
+
+.cal-head {
+    text-align: center;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--muted);
+    text-transform: uppercase;
+    padding: 8px 0;
+    letter-spacing: 0.5px;
+}
+
+.cal-day {
+    position: relative;
+    text-align: center;
+    padding: 10px 4px 14px;
+    border-radius: var(--r-md);
+    cursor: default;
+    transition: all 0.15s ease;
+}
+
+.cal-day:hover:not(.cal-empty) {
+    background: var(--canvas-2);
+}
+
+.cal-day-num {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.cal-empty .cal-day-num {
+    visibility: hidden;
+}
+
+.cal-today {
+    background: var(--brand-lll) !important;
+    border: 1.5px solid var(--brand);
+}
+
+.cal-today .cal-day-num {
+    color: var(--brand-dd);
+    font-weight: 900;
+}
+
+.cal-has-appt {
+    cursor: pointer;
+}
+
+.cal-has-appt .cal-day-num {
+    font-weight: 900;
+}
+
+.cal-dot {
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--brand);
+}
+
+.cal-has-appt.cal-today .cal-dot {
+    background: var(--brand-dd);
 }
 
 .appt-date {
@@ -517,6 +691,24 @@ td {
     font-weight: 900;
     line-height: 1;
     font-family: 'DM Mono', monospace;
+}
+
+.elder-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dd) 100%);
+  color: #fff;
+  border-radius: var(--r-lg);
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+.elder-av {
+  /* Placeholder for potential additional styles */
 }
 
 .divider {
@@ -547,6 +739,16 @@ td {
     max-width: 500px;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
     animation: slideUpFade 0.25s ease;
+    max-height: calc(100vh - 40px);
+    display: flex;
+    flex-direction: column;
+}
+
+.modal form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
 }
 
 .modal-header {
@@ -565,6 +767,8 @@ td {
 
 .modal-body {
     padding: 20px 24px;
+    overflow-y: auto;
+    flex: 1;
 }
 
 .modal-footer {
@@ -627,11 +831,101 @@ td {
         opacity: 0;
         transform: translateY(40px) scale(0.98);
     }
-
     to {
         opacity: 1;
         transform: translateY(0) scale(1);
     }
+}
+
+/* Lightbox */
+#lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 25, 35, 0.85);
+    backdrop-filter: blur(8px);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    cursor: zoom-out;
+    animation: fadeIn 0.3s ease;
+}
+
+#lightbox.active {
+    display: flex;
+}
+
+#lightbox img {
+    max-width: 90%;
+    max-height: 90%;
+    object-fit: contain;
+    border-radius: var(--r-lg);
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.5);
+    animation: zoomIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+#lightbox .lb-close {
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 10001;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+
+#lightbox .lb-close:hover {
+    background: var(--red);
+    border-color: var(--red-l);
+    transform: rotate(90deg) scale(1.1);
+}
+
+#lightbox .lb-close svg {
+    width: 28px;
+    height: 28px;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+}
+
+@keyframes zoomIn {
+    from {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.img-zoom {
+    cursor: zoom-in;
+    transition: transform 0.2s ease;
+}
+
+.img-zoom:hover {
+    transform: scale(1.05);
 }
 
 @keyframes slideRightFade {
