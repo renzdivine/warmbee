@@ -8,6 +8,11 @@
   <span class="badge badge-brand" style="font-size:0.7rem;">Manager</span>
   <div style="margin-left:auto;display:flex;align-items:center;gap:14px;padding-right:8px;">
     <span style="font-size:0.9rem;font-weight:700;color:var(--ink);"><?= htmlspecialchars($_SESSION['user_name'] ?? '') ?></span>
+    <?php if (isset($_SESSION['user_id'])): ?>
+    <a href="index.php?page=auth&action=switchRole" class="btn btn-brand btn-sm" style="background:var(--bee-ll);color:var(--bee-dd);border:1.5px solid var(--bee);box-shadow:var(--shadow-sm);">
+      <svg class="icon icon-sm"><use href="#icon-user-circle"/></svg> Elder App
+    </a>
+    <?php endif; ?>
     <a href="index.php?page=auth&action=logout" class="btn btn-ghost btn-sm" onclick="event.preventDefault();showLogoutModal();">
       <svg class="icon icon-sm"><use href="#icon-logout"/></svg> Log Out
     </a>
