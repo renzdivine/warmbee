@@ -12,7 +12,7 @@
       <div class="elder-page active">
         <div class="e-greeting">
           <div style="flex:1;position:relative;z-index:1;">
-            <div class="e-greeting-hello">Good <?= date('G') < 12 ? 'morning' : (date('G') < 18 ? 'afternoon' : 'evening') ?>,</div>
+            <div class="e-greeting-hello" id="greetingText">Good evening,</div>
             <div class="e-greeting-name"><?= $elderName ?> <svg class="icon icon-lg"><use href="#icon-flower"/></svg></div>
             <div class="e-greeting-mission"><svg class="icon icon-sm"><use href="#icon-sparkles"/></svg> Today's Mission: Stay Healthy!</div>
             <div class="e-xp-bar-wrap"><div class="e-xp-bar" style="width:<?= min(100, $adherence ?? 0) ?>%;"></div></div>
@@ -48,7 +48,9 @@
             <div class="e-stat-label">Consistency</div>
           </div>
         </div>
-        <?php if ($latest_msg): 
+        <?php 
+          $isIndependent = isset($_SESSION['independent']) && $_SESSION['independent'];
+          if (!$isIndependent && $latest_msg): 
               $msgBody = $latest_msg['am_MessageContent'] ?? $latest_msg['body'] ?? '';
               $msgSender = $latest_msg['sender_name'] ?? 'Family';
         ?>
@@ -82,7 +84,9 @@
             $status = $log ? ($log['dl_Status'] ?? $log['status'] ?? 'pending') : 'pending';
             $isDue = false;
             if ($status === 'pending' && !empty($mTime) && strlen($mTime) >= 5) {
-                $isDue = date('H:i') >= substr($mTime, 0, 5) && date('H:i') <= substr($mTime, 0, 5);
+                $schedMinutes = (int)substr($mTime, 0, 2) * 60 + (int)substr($mTime, 3, 2);
+                $nowMinutes   = (int)date('H') * 60 + (int)date('i');
+                $isDue = ($nowMinutes >= $schedMinutes - 15 && $nowMinutes <= $schedMinutes + 60);
             }
             $cardClass = $status === 'taken' ? 'done' : ($isDue ? 'due' : ($status === 'missed' ? 'later' : 'later'));
           ?>
@@ -93,7 +97,13 @@
               <?php elseif ($isDue): ?><svg class="icon icon-sm"><use href="#icon-zap"/></svg> TAP TO TAKE
               <?php else: ?><svg class="icon icon-sm"><use href="#icon-clock"/></svg> <?= ucfirst($status) ?><?php endif; ?>
             </div>
-            <div class="e-med-card-icon" style="color:var(--brand)"><svg width="48" height="48"><use href="#icon-pill"/></svg></div>
+            <div class="e-med-card-icon" style="color:var(--brand)">
+              <?php if (!empty($m['photo_url'])): ?>
+                <img src="<?= htmlspecialchars($m['photo_url']) ?>" class="img-zoom" style="width:48px;height:48px;border-radius:12px;object-fit:cover;border:1.5px solid var(--rule);">
+              <?php else: ?>
+                <svg width="48" height="48"><use href="#icon-pill"/></svg>
+              <?php endif; ?>
+            </div>
             <div class="e-med-card-name"><?= htmlspecialchars($mName) ?></div>
             <div class="e-med-card-time"><svg class="icon icon-sm"><use href="#icon-clock"/></svg> <?= !empty($mTime) ? date('g:i A', strtotime($mTime)) : 'No time' ?></div>
             <div class="e-med-card-reward">Reward: +10 <svg class="icon icon-sm"><use href="#icon-droplet"/></svg></div>
@@ -102,7 +112,7 @@
         </div>
         <?php endif; ?>
         <form method="POST" action="index.php?page=elder&action=sos" style="margin-top:24px;">
-          <button type="submit" class="e-sos-btn" onclick="return confirm('Send emergency SOS? This will alert your family.')">
+          <button type="button" class="e-sos-btn" onclick="showConfirmModal('Emergency SOS', 'Send emergency SOS? This will alert your family.', () => this.closest('form').submit());">
             <svg class="icon icon-lg"><use href="#icon-alert-triangle"/></svg> Emergency SOS
           </button>
         </form>
@@ -126,19 +136,36 @@
     </div>
   </div>
 </div>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/app.js?v=<?= time() ?>"></script>
 <script>
 function toggleElderSidenav() { const n=document.getElementById('elderSidenav'),o=document.getElementById('elderSideOverlay'); if(window.innerWidth<=900){const op=!n.classList.contains('open');n.classList.toggle('open',op);if(o)o.classList.toggle('active',op);}else n.classList.toggle('collapsed'); }
 function closeElderSidenav() { document.getElementById('elderSidenav')?.classList.remove('open'); document.getElementById('elderSideOverlay')?.classList.remove('active'); }
 function confirmTake(medId, logId, name) {
-  if (confirm('Mark "' + name + '" as taken?')) {
+  showConfirmModal('Mark as Taken', 'Mark "' + name + '" as taken?', () => {
     document.getElementById('takeDoseLogId').value = logId;
     document.getElementById('takeDoseForm').submit();
-  }
+  }, false);
 }
 const flash = document.getElementById('serverFlash'); if(flash) showToast(flash.dataset.type,flash.dataset.msg);
 function showLogoutModal()  { document.getElementById('logoutModal').style.display='flex'; }
 function closeLogoutModal() { document.getElementById('logoutModal').style.display='none'; }
 document.getElementById('logoutModal').addEventListener('click',function(e){if(e.target===this)closeLogoutModal();});
+
+// Client-side greeting based on actual local time
+(function() {
+  function updateGreeting() {
+    const h = new Date().getHours();
+    let greeting;
+    if (h >= 5 && h < 12)       greeting = 'Good morning';
+    else if (h >= 12 && h < 17)  greeting = 'Good afternoon';
+    else if (h >= 17 && h < 21)  greeting = 'Good evening';
+    else                          greeting = 'Good night';
+    
+    const el = document.getElementById('greetingText');
+    if (el) el.textContent = greeting + ',';
+  }
+  updateGreeting();
+  setInterval(updateGreeting, 60000); // Check every minute
+})();
 </script>
 </body></html>
