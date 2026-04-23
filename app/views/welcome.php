@@ -242,6 +242,20 @@
               <div class="auth-role-desc">I take medicines</div>
             </div>
           </div>
+
+          <div id="independentOption" style="display:none;margin-top:16px;background:rgba(255,255,255,0.05);padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;cursor:pointer;" onclick="toggleIndependentFields()">
+              <input type="checkbox" id="indCheck" name="independent_elder" style="width:18px;height:18px;accent-color:var(--brand);">
+              <label for="indCheck" style="font-size:0.85rem;color:rgba(255,255,255,0.9);font-weight:600;cursor:pointer;">I can manage my own medicines</label>
+            </div>
+            <div id="indFields" style="display:none;animation:fadeIn 0.3s ease;">
+              <div style="font-size:0.75rem;color:rgba(255,255,255,0.5);margin-bottom:10px;line-height:1.4;">WarmBee will automatically create a paired Manager account so you can manage your own medicine schedule.</div>
+              <label class="auth-label">Account Email</label>
+              <input class="auth-input" type="email" name="independent_email" placeholder="your@email.com">
+              <label class="auth-label">Account Password</label>
+              <input class="auth-input" type="password" name="independent_password" placeholder="Min. 8 characters">
+            </div>
+          </div>
           <button type="submit" class="auth-btn" id="signupBtn"
             onclick="return validateSignupForm();">
             Create Account
@@ -252,7 +266,7 @@
   </div>
 </div>
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/app.js?v=<?= time() ?>"></script>
 <script>
 function switchAuthTab(tab, btn) {
   document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
@@ -344,6 +358,7 @@ function selectSignupRole(el, role) {
     document.getElementById('signupPinField').required = true;
     document.getElementById('signupPinLabel').style.display = 'block';
     document.getElementById('signupBtn').textContent = 'Create Elder Account';
+    document.getElementById('independentOption').style.display = 'block';
   } else {
     document.getElementById('signupEmailField').style.display = 'block';
     document.getElementById('signupEmailField').required = true;
@@ -355,7 +370,16 @@ function selectSignupRole(el, role) {
     document.getElementById('signupPinField').required = false;
     document.getElementById('signupPinLabel').style.display = 'none';
     document.getElementById('signupBtn').textContent = 'Create Account';
+    document.getElementById('independentOption').style.display = 'none';
   }
+}
+function toggleIndependentFields() {
+  const check = document.getElementById('indCheck');
+  const fields = document.getElementById('indFields');
+  if (event.target !== check) check.checked = !check.checked;
+  fields.style.display = check.checked ? 'block' : 'none';
+  document.getElementsByName('independent_email')[0].required = check.checked;
+  document.getElementsByName('independent_password')[0].required = check.checked;
 }
 
 const serverFlash = document.getElementById('serverFlash');

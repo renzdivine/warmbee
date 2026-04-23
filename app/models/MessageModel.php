@@ -61,4 +61,12 @@ class MessageModel {
         $stmt = $this->db->prepare('UPDATE tbl_affirmationmessage SET am_IsRead = 1 WHERE am_id = ?');
         return $stmt->execute([$id]);
     }
+    public function update(int $id, string $body): bool {
+        $stmt = $this->db->prepare('UPDATE tbl_affirmationmessage SET am_MessageContent = ? WHERE am_id = ?');
+        return $stmt->execute([$body, $id]);
+    }
+    public function delete(int $id): bool {
+        $stmt = $this->db->prepare('DELETE FROM tbl_affirmationmessage WHERE am_id = ?');
+        return $stmt->execute([$id]);
+    }
 }

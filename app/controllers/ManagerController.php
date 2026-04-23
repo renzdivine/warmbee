@@ -40,6 +40,7 @@ class ManagerController {
             'name'       => trim("{$first} {$last}"),
             'email'      => $raw['cm_Email']        ?? $raw['email']      ?? '',
             'phone'      => $raw['cm_PhoneNumber']  ?? $raw['phone']      ?? '',
+            'photo_url'  => $raw['cm_PhotoURL']    ?? $raw['photo_url']   ?? '',
         ]);
     }
     private function normalizeElderData(?array $raw): ?array {
@@ -54,6 +55,7 @@ class ManagerController {
             'phone'        => $raw['user_PhoneNumber']  ?? $raw['phone']        ?? '',
             'pairing_code' => $raw['user_PairingCode']  ?? $raw['pairing_code'] ?? '',
             'blood_type'   => $raw['user_BloodType']    ?? $raw['blood_type']   ?? '',
+            'photo_url'    => $raw['user_PhotoURL']     ?? $raw['photo_url']    ?? '',
         ]);
     }
     public function dashboard(): void {
@@ -75,6 +77,17 @@ class ManagerController {
         $elderId = $this->elder['user_id'] ?? 0;
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $action = $_POST['_action'] ?? '';
+            
+            $photoUrl = null;
+            if (isset($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK) {
+                $ext = pathinfo($_FILES['photo']['name'], PATHINFO_EXTENSION);
+                $filename = uniqid('med_') . '.' . $ext;
+                $target = __DIR__ . '/../../public/assets/images/' . $filename;
+                if (move_uploaded_file($_FILES['photo']['tmp_name'], $target)) {
+                    $photoUrl = 'assets/images/' . $filename;
+                }
+            }
+
             if ($action === 'add' && $elderId) {
                 $this->medicines->create([
                     'user_id'        => $elderId,
@@ -83,11 +96,12 @@ class ManagerController {
                     'scheduled_time' => trim($_POST['scheduled_time'] ?? '08:00:00'),
                     'days_of_week'   => trim($_POST['days_of_week']   ?? 'Mon,Tue,Wed,Thu,Fri,Sat,Sun'),
                     'stock'          => (int) ($_POST['stock']        ?? 0),
+                    'photo_url'      => $photoUrl
                 ]);
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Medicine added!'];
             }
             if ($action === 'edit') {
-                $this->medicines->update((int) $_POST['id'], [
+                $updateData = [
                     'name'           => trim($_POST['name']           ?? ''),
                     'dosage'         => trim($_POST['dosage']         ?? ''),
                     'scheduled_time' => trim($_POST['scheduled_time'] ?? ''),
@@ -95,7 +109,11 @@ class ManagerController {
                     'stock'          => (int) ($_POST['stock']        ?? 0),
                     'is_active'      => (int) ($_POST['is_active']    ?? 1),
                     'ms_id'          => (int) ($_POST['ms_id']        ?? 0),
-                ]);
+                ];
+                if ($photoUrl) {
+                    $updateData['photo_url'] = $photoUrl;
+                }
+                $this->medicines->update((int) $_POST['id'], $updateData);
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Medicine updated!'];
             }
             if ($action === 'delete') {
@@ -197,11 +215,20 @@ class ManagerController {
     public function messages(): void {
         $elderId = $this->elder['user_id'] ?? 0;
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $body = trim($_POST['body'] ?? '');
-            $date = trim($_POST['display_date'] ?? date('Y-m-d'));
-            if ($body && $elderId) {
-                $this->messages->send($this->cmId, $elderId, $body, $date);
-                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Message sent! 💌'];
+            $action = $_POST['_action'] ?? '';
+            if ($action === 'edit') {
+                $this->messages->update((int)$_POST['id'], trim($_POST['body'] ?? ''));
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Message updated!'];
+            } elseif ($action === 'delete') {
+                $this->messages->delete((int)$_POST['id']);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Message deleted.'];
+            } else {
+                $body = trim($_POST['body'] ?? '');
+                $date = trim($_POST['display_date'] ?? date('Y-m-d'));
+                if ($body && $elderId) {
+                    $this->messages->send($this->cmId, $elderId, $body, $date);
+                    $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Message sent! 💌'];
+                }
             }
             $this->redirectTab('messages');
             return;
@@ -235,12 +262,23 @@ class ManagerController {
                 $this->redirectTab('profile');
                 return;
             }
-            $this->cms->update($this->cmId, [
+            $updateData = [
                 'first_name' => trim($_POST['first_name'] ?? ''),
                 'last_name'  => trim($_POST['last_name']  ?? ''),
                 'email'      => trim($_POST['email']      ?? ''),
                 'phone'      => trim($_POST['phone']      ?? ''),
-            ]);
+            ];
+
+            if (isset($_FILES['profile_photo']) && $_FILES['profile_photo']['error'] === UPLOAD_ERR_OK) {
+                $ext = pathinfo($_FILES['profile_photo']['name'], PATHINFO_EXTENSION);
+                $filename = uniqid('mgr_') . '.' . $ext;
+                $target = __DIR__ . '/../../public/assets/images/' . $filename;
+                if (move_uploaded_file($_FILES['profile_photo']['tmp_name'], $target)) {
+                    $updateData['photo_url'] = 'assets/images/' . $filename;
+                }
+            }
+
+            $this->cms->update($this->cmId, $updateData);
             $_SESSION['user_name'] = trim(($_POST['first_name'] ?? '') . ' ' . ($_POST['last_name'] ?? ''));
             $_SESSION['flash']     = ['type' => 'success', 'msg' => 'Profile updated!'];
             $this->redirectTab('profile');

@@ -29,11 +29,12 @@ class MedicineModel {
     public function create(array $d): int {
         $this->db->beginTransaction();
         $stmt = $this->db->prepare(
-            'INSERT INTO tbl_medication (user_id, mdn_Name, mdn_Dosage, mdn_StockCount)
-             VALUES (:uid, :name, :dosage, :stock)'
+            'INSERT INTO tbl_medication (user_id, mdn_Name, mdn_Dosage, mdn_StockCount, mdn_PhotoURL)
+             VALUES (:uid, :name, :dosage, :stock, :photo)'
         );
         $stmt->execute([':uid' => $d['user_id'], ':name' => $d['name'],
-                         ':dosage' => $d['dosage'], ':stock' => $d['stock'] ?? 0]);
+                         ':dosage' => $d['dosage'], ':stock' => $d['stock'] ?? 0,
+                         ':photo' => $d['photo_url'] ?? null]);
         $mdnId = (int) $this->db->lastInsertId();
         $stmt2 = $this->db->prepare(
             'INSERT INTO tbl_medicationschedule (mdn_id, ms_ScheduledTime, ms_DaysOfWeek)
@@ -44,13 +45,20 @@ class MedicineModel {
         return $mdnId;
     }
     public function update(int $id, array $d): bool {
+        $updateFields = 'mdn_Name = :name, mdn_Dosage = :dosage, mdn_StockCount = :stock';
+        $params = [':name' => $d['name'], ':dosage' => $d['dosage'], ':stock' => $d['stock'], ':id' => $id];
+        
+        if (array_key_exists('photo_url', $d)) {
+            $updateFields .= ', mdn_PhotoURL = :photo';
+            $params[':photo'] = $d['photo_url'];
+        }
+
         $stmt = $this->db->prepare(
             'UPDATE tbl_medication
-             SET mdn_Name = :name, mdn_Dosage = :dosage, mdn_StockCount = :stock
+             SET ' . $updateFields . '
              WHERE mdn_id = :id'
         );
-        $ok = $stmt->execute([':name' => $d['name'], ':dosage' => $d['dosage'],
-                               ':stock' => $d['stock'], ':id' => $id]);
+        $ok = $stmt->execute($params);
         if (!empty($d['ms_id'])) {
             $stmt2 = $this->db->prepare(
                 'UPDATE tbl_medicationschedule

@@ -30,11 +30,18 @@ class CoManagerModel {
         return (int) $this->db->lastInsertId();
     }
     public function update(int $id, array $d): bool {
+        $updateFields = 'cm_FirstName = :fn, cm_LastName = :ln, cm_Email = :email, cm_PhoneNumber = :phone';
+        $params = [':fn' => $d['first_name'], ':ln' => $d['last_name'], ':email' => $d['email'], ':phone' => $d['phone'], ':id' => $id];
+        
+        if (array_key_exists('photo_url', $d)) {
+            $updateFields .= ', cm_PhotoURL = :photo';
+            $params[':photo'] = $d['photo_url'];
+        }
+
         $stmt = $this->db->prepare(
-            'UPDATE tbl_comanager SET cm_FirstName = :fn, cm_LastName = :ln, cm_Email = :email, cm_PhoneNumber = :phone WHERE cm_id = :id'
+            'UPDATE tbl_comanager SET ' . $updateFields . ' WHERE cm_id = :id'
         );
-        return $stmt->execute([':fn' => $d['first_name'], ':ln' => $d['last_name'], ':email' => $d['email'],
-                                ':phone' => $d['phone'], ':id' => $id]);
+        return $stmt->execute($params);
     }
     public function updatePassword(int $id, string $hashedPassword): bool {
         $stmt = $this->db->prepare('UPDATE tbl_comanager SET cm_Password = ? WHERE cm_id = ?');
@@ -54,5 +61,11 @@ class CoManagerModel {
         $stmt = $this->db->prepare('SELECT user_id FROM tbl_eldercomanagerlink WHERE cm_id = ?');
         $stmt->execute([$cmId]);
         return array_column($stmt->fetchAll(), 'user_id');
+    }
+    public function getLinkedManagerId(int $userId): int|false {
+        $stmt = $this->db->prepare('SELECT cm_id FROM tbl_eldercomanagerlink WHERE user_id = ? LIMIT 1');
+        $stmt->execute([$userId]);
+        $row = $stmt->fetch();
+        return $row ? (int)$row['cm_id'] : false;
     }
 }

@@ -30,6 +30,22 @@ class AuthController {
             $_SESSION['cm_id']     = $mgr['cm_id'];
             $_SESSION['user_name'] = trim(($mgr['cm_FirstName'] ?? '') . ' ' . ($mgr['cm_LastName'] ?? ''));
             $_SESSION['user_role'] = 'manager';
+
+            // Check if manager has a linked elder for role switching
+            $linkedElderIds = $this->cms->getLinkedElderIds($mgr['cm_id']);
+            if (!empty($linkedElderIds)) {
+                $_SESSION['user_id'] = $linkedElderIds[0];
+                // Check if elder is the same person (self-managed)
+                $elderUser = $this->users->findById($linkedElderIds[0]);
+                if ($elderUser) {
+                    $mgrFullName   = trim(($mgr['cm_FirstName'] ?? '') . ' ' . ($mgr['cm_LastName'] ?? ''));
+                    $elderFullName = trim(($elderUser['user_FirstName'] ?? '') . ' ' . ($elderUser['user_LastName'] ?? ''));
+                    if ($mgrFullName === $elderFullName) {
+                        $_SESSION['independent'] = true;
+                    }
+                }
+            }
+
             $this->redirect('manager');
         } else {
             $user = $this->users->findByPairingCode($email);
@@ -50,6 +66,22 @@ class AuthController {
             $_SESSION['user_id']   = $user['user_id'];
             $_SESSION['user_name'] = $user['user_FirstName'] . ' ' . $user['user_LastName'];
             $_SESSION['user_role'] = 'elder';
+
+            // Check if elder has a linked manager for role switching
+            $linkedCmId = $this->cms->getLinkedManagerId($user['user_id']);
+            if ($linkedCmId) {
+                $_SESSION['cm_id'] = $linkedCmId;
+                // Check if manager is the same person (self-managed elder)
+                $mgr = $this->cms->findById($linkedCmId);
+                if ($mgr) {
+                    $elderFullName = trim($user['user_FirstName'] . ' ' . $user['user_LastName']);
+                    $mgrFullName   = trim(($mgr['cm_FirstName'] ?? '') . ' ' . ($mgr['cm_LastName'] ?? ''));
+                    if ($elderFullName === $mgrFullName) {
+                        $_SESSION['independent'] = true;
+                    }
+                }
+            }
+
             $this->users->touchActivity($user['user_id']);
             $this->redirect('elder');
         }
@@ -96,11 +128,61 @@ class AuthController {
                 'pairing_code' => $code,
                 'blood_type'   => $blood,
             ]);
+
+            $isIndependent = isset($_POST['independent_elder']);
+            if ($isIndependent) {
+                $indEmail = trim($_POST['independent_email'] ?? '');
+                $indPass  = trim($_POST['independent_password'] ?? '');
+                if ($indEmail && $indPass) {
+                    // Create manager account
+                    $cmId = $this->cms->create([
+                        'first_name' => $firstName,
+                        'last_name'  => $lastName,
+                        'email'      => $indEmail,
+                        'password'   => password_hash($indPass, PASSWORD_DEFAULT),
+                        'phone'      => $phone,
+                    ]);
+                    // Link them
+                    $this->cms->linkElder($cmId, $userId);
+                    
+                    // Log in as elder, but store cm_id for switching
+                    session_unset();
+                    session_regenerate_id(true);
+                    $_SESSION['user_id']      = $userId;
+                    $_SESSION['cm_id']        = $cmId; // Store linked manager ID
+                    $_SESSION['user_name']    = trim("{$firstName} {$lastName}");
+                    $_SESSION['user_role']    = 'elder';
+                    $_SESSION['independent']  = true;
+                    $this->redirect('elder');
+                    return;
+                }
+            }
+
             session_unset();
             session_regenerate_id(true);
             $_SESSION['user_id']   = $userId;
             $_SESSION['user_name'] = "{$firstName} {$lastName}";
             $_SESSION['user_role'] = 'elder';
+            $this->redirect('elder');
+        }
+    }
+    public function switchRole(): void {
+        if (!isset($_SESSION['independent']) || !$_SESSION['independent']) {
+            // Server-side validation based on active session
+            if (!isset($_SESSION['cm_id']) || !isset($_SESSION['user_id'])) {
+                $this->redirect('welcome');
+                return;
+            }
+        }
+
+        $currentRole = $_SESSION['user_role'];
+        if ($currentRole === 'elder') {
+            $_SESSION['user_role'] = 'manager';
+            session_write_close();
+            $this->redirect('manager');
+        } else {
+            $_SESSION['user_role'] = 'elder';
+            session_write_close();
             $this->redirect('elder');
         }
     }
