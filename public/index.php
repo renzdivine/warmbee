@@ -20,10 +20,11 @@ match ($page) {
         require_once BASE_PATH . '/app/controllers/AuthController.php';
         $ctrl = new AuthController();
         match ($action) {
-            'login'    => $ctrl->login(),
-            'register' => $ctrl->register(),
-            'logout'   => $ctrl->logout(),
-            default    => header('Location: index.php?page=welcome'),
+            'login'      => $ctrl->login(),
+            'register'   => $ctrl->register(),
+            'logout'     => $ctrl->logout(),
+            'switchRole' => $ctrl->switchRole(),
+            default      => header('Location: index.php?page=welcome'),
         };
     })(),
     'manager' => (function () use ($tab) {
