@@ -23,11 +23,17 @@
                   <svg class="icon icon-xl" style="color:var(--brand)"><use href="#icon-user-circle"/></svg>
                 </div>
                 <?php endif; ?>
-                <div style="margin-bottom:14px;">
+                <div style="margin-bottom:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
                   <label class="btn btn-sm btn-ghost" style="cursor:pointer;">
                     Upload Photo
                     <input type="file" name="profile_photo" accept="image/*" style="display:none;" onchange="this.form.submit()">
                   </label>
+                  <?php if (!empty($manager['cm_PhotoURL'])): ?>
+                  <button type="button" class="btn btn-sm btn-ghost" style="color:var(--red);border-color:var(--red-l);"
+                    onclick="showConfirmModal('Remove Photo','Are you sure you want to remove your profile photo?',function(){document.getElementById('removePhotoFormMgr').submit();})">
+                    Remove Photo
+                  </button>
+                  <?php endif; ?>
                 </div>
                 <div style="font-size:1.4rem;font-weight:900;"><?= $managerName ?></div>
                 <div class="small text-muted mt-6">ID: <?= $manager['cm_id'] ?? $manager['id'] ?? 0 ?> · Manager</div>
@@ -97,6 +103,9 @@
     </div>
   </div>
 </div>
+<form id="removePhotoFormMgr" method="POST" action="index.php?page=manager&tab=profile" style="display:none;">
+  <input type="hidden" name="_action" value="remove_photo">
+</form>
 <script src="assets/js/app.js?v=<?= time() ?>"></script>
 <script>
 function toggleMgrSidenav() { const n=document.getElementById('mgrSidenav'),o=document.getElementById('mgrSideOverlay'); if(window.innerWidth<=900){const op=!n.classList.contains('open');n.classList.toggle('open',op);if(o)o.classList.toggle('active',op);}else n.classList.toggle('collapsed'); }

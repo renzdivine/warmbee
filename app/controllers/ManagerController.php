@@ -262,6 +262,18 @@ class ManagerController {
                 $this->redirectTab('profile');
                 return;
             }
+            if ($action === 'remove_photo') {
+                $this->cms->update($this->cmId, [
+                    'first_name' => $this->manager['first_name'],
+                    'last_name'  => $this->manager['last_name'],
+                    'email'      => $this->manager['email'],
+                    'phone'      => $this->manager['phone'],
+                    'photo_url'  => null,
+                ]);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Profile photo removed.'];
+                $this->redirectTab('profile');
+                return;
+            }
             $updateData = [
                 'first_name' => trim($_POST['first_name'] ?? ''),
                 'last_name'  => trim($_POST['last_name']  ?? ''),

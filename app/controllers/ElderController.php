@@ -165,6 +165,9 @@ class ElderController {
             } elseif ($action === 'del_contact') {
                 $this->contacts->delete((int) $_POST['ec_id']);
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Contact removed.'];
+            } elseif ($action === 'remove_photo') {
+                $this->users->update($this->userId, ['photo_url' => null]);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Profile photo removed.'];
             } elseif ($action === 'update_photo') {
                 if (isset($_FILES['profile_photo']) && $_FILES['profile_photo']['error'] === UPLOAD_ERR_OK) {
                     $ext = pathinfo($_FILES['profile_photo']['name'], PATHINFO_EXTENSION);

@@ -23,12 +23,21 @@
               <?php else: ?>
               <div class="e-profile-avatar" style="margin:0 auto;"><svg width="60" height="60" class="icon"><use href="#icon-user-circle"/></svg></div>
               <?php endif; ?>
-              <div style="margin-top:10px;">
+              <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
                 <label class="btn btn-sm btn-ghost" style="cursor:pointer;font-family:'Nunito',sans-serif;">
                   Upload Photo
                   <input type="file" name="profile_photo" accept="image/*" style="display:none;" onchange="this.form.submit()">
                 </label>
+                <?php if (!empty($elder['user_PhotoURL'])): ?>
+                <button type="button" class="btn btn-sm btn-ghost" style="color:var(--red);border-color:var(--red-l);font-family:'Nunito',sans-serif;"
+                  onclick="showConfirmModal('Remove Photo','Are you sure you want to remove your profile photo?',function(){document.getElementById('removePhotoFormElder').submit();})">
+                  Remove Photo
+                </button>
+                <?php endif; ?>
               </div>
+            </form>
+            <form id="removePhotoFormElder" method="POST" action="index.php?page=elder&tab=profile" style="display:none;">
+              <input type="hidden" name="_action" value="remove_photo">
             </form>
           </div>
           <div class="e-profile-name"><?= $elderName ?></div>
