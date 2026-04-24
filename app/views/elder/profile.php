@@ -21,20 +21,24 @@
               <?php if (!empty($elder['user_PhotoURL'])): ?>
               <img src="<?= htmlspecialchars($elder['user_PhotoURL']) ?>" class="img-zoom" style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin:0 auto;border:3px solid var(--brand);">
               <?php else: ?>
-              <div class="e-profile-avatar" style="margin:0 auto;"><svg width="60" height="60" class="icon"><use href="#icon-user-circle"/></svg></div>
+              <div style="width:80px;height:80px;border-radius:50%;background:var(--bee-ll);border:3px solid var(--bee);display:flex;align-items:center;justify-content:center;margin:0 auto;">
+                <svg class="icon icon-xl" style="color:var(--bee-d)"><use href="#icon-user-circle"/></svg>
+              </div>
               <?php endif; ?>
-              <div style="margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+              <div style="margin-top:10px;">
                 <label class="btn btn-sm btn-ghost" style="cursor:pointer;font-family:'Nunito',sans-serif;">
                   Upload Photo
                   <input type="file" name="profile_photo" accept="image/*" style="display:none;" onchange="this.form.submit()">
                 </label>
-                <?php if (!empty($elder['user_PhotoURL'])): ?>
+              </div>
+              <?php if (!empty($elder['user_PhotoURL'])): ?>
+              <div style="margin-top:6px;">
                 <button type="button" class="btn btn-sm btn-ghost" style="color:var(--red);border-color:var(--red-l);font-family:'Nunito',sans-serif;"
                   onclick="showConfirmModal('Remove Photo','Are you sure you want to remove your profile photo?',function(){document.getElementById('removePhotoFormElder').submit();})">
                   Remove Photo
                 </button>
-                <?php endif; ?>
               </div>
+              <?php endif; ?>
             </form>
             <form id="removePhotoFormElder" method="POST" action="index.php?page=elder&tab=profile" style="display:none;">
               <input type="hidden" name="_action" value="remove_photo">
