@@ -63,11 +63,16 @@
               </div>
               <div class="e-info-row">
                 <span class="e-info-label"><svg class="icon icon-sm"><use href="#icon-droplet"/></svg> Blood Type</span>
-                <span class="e-info-value"><?= htmlspecialchars($elder['blood_type'] ?? '—') ?></span>
+                <select class="form-control" name="blood_type" style="max-width:200px;padding:6px 12px;">
+                  <option value="">— Select —</option>
+                  <?php foreach (['A+','A-','B+','B-','AB+','AB-','O+','O-'] as $bt): ?>
+                  <option value="<?= $bt ?>" <?= ($elder['blood_type'] ?? '') === $bt ? 'selected' : '' ?>><?= $bt ?></option>
+                  <?php endforeach; ?>
+                </select>
               </div>
               <div class="e-info-row" style="border-bottom:none;">
                 <span class="e-info-label"><svg class="icon icon-sm"><use href="#icon-alert-triangle"/></svg> Allergies</span>
-                <span class="e-info-value"><?= htmlspecialchars($elder['allergies'] ?? '—') ?></span>
+                <input class="form-control" name="allergies" value="<?= htmlspecialchars($elder['allergies'] ?? '') ?>" placeholder="e.g. Penicillin, Peanuts" style="max-width:200px;padding:6px 12px;">
               </div>
               <button type="submit" class="btn btn-brand" style="width:100%;margin-top:16px;">Save Changes</button>
             </form>

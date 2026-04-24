@@ -170,19 +170,19 @@ class ElderController {
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Profile photo removed.'];
             } elseif ($action === 'update_photo') {
                 if (isset($_FILES['profile_photo']) && $_FILES['profile_photo']['error'] === UPLOAD_ERR_OK) {
-                    $ext = pathinfo($_FILES['profile_photo']['name'], PATHINFO_EXTENSION);
-                    $filename = uniqid('elder_') . '.' . $ext;
-                    $target = __DIR__ . '/../../public/assets/images/' . $filename;
-                    if (move_uploaded_file($_FILES['profile_photo']['tmp_name'], $target)) {
-                        $this->users->update($this->userId, ['photo_url' => 'assets/images/' . $filename]);
-                        $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Profile photo updated!'];
-                    }
+                    $data = file_get_contents($_FILES['profile_photo']['tmp_name']);
+                    $mime = mime_content_type($_FILES['profile_photo']['tmp_name']);
+                    $base64 = 'data:' . $mime . ';base64,' . base64_encode($data);
+                    $this->users->update($this->userId, ['photo_url' => $base64]);
+                    $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Profile photo updated!'];
                 }
             } elseif ($action === 'update_info') {
                 $this->users->update($this->userId, [
                     'first_name' => trim($_POST['first_name'] ?? ''),
                     'last_name'  => trim($_POST['last_name']  ?? ''),
                     'phone'      => trim($_POST['phone']      ?? ''),
+                    'blood_type' => trim($_POST['blood_type'] ?? ''),
+                    'allergies'  => trim($_POST['allergies']  ?? ''),
                 ]);
                 $_SESSION['user_name'] = trim($_POST['first_name'] . ' ' . $_POST['last_name']);
                 $_SESSION['flash']     = ['type' => 'success', 'msg' => 'Profile updated!'];

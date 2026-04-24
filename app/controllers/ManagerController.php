@@ -282,12 +282,9 @@ class ManagerController {
             ];
 
             if (isset($_FILES['profile_photo']) && $_FILES['profile_photo']['error'] === UPLOAD_ERR_OK) {
-                $ext = pathinfo($_FILES['profile_photo']['name'], PATHINFO_EXTENSION);
-                $filename = uniqid('mgr_') . '.' . $ext;
-                $target = __DIR__ . '/../../public/assets/images/' . $filename;
-                if (move_uploaded_file($_FILES['profile_photo']['tmp_name'], $target)) {
-                    $updateData['photo_url'] = 'assets/images/' . $filename;
-                }
+                $data = file_get_contents($_FILES['profile_photo']['tmp_name']);
+                $mime = mime_content_type($_FILES['profile_photo']['tmp_name']);
+                $updateData['photo_url'] = 'data:' . $mime . ';base64,' . base64_encode($data);
             }
 
             $this->cms->update($this->cmId, $updateData);
