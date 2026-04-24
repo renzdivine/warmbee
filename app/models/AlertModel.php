@@ -71,5 +71,4 @@ class AlertModel {
     public function deleteAllByUser(int $userId): void {
         $this->db->prepare('DELETE FROM tbl_misseddosealert WHERE user_id = ?')->execute([$userId]);
         $this->db->prepare('DELETE FROM tbl_sosalert WHERE user_id = ?')->execute([$userId]);
-    }
-}
+    }}

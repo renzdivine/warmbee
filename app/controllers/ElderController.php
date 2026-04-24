@@ -137,9 +137,15 @@ class ElderController {
     }
     public function notifications(): void {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $id = (int) ($_POST['alert_id'] ?? 0);
-            if ($id) $this->alerts->acknowledgeMissed($id);
-            else     $this->alerts->acknowledgeAllMissed($this->userId);
+            $action = $_POST['_action'] ?? '';
+            if ($action === 'clear_all') {
+                $this->alerts->deleteAllByUser($this->userId);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'All notifications cleared.'];
+            } else {
+                $id = (int) ($_POST['alert_id'] ?? 0);
+                if ($id) $this->alerts->acknowledgeMissed($id);
+                else     $this->alerts->acknowledgeAllMissed($this->userId);
+            }
             $this->redirectTab('notifications');
             return;
         }

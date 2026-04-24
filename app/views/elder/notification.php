@@ -15,12 +15,6 @@
           <?php if ($unread > 0): ?><span class="badge badge-red"><?= $unread ?> new</span><?php endif; ?>
         </div>
         <div style="font-family:'Nunito',sans-serif;font-size:0.9rem;color:var(--muted);margin-bottom:20px;font-weight:600;">Alerts and family messages</div>
-        <?php if ($unread > 0): ?>
-        <form method="POST" action="index.php?page=elder&tab=notifications" style="margin-bottom:14px;">
-          <input type="hidden" name="alert_id" value="0">
-          <button type="submit" class="btn btn-ghost btn-sm">Mark all as read</button>
-        </form>
-        <?php endif; ?>
         <?php 
           $alerts = [];
           if (!empty($sos_alerts)) {
@@ -49,6 +43,23 @@
           }
           usort($alerts, fn($a, $b) => strtotime($b['created_at']) <=> strtotime($a['created_at']));
         ?>
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+          <?php if ($unread > 0): ?>
+          <form method="POST" action="index.php?page=elder&tab=notifications" style="display:inline;">
+            <input type="hidden" name="alert_id" value="0">
+            <button type="submit" class="btn btn-ghost btn-sm">Mark all as read</button>
+          </form>
+          <?php endif; ?>
+          <?php if (!empty($alerts)): ?>
+          <form method="POST" action="index.php?page=elder&tab=notifications" style="display:inline;"
+            onsubmit="event.preventDefault(); showConfirmModal('Clear All Notifications', 'This will permanently delete all notifications. This cannot be undone.', () => this.submit());">
+            <input type="hidden" name="_action" value="clear_all">
+            <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--red);border-color:var(--red-l);">
+              <svg class="icon icon-sm"><use href="#icon-trash"/></svg> Clear All
+            </button>
+          </form>
+          <?php endif; ?>
+        </div>
         <?php if (empty($alerts)): ?>
           <div class="e-card e-card-p" style="text-align:center;padding:40px;">
             <svg class="icon icon-xl" style="color:var(--green);margin-bottom:12px;"><use href="#icon-check-circle"/></svg>
