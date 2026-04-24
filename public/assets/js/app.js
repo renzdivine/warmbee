@@ -272,13 +272,113 @@ function showToast(type, msg) {
 (function() {
   const splash = document.getElementById('splash');
   if (!splash) return;
+
   setTimeout(() => {
     splash.style.transition = 'opacity 0.6s ease';
     splash.style.opacity    = '0';
     setTimeout(() => {
       splash.style.display = 'none';
       const ws = document.getElementById('welcomeScreen');
-      if (ws) ws.style.display = 'block';
+      const as = document.getElementById('authScreen');
+      if (ws && (!as || as.style.display === 'none')) {
+        ws.style.display = 'block';
+      }
     }, 600);
   }, 2500);
 })();
+
+// Lightbox logic
+document.addEventListener('DOMContentLoaded', () => {
+  if (!document.getElementById('lightbox')) {
+    const lb = document.createElement('div');
+    lb.id = 'lightbox';
+    lb.innerHTML = '<button class="lb-close" title="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button><img src="" alt="Zoomed View">';
+    lb.onclick = (e) => { if (e.target === lb || e.target.closest('.lb-close')) lb.classList.remove('active'); };
+    document.body.appendChild(lb);
+  }
+
+  document.addEventListener('click', (e) => {
+    const target = e.target.closest('.img-zoom');
+    if (target) {
+      e.stopPropagation();
+      const img = target.tagName === 'IMG' ? target : target.querySelector('img');
+      if (img && img.src) {
+        const lb = document.getElementById('lightbox');
+        lb.querySelector('img').src = img.src;
+        lb.classList.add('active');
+      }
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const lb = document.getElementById('lightbox');
+      if (lb) lb.classList.remove('active');
+    }
+  });
+
+  // Elder clock — live update
+  function updateElderClock() {
+    const el = document.getElementById('elderClock');
+    if (!el) return;
+    const now = new Date();
+    let h = now.getHours();
+    const m = now.getMinutes().toString().padStart(2, '0');
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    el.textContent = h + ':' + m + ' ' + ampm;
+  }
+  updateElderClock();
+  setInterval(updateElderClock, 1000);
+});
+
+let confirmCallback = null;
+function showConfirmModal(title, text, callback, isDestructive = true) {
+    let modal = document.getElementById('globalConfirmModal');
+    if (!modal) {
+        const modalHtml = `
+          <div id="globalConfirmModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(26,18,8,0.45);backdrop-filter:blur(6px);align-items:center;justify-content:center;">
+            <div style="background:#fff;border-radius:20px;padding:32px 28px;max-width:360px;width:90%;box-shadow:0 20px 60px rgba(26,18,8,0.2);text-align:center;animation:slideUpFade 0.2s ease;">
+              <div id="confirmModalIconWrap" style="width:56px;height:56px;border-radius:50%;background:var(--red-l);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                <svg id="confirmModalIcon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></svg>
+              </div>
+              <div id="confirmModalTitle" style="font-size:1.15rem;font-weight:800;color:var(--ink);margin-bottom:8px;">Are you sure?</div>
+              <div id="confirmModalText" style="font-size:0.88rem;color:var(--muted);margin-bottom:24px;">This action cannot be undone.</div>
+              <div style="display:flex;gap:10px;">
+                <button onclick="document.getElementById('globalConfirmModal').style.display='none'" style="flex:1;padding:12px;border-radius:12px;border:2px solid var(--rule);background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:700;color:var(--muted);cursor:pointer;">Cancel</button>
+                <button id="confirmModalYes" style="flex:1;padding:12px;border-radius:12px;border:none;background:var(--red);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:700;color:#fff;cursor:pointer;">Confirm</button>
+              </div>
+            </div>
+          </div>
+        `;
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        modal = document.getElementById('globalConfirmModal');
+        
+        document.getElementById('confirmModalYes').addEventListener('click', function() {
+            modal.style.display = 'none';
+            if (confirmCallback) confirmCallback();
+        });
+    }
+
+    document.getElementById('confirmModalTitle').textContent = title || 'Confirm';
+    document.getElementById('confirmModalText').textContent = text || 'Are you sure you want to proceed?';
+    
+    const iconWrap = document.getElementById('confirmModalIconWrap');
+    const icon = document.getElementById('confirmModalIcon');
+    const yesBtn = document.getElementById('confirmModalYes');
+    
+    if (isDestructive) {
+        iconWrap.style.background = 'var(--red-l)';
+        icon.setAttribute('stroke', 'var(--red)');
+        icon.innerHTML = '<path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line>';
+        yesBtn.style.background = 'var(--red)';
+    } else {
+        iconWrap.style.background = 'var(--brand-ll)';
+        icon.setAttribute('stroke', 'var(--brand-dd)');
+        icon.innerHTML = '<polyline points="20 6 9 17 4 12"></polyline>';
+        yesBtn.style.background = 'var(--brand)';
+    }
+    
+    confirmCallback = callback;
+    modal.style.display = 'flex';
+}

@@ -46,6 +46,7 @@ CREATE TABLE `tbl_comanager` (
   `cm_Email` varchar(150) NOT NULL,
   `cm_Password` varchar(255) NOT NULL,
   `cm_PhoneNumber` varchar(20) DEFAULT NULL,
+  `cm_PhotoURL` text DEFAULT NULL,
   `cm_DateAdded` datetime DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -165,6 +166,7 @@ CREATE TABLE `tbl_user` (
   `user_PairingCode` varchar(50) DEFAULT NULL,
   `user_BloodType` varchar(10) DEFAULT NULL,
   `user_Allergies` text DEFAULT NULL,
+  `user_PhotoURL` text DEFAULT NULL,
   `user_QRCodeURL` text DEFAULT NULL,
   `user_LastAppActivity` datetime DEFAULT NULL,
   `user_DateAdded` datetime DEFAULT current_timestamp()

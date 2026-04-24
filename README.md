@@ -26,7 +26,7 @@ Remote medication schedule configuration with dose consistency monitoring and hi
 <br>
 
 🔗 Account Linking
-Accounts are connected via a simple 6-digit code, with support for multiple co-managers per elder account. <br>
+Accounts are connected via a simple 8-digit code, with support for multiple co-managers per elder account. <br>
 <br>
 
 

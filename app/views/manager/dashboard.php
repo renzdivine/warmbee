@@ -18,6 +18,11 @@ $managerName = htmlspecialchars($manager['name'] ?? $_SESSION['user_name'] ?? 'M
     <span class="badge badge-brand" style="font-size:0.7rem;">Manager</span>
     <div style="margin-left:auto;display:flex;align-items:center;gap:14px;padding-right:8px;">
       <span style="font-size:0.9rem;font-weight:700;color:var(--ink);"><?= $managerName ?></span>
+      <?php if (isset($_SESSION['user_id'])): ?>
+      <a href="index.php?page=auth&action=switchRole" class="btn btn-brand btn-sm" style="background:var(--bee-ll);color:var(--bee-dd);border:1.5px solid var(--bee);box-shadow:var(--shadow-sm);">
+        <svg class="icon icon-sm"><use href="#icon-user-circle"/></svg> Elder App
+      </a>
+      <?php endif; ?>
       <a href="index.php?page=auth&action=logout" class="btn btn-ghost btn-sm" onclick="event.preventDefault();showLogoutModal();">
         <svg class="icon icon-sm"><use href="#icon-logout"/></svg> Log Out
       </a>
@@ -53,7 +58,7 @@ $managerName = htmlspecialchars($manager['name'] ?? $_SESSION['user_name'] ?? 'M
         <div id="serverFlash" data-type="<?= $flash['type'] ?>" data-msg="<?= htmlspecialchars($flash['msg']) ?>"></div>
       <?php endif; ?>
       <?php
-      $elderBlood  = htmlspecialchars($elder['user_BloodType'] ?? '—');
+      $elderBlood  = !empty($elder['user_BloodType']) ? htmlspecialchars($elder['user_BloodType']) : (!empty($elder['blood_type']) ? htmlspecialchars($elder['blood_type']) : '—');
       $lowStock    = $low_stock    ?? [];
       $nextAppt    = $next_appt   ?? null;
       $todayLogs   = $today_logs  ?? [];
@@ -66,9 +71,22 @@ $managerName = htmlspecialchars($manager['name'] ?? $_SESSION['user_name'] ?? 'M
         </div>
         <?php if ($elder): ?>
         <div class="elder-banner">
-          <div class="elder-av"><svg class="icon icon-lg"><use href="#icon-user-circle"/></svg></div>
+          <div class="elder-av">
+            <?php 
+              $isIndependent = isset($_SESSION['independent']) && $_SESSION['independent'];
+              $photo = $elder['photo_url'] ?? $elder['user_PhotoURL'] ?? '';
+              if (!empty($photo)): 
+            ?>
+              <img src="<?= htmlspecialchars($photo) ?>" class="img-zoom" style="width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,0.4);">
+            <?php else: ?>
+              <svg class="icon icon-lg"><use href="#icon-user-circle"/></svg>
+            <?php endif; ?>
+          </div>
           <div style="position:relative;z-index:1;">
-            <div style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;opacity:0.7;margin-bottom:4px;">You're caring for</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+              <div style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;opacity:0.7;"><?= $isIndependent ? 'Managing Yourself' : "You're caring for" ?></div>
+              <?php if ($isIndependent): ?><span class="independent-badge">Self-Managed</span><?php endif; ?>
+            </div>
             <div style="font-size:1.3rem;font-weight:900;letter-spacing:-0.3px;"><?= $elderName ?></div>
             <div style="font-size:0.75rem;opacity:0.75;margin-top:3px;">Blood: <?= $elderBlood ?></div>
           </div>
@@ -196,7 +214,7 @@ $managerName = htmlspecialchars($manager['name'] ?? $_SESSION['user_name'] ?? 'M
     </div>
   </div>
 </div>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/app.js?v=<?= time() ?>"></script>
 <script>
 function toggleMgrSidenav() {
   const nav = document.getElementById('mgrSidenav');

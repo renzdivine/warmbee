@@ -36,13 +36,29 @@ class UserModel {
         return (int) $this->db->lastInsertId();
     }
     public function update(int $id, array $d): bool {
-        $stmt = $this->db->prepare(
-            'UPDATE tbl_user
-             SET user_FirstName = :fn, user_LastName = :ln, user_PhoneNumber = :phone
-             WHERE user_id = :id'
-        );
-        return $stmt->execute([':fn' => $d['first_name'], ':ln' => $d['last_name'],
-                                ':phone' => $d['phone'], ':id' => $id]);
+        $fields = [];
+        $params = [':id' => $id];
+        
+        $mapping = [
+            'first_name' => 'user_FirstName',
+            'last_name'  => 'user_LastName',
+            'phone'      => 'user_PhoneNumber',
+            'photo_url'  => 'user_PhotoURL',
+            'blood_type' => 'user_BloodType',
+            'allergies'  => 'user_Allergies'
+        ];
+
+        foreach ($mapping as $key => $col) {
+            if (isset($d[$key])) {
+                $fields[] = "$col = :$key";
+                $params[":$key"] = $d[$key];
+            }
+        }
+
+        if (empty($fields)) return false;
+
+        $sql = "UPDATE tbl_user SET " . implode(', ', $fields) . " WHERE user_id = :id";
+        return $this->db->prepare($sql)->execute($params);
     }
     public function touchActivity(int $id): void {
         $this->db->prepare('UPDATE tbl_user SET user_LastAppActivity = NOW() WHERE user_id = ?')

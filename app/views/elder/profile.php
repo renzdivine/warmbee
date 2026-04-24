@@ -15,11 +15,27 @@
         </div>
         <div style="font-family:'Nunito',sans-serif;font-size:0.9rem;color:var(--muted);margin-bottom:20px;font-weight:600;">Your personal info and pairing code</div>
         <div class="e-card e-card-p" style="margin-bottom:20px;">
-          <div class="e-profile-avatar"><svg width="60" height="60" class="icon"><use href="#icon-user-circle"/></svg></div>
+          <div style="text-align:center;margin-bottom:14px;">
+            <form method="POST" action="index.php?page=elder&tab=profile" enctype="multipart/form-data">
+              <input type="hidden" name="_action" value="update_photo">
+              <?php if (!empty($elder['user_PhotoURL'])): ?>
+              <img src="<?= htmlspecialchars($elder['user_PhotoURL']) ?>" class="img-zoom" style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin:0 auto;border:3px solid var(--brand);">
+              <?php else: ?>
+              <div class="e-profile-avatar" style="margin:0 auto;"><svg width="60" height="60" class="icon"><use href="#icon-user-circle"/></svg></div>
+              <?php endif; ?>
+              <div style="margin-top:10px;">
+                <label class="btn btn-sm btn-ghost" style="cursor:pointer;font-family:'Nunito',sans-serif;">
+                  Upload Photo
+                  <input type="file" name="profile_photo" accept="image/*" style="display:none;" onchange="this.form.submit()">
+                </label>
+              </div>
+            </form>
+          </div>
           <div class="e-profile-name"><?= $elderName ?></div>
           <div class="e-profile-detail">Elder · ID: USR-<?= str_pad($elder['id'] ?? 0, 3, '0', STR_PAD_LEFT) ?></div>
           <div style="margin-top:20px;">
             <form method="POST" action="index.php?page=elder&tab=profile">
+              <input type="hidden" name="_action" value="update_info">
               <div class="e-info-row">
                 <span class="e-info-label"><svg class="icon icon-sm"><use href="#icon-user"/></svg> First Name</span>
                 <input class="form-control" name="first_name" value="<?= htmlspecialchars($elder['first_name'] ?? '') ?>" style="max-width:200px;padding:6px 12px;">
@@ -84,7 +100,7 @@
     </div>
   </div>
 </div>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/app.js?v=<?= time() ?>"></script>
 <script>
 function toggleElderSidenav() { const n=document.getElementById('elderSidenav'),o=document.getElementById('elderSideOverlay'); if(window.innerWidth<=900){const op=!n.classList.contains('open');n.classList.toggle('open',op);if(o)o.classList.toggle('active',op);}else n.classList.toggle('collapsed'); }
 function closeElderSidenav() { document.getElementById('elderSidenav')?.classList.remove('open'); document.getElementById('elderSideOverlay')?.classList.remove('active'); }

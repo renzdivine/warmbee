@@ -11,6 +11,13 @@
       <?php if (!empty($flash)): ?><div id="serverFlash" data-type="<?= $flash['type'] ?>" data-msg="<?= htmlspecialchars($flash['msg']) ?>"></div><?php endif; ?>
       <div class="page active">
         <div class="page-title-bar"><div class="h2">Daily Messages</div><div class="small text-muted mt-6">Send encouraging notes to <?= $elderName ?></div></div>
+        <?php if (isset($_SESSION['independent']) && $_SESSION['independent']): ?>
+        <div class="card card-p" style="text-align:center;padding:40px;">
+          <svg class="icon icon-xl" style="color:var(--muted);margin-bottom:12px;"><use href="#icon-mail"/></svg>
+          <div class="h3">You're managing your own account</div>
+          <div class="small text-muted mt-6">Affirmation messages are sent by family members or caregivers. Since you manage your own medicines, this feature is not active.</div>
+        </div>
+        <?php else: ?>
         <div class="g2">
           <div class="card card-p">
             <div class="h3 mb-14" style="display:flex;align-items:center;gap:8px;"><svg class="icon icon-sm" style="color:var(--brand-dd)"><use href="#icon-mail"/></svg> Send a Message</div>
@@ -42,17 +49,52 @@
               <div style="padding:16px 20px;<?= $i < count($messages)-1 ? 'border-bottom:1.5px solid var(--rule);' : '' ?><?= $i === 0 ? 'background:var(--brand-lll);border-left:3px solid var(--brand);' : '' ?>">
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
                   <span class="badge <?= $isRead ? 'badge-neutral' : 'badge-brand' ?>"><?= $isRead ? 'Read' : 'Unread' ?></span>
-                  <span class="tiny text-muted mono"><?= !empty($createdAt) ? date('M j, g:i A', strtotime($createdAt)) : '' ?></span>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <button class="btn btn-icon-hover btn-sm" onclick='openEditMsgModal(<?= json_encode(["id"=>$msg["am_id"], "body"=>$body], JSON_HEX_APOS) ?>)'>
+                      <svg class="icon icon-sm"><use href="#icon-edit"/></svg>
+                      <span>Edit</span>
+                    </button>
+                    <form method="POST" action="index.php?page=manager&tab=messages" onsubmit="event.preventDefault(); showConfirmModal('Remove Message', 'Delete this message?', () => this.submit());">
+                      <input type="hidden" name="_action" value="delete">
+                      <input type="hidden" name="id" value="<?= $msg['am_id'] ?>">
+                      <button type="submit" class="btn btn-icon-hover btn-sm" style="--btn-bg:var(--red-l);--btn-color:var(--red);">
+                        <svg class="icon icon-sm"><use href="#icon-trash"/></svg>
+                        <span>Remove</span>
+                      </button>
+                    </form>
+                  </div>
                 </div>
                 <div class="small fw-700" style="color:var(--ink);line-height:1.6;">"<?= htmlspecialchars($body) ?>"</div>
-                <div class="tiny text-muted mt-6">— <?= htmlspecialchars($sender) ?></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+                  <div class="tiny text-muted">— <?= htmlspecialchars($sender) ?></div>
+                  <span class="tiny text-muted mono"><?= !empty($createdAt) ? date('M j, g:i A', strtotime($createdAt)) : '' ?></span>
+                </div>
               </div>
               <?php endforeach; endif; ?>
             </div>
           </div>
-        </div>
+        <?php endif; ?>
       </div>
     </div>
+  </div>
+</div>
+<div class="overlay hidden" id="editMsgModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Edit Message</span>
+      <button class="modal-close" onclick="document.getElementById('editMsgModal').classList.add('hidden')"><svg class="icon icon-sm"><use href="#icon-x-circle"/></svg></button>
+    </div>
+    <form method="POST" action="index.php?page=manager&tab=messages">
+      <input type="hidden" name="_action" value="edit">
+      <input type="hidden" name="id" id="editMsgId">
+      <div class="modal-body">
+        <div class="form-group"><label class="form-label">Message Content</label><textarea class="form-control" name="body" id="editMsgBody" rows="4" required></textarea></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="document.getElementById('editMsgModal').classList.add('hidden')">Cancel</button>
+        <button type="submit" class="btn btn-brand">Save Changes</button>
+      </div>
+    </form>
   </div>
 </div>
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
@@ -67,13 +109,18 @@
     </div>
   </div>
 </div>
-<script src="assets/js/app.js"></script>
+<script src="assets/js/app.js?v=<?= time() ?>"></script>
 <script>
 function toggleMgrSidenav() { const n=document.getElementById('mgrSidenav'),o=document.getElementById('mgrSideOverlay'); if(window.innerWidth<=900){const op=!n.classList.contains('open');n.classList.toggle('open',op);if(o)o.classList.toggle('active',op);}else n.classList.toggle('collapsed'); }
 function closeMgrSidenav() { document.getElementById('mgrSidenav')?.classList.remove('open'); document.getElementById('mgrSideOverlay')?.classList.remove('active'); }
 const flash = document.getElementById('serverFlash'); if(flash) showToast(flash.dataset.type,flash.dataset.msg);
 function showLogoutModal()  { document.getElementById('logoutModal').style.display='flex'; }
 function closeLogoutModal() { document.getElementById('logoutModal').style.display='none'; }
+function openEditMsgModal(m) {
+  document.getElementById('editMsgId').value = m.id;
+  document.getElementById('editMsgBody').value = m.body;
+  document.getElementById('editMsgModal').classList.remove('hidden');
+}
 document.getElementById('logoutModal').addEventListener('click',function(e){if(e.target===this)closeLogoutModal();});
 </script>
 </body></html>
