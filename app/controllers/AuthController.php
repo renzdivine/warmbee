@@ -31,6 +31,17 @@ class AuthController {
             $_SESSION['user_name'] = trim(($mgr['cm_FirstName'] ?? '') . ' ' . ($mgr['cm_LastName'] ?? ''));
             $_SESSION['user_role'] = 'manager';
 
+            // Initialize sos_last_seen to current latest SOS so only future ones trigger the modal
+            require_once __DIR__ . '/../models/AlertModel.php';
+            $linkedElderIds = $this->cms->getLinkedElderIds($mgr['cm_id']);
+            if (!empty($linkedElderIds)) {
+                $alertModel = new AlertModel();
+                $latestSos  = $alertModel->getLatestSosAfter($linkedElderIds[0], 0);
+                $_SESSION['sos_last_seen'] = $latestSos ? (int)$latestSos['sos_id'] : 0;
+            } else {
+                $_SESSION['sos_last_seen'] = 0;
+            }
+
             // Check if manager has a linked elder for role switching
             $linkedElderIds = $this->cms->getLinkedElderIds($mgr['cm_id']);
             if (!empty($linkedElderIds)) {
@@ -178,6 +189,18 @@ class AuthController {
         $currentRole = $_SESSION['user_role'];
         if ($currentRole === 'elder') {
             $_SESSION['user_role'] = 'manager';
+            // Initialize sos_last_seen so only future SOS alerts trigger the modal
+            if (!isset($_SESSION['sos_last_seen'])) {
+                require_once __DIR__ . '/../models/AlertModel.php';
+                $linkedElderIds = $this->cms->getLinkedElderIds($_SESSION['cm_id'] ?? 0);
+                if (!empty($linkedElderIds)) {
+                    $alertModel = new AlertModel();
+                    $latestSos  = $alertModel->getLatestSosAfter($linkedElderIds[0], 0);
+                    $_SESSION['sos_last_seen'] = $latestSos ? (int)$latestSos['sos_id'] : 0;
+                } else {
+                    $_SESSION['sos_last_seen'] = 0;
+                }
+            }
             session_write_close();
             $this->redirect('manager');
         } else {

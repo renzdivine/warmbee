@@ -59,4 +59,17 @@ class AlertModel {
         );
         return $stmt->execute([$userId]);
     }
+    public function getLatestSosAfter(int $userId, int $afterId): array|false {
+        $stmt = $this->db->prepare(
+            'SELECT sos_id, sos_TriggeredAt, sos_GpsLatitude, sos_GpsLongitude
+             FROM tbl_sosalert WHERE user_id = ? AND sos_id > ?
+             ORDER BY sos_id DESC LIMIT 1'
+        );
+        $stmt->execute([$userId, $afterId]);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+    public function deleteAllByUser(int $userId): void {
+        $this->db->prepare('DELETE FROM tbl_misseddosealert WHERE user_id = ?')->execute([$userId]);
+        $this->db->prepare('DELETE FROM tbl_sosalert WHERE user_id = ?')->execute([$userId]);
+    }
 }

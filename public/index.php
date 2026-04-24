@@ -44,6 +44,39 @@ match ($page) {
             default        => $ctrl->dashboard(),
         };
     })(),
+    'api' => (function () use ($action) {
+        header('Content-Type: application/json');
+        if ($action === 'sos_check') {
+            if (($_SESSION['user_role'] ?? '') !== 'manager') {
+                echo json_encode(['sos' => false]); exit;
+            }
+            require_once BASE_PATH . '/app/models/CoManagerModel.php';
+            require_once BASE_PATH . '/app/models/UserModel.php';
+            require_once BASE_PATH . '/app/models/AlertModel.php';
+            $cmId   = (int) ($_SESSION['cm_id'] ?? 0);
+            $users  = new UserModel();
+            $alerts = new AlertModel();
+            $elder  = $users->getLinkedElder($cmId);
+            if (!$elder) { echo json_encode(['sos' => false]); exit; }
+            $elderId  = (int) $elder['user_id'];
+            $lastSeen = (int) ($_SESSION['sos_last_seen'] ?? 0);
+            $sos = $alerts->getLatestSosAfter($elderId, $lastSeen);
+            if ($sos) {
+                $_SESSION['sos_last_seen'] = (int) $sos['sos_id'];
+                $elderName = trim(($elder['user_FirstName'] ?? '') . ' ' . ($elder['user_LastName'] ?? ''));
+                echo json_encode([
+                    'sos'  => true,
+                    'name' => $elderName,
+                    'time' => date('g:i A', strtotime($sos['sos_TriggeredAt'])),
+                    'lat'  => $sos['sos_GpsLatitude'],
+                    'lon'  => $sos['sos_GpsLongitude'],
+                ]);
+            } else {
+                echo json_encode(['sos' => false]);
+            }
+        }
+        exit;
+    })(),
     'elder' => (function () use ($tab, $action) {
         if (($_SESSION['user_role'] ?? '') !== 'elder') {
             header('Location: index.php?page=welcome'); exit;

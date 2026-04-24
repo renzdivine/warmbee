@@ -36,12 +36,23 @@ $unackedCount = count(array_filter($missedAlerts, fn($a) => !($a['mds_Acknowledg
               <span class="badge badge-red"><?= $unackedCount ?> unacknowledged</span>
             <?php endif; ?>
           </div>
-          <?php if ($unackedCount > 0): ?>
-          <form method="POST" action="index.php?page=manager&tab=alerts" style="display:inline;">
-            <input type="hidden" name="_action" value="ack_all">
-            <button type="submit" class="btn btn-ghost btn-sm">Mark all read</button>
-          </form>
-          <?php endif; ?>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <?php if ($unackedCount > 0): ?>
+            <form method="POST" action="index.php?page=manager&tab=alerts" style="display:inline;">
+              <input type="hidden" name="_action" value="ack_all">
+              <button type="submit" class="btn btn-ghost btn-sm">Mark all read</button>
+            </form>
+            <?php endif; ?>
+            <?php if ($totalCount > 0): ?>
+            <form method="POST" action="index.php?page=manager&tab=alerts" style="display:inline;"
+              onsubmit="event.preventDefault(); showConfirmModal('Clear All Alerts', 'This will permanently delete all alerts. This cannot be undone.', () => this.submit());">
+              <input type="hidden" name="_action" value="delete_all">
+              <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--red);border-color:var(--red-l);">
+                <svg class="icon icon-sm"><use href="#icon-trash"/></svg> Clear All
+              </button>
+            </form>
+            <?php endif; ?>
+          </div>
         </div>
         <?php if ($totalCount === 0): ?>
           <div class="card card-p" style="text-align:center;padding:48px;">

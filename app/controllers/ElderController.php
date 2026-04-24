@@ -170,11 +170,13 @@ class ElderController {
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Profile photo removed.'];
             } elseif ($action === 'update_photo') {
                 if (isset($_FILES['profile_photo']) && $_FILES['profile_photo']['error'] === UPLOAD_ERR_OK) {
-                    $data = file_get_contents($_FILES['profile_photo']['tmp_name']);
-                    $mime = mime_content_type($_FILES['profile_photo']['tmp_name']);
-                    $base64 = 'data:' . $mime . ';base64,' . base64_encode($data);
-                    $this->users->update($this->userId, ['photo_url' => $base64]);
-                    $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Profile photo updated!'];
+                    $base64 = $this->resizeAndEncodeImage($_FILES['profile_photo']['tmp_name'], 400);
+                    if ($base64) {
+                        $this->users->update($this->userId, ['photo_url' => $base64]);
+                        $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Profile photo updated!'];
+                    } else {
+                        $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Failed to process image.'];
+                    }
                 }
             } elseif ($action === 'update_info') {
                 $this->users->update($this->userId, [
@@ -221,5 +223,42 @@ class ElderController {
     private function redirectTab(string $tab): void {
         header("Location: index.php?page=elder&tab={$tab}");
         exit;
+    }
+    private function resizeAndEncodeImage(string $tmpPath, int $maxWidth = 400): ?string {
+        $mime = mime_content_type($tmpPath);
+        // Fallback: if GD not available, encode raw but only if small enough
+        if (!function_exists('imagecreatefromjpeg')) {
+            $size = filesize($tmpPath);
+            if ($size > 500000) return null; // reject files > 500KB without GD
+            $data = file_get_contents($tmpPath);
+            return 'data:' . $mime . ';base64,' . base64_encode($data);
+        }
+        $img = match($mime) {
+            'image/jpeg', 'image/jpg' => @imagecreatefromjpeg($tmpPath),
+            'image/png'  => @imagecreatefrompng($tmpPath),
+            'image/gif'  => @imagecreatefromgif($tmpPath),
+            'image/webp' => @imagecreatefromwebp($tmpPath),
+            default => false,
+        };
+        if (!$img) return null;
+        $origW = imagesx($img);
+        $origH = imagesy($img);
+        if ($origW <= $maxWidth) {
+            $newW = $origW;
+            $newH = $origH;
+        } else {
+            $newW = $maxWidth;
+            $newH = (int)(($maxWidth / $origW) * $origH);
+        }
+        $resized = imagecreatetruecolor($newW, $newH);
+        imagealphablending($resized, false);
+        imagesavealpha($resized, true);
+        imagecopyresampled($resized, $img, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
+        ob_start();
+        imagejpeg($resized, null, 85);
+        $data = ob_get_clean();
+        imagedestroy($img);
+        imagedestroy($resized);
+        return 'data:image/jpeg;base64,' . base64_encode($data);
     }
 }
