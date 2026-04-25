@@ -997,3 +997,17 @@ td {
         grid-template-columns: 1fr;
     }
 }
+
+/* Suppress transition on initial load to prevent flash */
+.no-transition, .no-transition * {
+    transition: none !important;
+}
+
+/* Smooth page entry animation */
+.elder-page.active, .page.active {
+    animation: pageEnter 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes pageEnter {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}

@@ -61,7 +61,57 @@ function mgrNav(el, pageId) {
   if (pg) pg.classList.add('active');
 }
 
-function toggleMgrSidenav() {
+// Sidenav state persistence — apply collapsed state before paint to avoid flash
+(function() {
+  var style = document.createElement('style');
+  style.id = 'nav-init';
+  style.textContent = '#mgrSidenav, #elderSidenav { transition: none !important; }';
+  document.head && document.head.appendChild(style);
+
+  function initSlidingPill(listSelector, itemSelector, pillClass) {
+    var list = document.querySelector(listSelector);
+    if (!list) return;
+    var active = list.querySelector(itemSelector + '.active');
+    if (!active) return;
+    var pill = document.createElement('div');
+    pill.className = pillClass;
+    // Position pill instantly (no transition on load)
+    pill.style.transition = 'none';
+    pill.style.top  = active.offsetTop + 'px';
+    pill.style.height = active.offsetHeight + 'px';
+    list.insertBefore(pill, list.firstChild);
+    // Re-enable transition after first paint
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        pill.style.transition = '';
+      });
+    });
+  }
+
+  function applyNavState() {
+    var mgr = document.getElementById('mgrSidenav');
+    var eld = document.getElementById('elderSidenav');
+    if (window.innerWidth > 900) {
+      if (mgr && localStorage.getItem('mgrNavCollapsed') === '1') mgr.classList.add('collapsed');
+      if (eld && localStorage.getItem('eldNavCollapsed') === '1') eld.classList.add('collapsed');
+    }
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        var s = document.getElementById('nav-init');
+        if (s) s.remove();
+        // Init sliding pills
+        initSlidingPill('.mgr-nav-items', '.m-nav-item', 'mgr-nav-pill');
+        initSlidingPill('.elder-nav-items', '.e-nav-item', 'elder-nav-pill');
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyNavState);
+  } else {
+    applyNavState();
+  }
+})();function toggleMgrSidenav() {
   const nav = document.getElementById('mgrSidenav');
   const overlay = document.getElementById('mgrSideOverlay');
   if (!nav) return;
@@ -70,7 +120,8 @@ function toggleMgrSidenav() {
     nav.classList.toggle('open', open);
     if (overlay) overlay.classList.toggle('active', open);
   } else {
-    nav.classList.toggle('collapsed');
+    const collapsed = nav.classList.toggle('collapsed');
+    localStorage.setItem('mgrNavCollapsed', collapsed ? '1' : '0');
   }
 }
 
@@ -90,7 +141,8 @@ function toggleElderSidenav() {
     nav.classList.toggle('open', open);
     if (overlay) overlay.classList.toggle('active', open);
   } else {
-    nav.classList.toggle('collapsed');
+    const collapsed = nav.classList.toggle('collapsed');
+    localStorage.setItem('eldNavCollapsed', collapsed ? '1' : '0');
   }
 }
 
