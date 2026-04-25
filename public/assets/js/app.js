@@ -382,3 +382,14 @@ function showConfirmModal(title, text, callback, isDestructive = true) {
     confirmCallback = callback;
     modal.style.display = 'flex';
 }
+
+// Password visibility toggle — no dynamic injection, all fields hardcoded in HTML
+function togglePasswordVisibility(btn) {
+  const wrap  = btn.closest('.pw-wrap');
+  const input = wrap.querySelector('input');
+  const img   = btn.querySelector('img');
+  const isHidden = input.type === 'password';
+  input.type = isHidden ? 'text' : 'password';
+  img.src    = isHidden ? 'assets/images/visible.png' : 'assets/images/hide.png';
+  img.alt    = isHidden ? 'Hide password' : 'Show password';
+}

@@ -22,7 +22,7 @@
             </div>
           </div>
           <div style="position:absolute;right:20px;bottom:20px;z-index:1;animation:floatBobSlow 2s ease-in-out infinite alternate;">
-            <svg width="90" height="90" viewBox="0 0 64 64"><use href="#beepill-logo"/></svg>
+            <img src="assets/images/logo/warmbee-logo.png" width="90" height="90" alt="WarmBee Logo">
           </div>
         </div>
         <?php $s = $stats; ?>
