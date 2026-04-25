@@ -19,9 +19,9 @@
             <form method="POST" action="index.php?page=elder&tab=profile" enctype="multipart/form-data">
               <input type="hidden" name="_action" value="update_photo">
               <?php if (!empty($elder['user_PhotoURL'])): ?>
-              <img src="<?= htmlspecialchars($elder['user_PhotoURL']) ?>" class="img-zoom" style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin:0 auto;border:3px solid var(--brand);">
+              <img src="<?= htmlspecialchars($elder['user_PhotoURL']) ?>" class="img-zoom" style="width:120px;height:120px;border-radius:50%;object-fit:cover;margin:0 auto;border:3px solid var(--brand);">
               <?php else: ?>
-              <div style="width:80px;height:80px;border-radius:50%;background:var(--bee-ll);border:3px solid var(--bee);display:flex;align-items:center;justify-content:center;margin:0 auto;">
+              <div style="width:120px;height:120px;border-radius:50%;background:var(--bee-ll);border:3px solid var(--bee);display:flex;align-items:center;justify-content:center;margin:0 auto;">
                 <svg class="icon icon-xl" style="color:var(--bee-d)"><use href="#icon-user-circle"/></svg>
               </div>
               <?php endif; ?>
@@ -81,6 +81,11 @@
         <div class="e-card e-card-p" style="margin-bottom:20px;">
           <div style="font-family:'Nunito',sans-serif;font-size:1.1rem;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:8px;">
             <svg class="icon icon-sm"><use href="#icon-link"/></svg> My Pairing Code
+          </div>
+          <div style="text-align:center;margin-bottom:12px;">
+            <img src="index.php?page=api&action=qr&code=<?= urlencode($elder['pairing_code'] ?? '') ?>"
+                 alt="QR Code for <?= htmlspecialchars($elder['pairing_code'] ?? '') ?>"
+                 style="width:160px;height:160px;border-radius:12px;border:3px solid var(--bee-l);background:#fff;padding:6px;">
           </div>
           <div class="e-pair-code"><?= htmlspecialchars($elder['pairing_code'] ?? 'WB-??????') ?></div>
           <div style="font-family:'Nunito',sans-serif;font-size:0.9rem;color:var(--muted);text-align:center;font-weight:600;">Share this with your family to link accounts!</div>
