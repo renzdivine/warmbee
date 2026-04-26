@@ -68,22 +68,45 @@ function mgrNav(el, pageId) {
   style.textContent = '#mgrSidenav, #elderSidenav { transition: none !important; }';
   document.head && document.head.appendChild(style);
 
-  function initSlidingPill(listSelector, itemSelector, pillClass) {
+  function initSlidingPill(listSelector, itemSelector, pillClass, storageKey) {
     var list = document.querySelector(listSelector);
     if (!list) return;
     var active = list.querySelector(itemSelector + '.active');
     if (!active) return;
+
     var pill = document.createElement('div');
     pill.className = pillClass;
-    // Position pill instantly (no transition on load)
     pill.style.transition = 'none';
-    pill.style.top  = active.offsetTop + 'px';
-    pill.style.height = active.offsetHeight + 'px';
+
+    var prevTop = sessionStorage.getItem(storageKey + '_top');
+    var prevH   = sessionStorage.getItem(storageKey + '_h');
+    var hasSlide = prevTop !== null && prevTop !== String(active.offsetTop);
+
+    // Start at old position if sliding, else start at current
+    pill.style.top    = hasSlide ? prevTop + 'px' : active.offsetTop + 'px';
+    pill.style.height = hasSlide ? (prevH || active.offsetHeight) + 'px' : active.offsetHeight + 'px';
     list.insertBefore(pill, list.firstChild);
-    // Re-enable transition after first paint
+
     requestAnimationFrame(function() {
       requestAnimationFrame(function() {
         pill.style.transition = '';
+        pill.classList.add('ready'); // fade in
+        if (hasSlide) {
+          pill.style.top    = active.offsetTop + 'px';
+          pill.style.height = active.offsetHeight + 'px';
+        }
+      });
+    });
+
+    // Save current position
+    sessionStorage.setItem(storageKey + '_top', active.offsetTop);
+    sessionStorage.setItem(storageKey + '_h',   active.offsetHeight);
+
+    // On click, save clicked item's position
+    list.querySelectorAll(itemSelector).forEach(function(item) {
+      item.addEventListener('click', function() {
+        sessionStorage.setItem(storageKey + '_top', item.offsetTop);
+        sessionStorage.setItem(storageKey + '_h',   item.offsetHeight);
       });
     });
   }
@@ -100,8 +123,8 @@ function mgrNav(el, pageId) {
         var s = document.getElementById('nav-init');
         if (s) s.remove();
         // Init sliding pills
-        initSlidingPill('.mgr-nav-items', '.m-nav-item', 'mgr-nav-pill');
-        initSlidingPill('.elder-nav-items', '.e-nav-item', 'elder-nav-pill');
+        initSlidingPill('.mgr-nav-items', '.m-nav-item', 'mgr-nav-pill', 'mgrPill');
+        initSlidingPill('.elder-nav-items', '.e-nav-item', 'elder-nav-pill', 'eldPill');
       });
     });
   }
@@ -435,7 +458,19 @@ function showConfirmModal(title, text, callback, isDestructive = true) {
     modal.style.display = 'flex';
 }
 
-// Password visibility toggle — no dynamic injection, all fields hardcoded in HTML
+// Smooth nav link transitions — fade out before navigating
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.m-nav-item, .e-nav-item').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      var href = this.getAttribute('href');
+      if (!href || href.startsWith('#')) return;
+      e.preventDefault();
+      document.body.style.transition = 'opacity 0.15s ease';
+      document.body.style.opacity = '0';
+      setTimeout(function() { window.location.href = href; }, 150);
+    });
+  });
+});
 function togglePasswordVisibility(btn) {
   const wrap  = btn.closest('.pw-wrap');
   const input = wrap.querySelector('input');
@@ -445,3 +480,5 @@ function togglePasswordVisibility(btn) {
   img.src    = isHidden ? 'assets/images/visible.png' : 'assets/images/hide.png';
   img.alt    = isHidden ? 'Hide password' : 'Show password';
 }
+
+// Password visibility toggle — no dynamic injection, all fields hardcoded in HTML

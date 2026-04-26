@@ -297,7 +297,6 @@ function closeElderModal() {
 document.getElementById('elderInfoModal').addEventListener('click', function(e) {
   if (e.target === this) closeElderModal();
 });
-</script>
 function toggleMgrSidenav() {
   const nav = document.getElementById('mgrSidenav');
   const overlay = document.getElementById('mgrSideOverlay');

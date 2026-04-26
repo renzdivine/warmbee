@@ -64,11 +64,13 @@ function dismissMgrSos() {
   if (mgrSosAudio) { mgrSosAudio.pause(); mgrSosAudio.currentTime = 0; mgrSosAudio = null; }
   if (navigator.vibrate) navigator.vibrate(0);
 }
-// Poll every 1 second for new SOS
-setInterval(function() {
-  fetch('index.php?page=api&action=sos_check')
-    .then(r => r.json())
-    .then(data => { if (data.sos) showMgrSosModal(data); })
-    .catch(() => {});
+// Start SOS polling 1 second after page load
+setTimeout(function() {
+  setInterval(function() {
+    fetch('index.php?page=api&action=sos_check')
+      .then(r => r.json())
+      .then(data => { if (data.sos) showMgrSosModal(data); })
+      .catch(() => {});
+  }, 1000);
 }, 1000);
 </script>
