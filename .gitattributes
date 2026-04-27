@@ -1,0 +1,5 @@
+# Normalize line endings
+* text=auto
+
+# Keep qrcode library files with LF as-is
+public/assets/qrcode_generator/**/*.php text eol=lf

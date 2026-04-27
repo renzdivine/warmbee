@@ -15,7 +15,7 @@
   <div class="splash-orb-1"></div>
   <div class="splash-orb-2"></div>
   <div class="splash-logo-wrap">
-    <svg width="48" height="48" viewBox="0 0 64 64"><use href="#beepill-logo"/></svg>
+    <img src="assets/images/logo/warmbee-logo.png" width="48" height="48" alt="WarmBee Logo">
   </div>
   <div class="splash-title">WarmBee</div>
   <div class="splash-sub">Caring for your loved ones, together</div>
@@ -36,7 +36,7 @@
     <header class="wl-header">
       <div class="wl-logo">
         <div class="wl-logo-icon">
-          <svg width="20" height="20" viewBox="0 0 64 64"><use href="#beepill-logo"/></svg>
+          <img src="assets/images/logo/warmbee-logo.png" width="20" height="20" alt="WarmBee Logo">
         </div>
         WarmBee</span>
       </div>
@@ -170,7 +170,7 @@
     <div class="auth-card">
       <div class="auth-logo">
         <div class="auth-logo-icon">
-          <svg width="26" height="26" viewBox="0 0 64 64"><use href="#beepill-logo"/></svg>
+          <img src="assets/images/logo/warmbee-logo.png" width="26" height="26" alt="WarmBee Logo">
         </div>
         <span class="auth-logo-name">Warm<span class="bee">Bee</span></span>
       </div>
@@ -185,7 +185,12 @@
           <label class="auth-label">Email Address</label>
           <input class="auth-input" type="email" name="email" placeholder="your@email.com" autocomplete="off" required>
           <label class="auth-label" id="loginSecondLabel">Password</label>
-          <input class="auth-input" type="password" name="password" placeholder="••••••••" id="loginPasswordField" autocomplete="new-password">
+          <div class="pw-wrap" style="position:relative;display:flex;align-items:center;width:100%;">
+            <input class="auth-input" type="password" name="password" placeholder="••••••••" id="loginPasswordField" autocomplete="new-password" style="padding-right:46px;flex:1;width:100%;">
+            <button type="button" tabindex="-1" style="position:absolute;right:10px;background:transparent;border:none;cursor:pointer;padding:0;display:flex;align-items:center;opacity:0.6;" onclick="togglePasswordVisibility(this)">
+              <img src="assets/images/hide.png" alt="Show password" width="28" height="28" style="width:28px;height:28px;object-fit:contain;border-radius:50%;">
+            </button>
+          </div>
           <div class="auth-role-note" id="elderLoginNote" style="display:none;">
             <svg class="icon icon-sm" style="color:var(--bee)"></svg>
             Enter your WarmBee pairing code above (e.g. WB-XXXXXX)
@@ -225,9 +230,26 @@
           <label class="auth-label" id="signupEmailLabel">Email Address</label>
           <input class="auth-input" type="email" name="email" placeholder="your@email.com" autocomplete="off" id="signupEmailField">
           <label class="auth-label" id="signupPassLabel">Password</label>
-          <input class="auth-input" type="password" name="password" placeholder="Min. 8 characters" id="signupPassField" minlength="8" autocomplete="new-password">
+          <div class="pw-wrap" style="position:relative;display:flex;align-items:center;width:100%;">
+            <input class="auth-input" type="password" name="password" placeholder="Min. 8 characters" id="signupPassField" minlength="8" autocomplete="new-password" style="padding-right:46px;flex:1;width:100%;">
+            <button type="button" tabindex="-1" style="position:absolute;right:10px;background:transparent;border:none;cursor:pointer;padding:0;display:flex;align-items:center;opacity:0.6;" onclick="togglePasswordVisibility(this)">
+              <img src="assets/images/hide.png" alt="Show password" width="28" height="28" style="width:28px;height:28px;object-fit:contain;border-radius:50%;">
+            </button>
+          </div>
+          <label class="auth-label" id="signupConfirmPassLabel">Confirm Password</label>
+          <div class="pw-wrap" style="position:relative;display:flex;align-items:center;width:100%;">
+            <input class="auth-input" type="password" placeholder="Re-enter your password" id="signupConfirmPassField" autocomplete="new-password" style="padding-right:46px;flex:1;width:100%;">
+            <button type="button" tabindex="-1" style="position:absolute;right:10px;background:transparent;border:none;cursor:pointer;padding:0;display:flex;align-items:center;opacity:0.6;" onclick="togglePasswordVisibility(this)">
+              <img src="assets/images/hide.png" alt="Show password" width="28" height="28" style="width:28px;height:28px;object-fit:contain;border-radius:50%;">
+            </button>
+          </div>
           <label class="auth-label" id="signupPinLabel" style="display:none;">Create 4-Digit PIN</label>
-          <input class="auth-input" type="password" name="pin" placeholder="Enter 4-digit PIN" id="signupPinField" maxlength="4" pattern="[0-9]*" inputmode="numeric" style="display:none;">
+          <div class="pw-wrap" style="position:relative;display:none;align-items:center;width:100%;" id="signupPinWrap">
+            <input class="auth-input" type="password" name="pin" placeholder="Enter 4-digit PIN" id="signupPinField" maxlength="4" pattern="[0-9]*" inputmode="numeric" style="padding-right:46px;flex:1;width:100%;">
+            <button type="button" tabindex="-1" style="position:absolute;right:10px;background:transparent;border:none;cursor:pointer;padding:0;display:flex;align-items:center;opacity:0.6;" onclick="togglePasswordVisibility(this)">
+              <img src="assets/images/hide.png" alt="Show password" width="28" height="28" style="width:28px;height:28px;object-fit:contain;border-radius:50%;">
+            </button>
+          </div>
           <input type="hidden" name="name" id="signupFullName">
           <div style="font-size:.72rem;color:rgba(255,255,255,.38);margin-top:18px;margin-bottom:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;">I am a</div>
           <div class="auth-role-row">
@@ -253,7 +275,12 @@
               <label class="auth-label">Account Email</label>
               <input class="auth-input" type="email" name="independent_email" placeholder="your@email.com">
               <label class="auth-label">Account Password</label>
-              <input class="auth-input" type="password" name="independent_password" placeholder="Min. 8 characters">
+              <div class="pw-wrap" style="position:relative;display:flex;align-items:center;width:100%;">
+                <input class="auth-input" type="password" name="independent_password" placeholder="Min. 8 characters" style="padding-right:46px;flex:1;width:100%;">
+                <button type="button" tabindex="-1" style="position:absolute;right:10px;background:transparent;border:none;cursor:pointer;padding:0;display:flex;align-items:center;opacity:0.6;" onclick="togglePasswordVisibility(this)">
+                  <img src="assets/images/hide.png" alt="Show password" width="28" height="28" style="width:28px;height:28px;object-fit:contain;border-radius:50%;">
+                </button>
+              </div>
             </div>
           </div>
           <button type="submit" class="auth-btn" id="signupBtn"
@@ -337,11 +364,25 @@ function validateSignupForm() {
       showToast('error', 'Please enter a 4-digit PIN.');
       return false;
     }
+  } else {
+    const pass    = document.getElementById('signupPassField').value;
+    const confirm = document.getElementById('signupConfirmPassField').value;
+    if (pass !== confirm) {
+      showToast('error', 'Passwords do not match.');
+      document.getElementById('signupConfirmPassField').focus();
+      return false;
+    }
   }
   return true;
 }
 let signupRole = 'manager';
-function selectSignupRole(el, role) {
+function pwFieldDisplay(id, show) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const wrap = el.closest('.pw-wrap') || el;
+  wrap.style.display = show ? 'flex' : 'none';
+  el.required = show;
+}function selectSignupRole(el, role) {
   signupRole = role;
   document.getElementById('signupRoleInput').value = role;
   document.getElementById('signup-mgr-btn').classList.remove('selected');
@@ -351,23 +392,22 @@ function selectSignupRole(el, role) {
     document.getElementById('signupEmailField').style.display = 'none';
     document.getElementById('signupEmailField').required = false;
     document.getElementById('signupEmailLabel').style.display = 'none';
-    document.getElementById('signupPassField').style.display  = 'none';
-    document.getElementById('signupPassField').required       = false;
+    pwFieldDisplay('signupPassField', false);
     document.getElementById('signupPassLabel').style.display  = 'none';
-    document.getElementById('signupPinField').style.display = 'block';
-    document.getElementById('signupPinField').required = true;
-    document.getElementById('signupPinLabel').style.display = 'block';
-    document.getElementById('signupBtn').textContent = 'Create Elder Account';
+    pwFieldDisplay('signupConfirmPassField', false);
+    document.getElementById('signupConfirmPassLabel').style.display = 'none';
+    pwFieldDisplay('signupPinField', true);
+    document.getElementById('signupPinLabel').style.display = 'block';    document.getElementById('signupBtn').textContent = 'Create Elder Account';
     document.getElementById('independentOption').style.display = 'block';
   } else {
     document.getElementById('signupEmailField').style.display = 'block';
     document.getElementById('signupEmailField').required = true;
     document.getElementById('signupEmailLabel').style.display = 'block';
-    document.getElementById('signupPassField').style.display  = 'block';
-    document.getElementById('signupPassField').required       = true;
+    pwFieldDisplay('signupPassField', true);
     document.getElementById('signupPassLabel').style.display  = 'block';
-    document.getElementById('signupPinField').style.display = 'none';
-    document.getElementById('signupPinField').required = false;
+    pwFieldDisplay('signupConfirmPassField', true);
+    document.getElementById('signupConfirmPassLabel').style.display = 'block';
+    pwFieldDisplay('signupPinField', false);
     document.getElementById('signupPinLabel').style.display = 'none';
     document.getElementById('signupBtn').textContent = 'Create Account';
     document.getElementById('independentOption').style.display = 'none';

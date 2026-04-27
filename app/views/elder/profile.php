@@ -19,9 +19,11 @@
             <form method="POST" action="index.php?page=elder&tab=profile" enctype="multipart/form-data">
               <input type="hidden" name="_action" value="update_photo">
               <?php if (!empty($elder['user_PhotoURL'])): ?>
-              <img src="<?= htmlspecialchars($elder['user_PhotoURL']) ?>" class="img-zoom" style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin:0 auto;border:3px solid var(--brand);">
+              <img src="<?= htmlspecialchars($elder['user_PhotoURL']) ?>" class="img-zoom" style="width:120px;height:120px;border-radius:50%;object-fit:cover;margin:0 auto;border:3px solid var(--brand);">
               <?php else: ?>
-              <div class="e-profile-avatar" style="margin:0 auto;"><svg width="60" height="60" class="icon"><use href="#icon-user-circle"/></svg></div>
+              <div style="width:120px;height:120px;border-radius:50%;background:var(--bee-ll);border:3px solid var(--bee);display:flex;align-items:center;justify-content:center;margin:0 auto;">
+                <svg class="icon icon-xl" style="color:var(--bee-d)"><use href="#icon-user-circle"/></svg>
+              </div>
               <?php endif; ?>
               <div style="margin-top:10px;">
                 <label class="btn btn-sm btn-ghost" style="cursor:pointer;font-family:'Nunito',sans-serif;">
@@ -29,6 +31,17 @@
                   <input type="file" name="profile_photo" accept="image/*" style="display:none;" onchange="this.form.submit()">
                 </label>
               </div>
+              <?php if (!empty($elder['user_PhotoURL'])): ?>
+              <div style="margin-top:6px;">
+                <button type="button" class="btn btn-sm btn-ghost" style="color:var(--red);border-color:var(--red-l);font-family:'Nunito',sans-serif;"
+                  onclick="showConfirmModal('Remove Photo','Are you sure you want to remove your profile photo?',function(){document.getElementById('removePhotoFormElder').submit();})">
+                  Remove Photo
+                </button>
+              </div>
+              <?php endif; ?>
+            </form>
+            <form id="removePhotoFormElder" method="POST" action="index.php?page=elder&tab=profile" style="display:none;">
+              <input type="hidden" name="_action" value="remove_photo">
             </form>
           </div>
           <div class="e-profile-name"><?= $elderName ?></div>
@@ -50,11 +63,16 @@
               </div>
               <div class="e-info-row">
                 <span class="e-info-label"><svg class="icon icon-sm"><use href="#icon-droplet"/></svg> Blood Type</span>
-                <span class="e-info-value"><?= htmlspecialchars($elder['blood_type'] ?? '—') ?></span>
+                <select class="form-control" name="blood_type" style="max-width:200px;padding:6px 12px;">
+                  <option value="">— Select —</option>
+                  <?php foreach (['A+','A-','B+','B-','AB+','AB-','O+','O-'] as $bt): ?>
+                  <option value="<?= $bt ?>" <?= ($elder['blood_type'] ?? '') === $bt ? 'selected' : '' ?>><?= $bt ?></option>
+                  <?php endforeach; ?>
+                </select>
               </div>
               <div class="e-info-row" style="border-bottom:none;">
                 <span class="e-info-label"><svg class="icon icon-sm"><use href="#icon-alert-triangle"/></svg> Allergies</span>
-                <span class="e-info-value"><?= htmlspecialchars($elder['allergies'] ?? '—') ?></span>
+                <input class="form-control" name="allergies" value="<?= htmlspecialchars($elder['allergies'] ?? '') ?>" placeholder="e.g. Penicillin, Peanuts" style="max-width:200px;padding:6px 12px;">
               </div>
               <button type="submit" class="btn btn-brand" style="width:100%;margin-top:16px;">Save Changes</button>
             </form>
@@ -63,6 +81,11 @@
         <div class="e-card e-card-p" style="margin-bottom:20px;">
           <div style="font-family:'Nunito',sans-serif;font-size:1.1rem;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:8px;">
             <svg class="icon icon-sm"><use href="#icon-link"/></svg> My Pairing Code
+          </div>
+          <div style="text-align:center;margin-bottom:12px;">
+            <img src="index.php?page=api&action=qr&code=<?= urlencode($elder['pairing_code'] ?? '') ?>"
+                 alt="QR Code for <?= htmlspecialchars($elder['pairing_code'] ?? '') ?>"
+                 style="width:160px;height:160px;border-radius:12px;border:3px solid var(--bee-l);background:#fff;padding:6px;">
           </div>
           <div class="e-pair-code"><?= htmlspecialchars($elder['pairing_code'] ?? 'WB-??????') ?></div>
           <div style="font-family:'Nunito',sans-serif;font-size:0.9rem;color:var(--muted);text-align:center;font-weight:600;">Share this with your family to link accounts!</div>

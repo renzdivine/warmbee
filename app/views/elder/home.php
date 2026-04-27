@@ -22,7 +22,7 @@
             </div>
           </div>
           <div style="position:absolute;right:20px;bottom:20px;z-index:1;animation:floatBobSlow 2s ease-in-out infinite alternate;">
-            <svg width="90" height="90" viewBox="0 0 64 64"><use href="#beepill-logo"/></svg>
+            <img src="assets/images/logo/warmbee-logo.png" width="90" height="90" alt="WarmBee Logo">
           </div>
         </div>
         <?php $s = $stats; ?>
@@ -111,8 +111,8 @@
           <?php endforeach; ?>
         </div>
         <?php endif; ?>
-        <form method="POST" action="index.php?page=elder&action=sos" style="margin-top:24px;">
-          <button type="button" class="e-sos-btn" onclick="showConfirmModal('Emergency SOS', 'Send emergency SOS? This will alert your family.', () => this.closest('form').submit());">
+        <form method="POST" action="index.php?page=elder&action=sos" id="sosForm">
+          <button type="button" class="e-sos-btn" onclick="openSosModal()">
             <svg class="icon icon-lg"><use href="#icon-alert-triangle"/></svg> Emergency SOS
           </button>
         </form>
@@ -124,6 +124,27 @@
     </div>
   </div>
 </div>
+<!-- SOS Modal -->
+<div id="sosModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:24px;padding:36px 28px;max-width:360px;width:92%;box-shadow:0 24px 80px rgba(239,68,68,0.3);text-align:center;animation:slideUpFade 0.2s ease;border:3px solid var(--red);">
+    <div id="sosPulse" style="width:80px;height:80px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;animation:sosPulse 0.8s ease-in-out infinite alternate;box-shadow:0 0 0 0 rgba(239,68,68,0.6);">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+    </div>
+    <div style="font-size:1.6rem;font-weight:900;color:var(--red);margin-bottom:8px;letter-spacing:-0.5px;">EMERGENCY SOS</div>
+    <div style="font-size:0.95rem;color:var(--ink);font-weight:600;margin-bottom:6px;">Alarm is sounding to alert people nearby.</div>
+    <div style="font-size:0.85rem;color:var(--muted);margin-bottom:28px;">Your family has been notified with your location.</div>
+    <button onclick="cancelSos()" style="width:100%;padding:14px;border-radius:14px;border:2px solid var(--rule);background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.95rem;font-weight:700;color:var(--muted);cursor:pointer;">Stop Alarm</button>
+  </div>
+</div>
+<style>
+@keyframes sosPulse {
+  from { box-shadow: 0 0 0 0 rgba(239,68,68,0.7); }
+  to   { box-shadow: 0 0 0 20px rgba(239,68,68,0); }
+}
+</style>
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
 <div id="logoutModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(26,18,8,0.45);backdrop-filter:blur(6px);align-items:center;justify-content:center;">
   <div style="background:#fff;border-radius:20px;padding:32px 28px;max-width:360px;width:90%;box-shadow:0 20px 60px rgba(26,18,8,0.2);text-align:center;animation:slideUpFade 0.2s ease;">
@@ -167,5 +188,24 @@ document.getElementById('logoutModal').addEventListener('click',function(e){if(e
   updateGreeting();
   setInterval(updateGreeting, 60000); // Check every minute
 })();
+
+// SOS Modal
+let sosAudio = null;
+function openSosModal() {
+  document.getElementById('sosModal').style.display = 'flex';
+  sosAudio = new Audio('assets/sounds/SOS_sound.mp3');
+  sosAudio.loop = true;
+  sosAudio.play().catch(() => {});
+  if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500, 200, 500]);
+  // Send alert in background — modal stays open, alarm keeps playing
+  const form = document.getElementById('sosForm');
+  const data = new FormData(form);
+  fetch(form.action, { method: 'POST', body: data }).catch(() => {});
+}
+function cancelSos() {
+  document.getElementById('sosModal').style.display = 'none';
+  if (sosAudio) { sosAudio.pause(); sosAudio.currentTime = 0; sosAudio = null; }
+  if (navigator.vibrate) navigator.vibrate(0);
+}
 </script>
 </body></html>

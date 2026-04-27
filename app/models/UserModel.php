@@ -49,7 +49,7 @@ class UserModel {
         ];
 
         foreach ($mapping as $key => $col) {
-            if (isset($d[$key])) {
+            if (array_key_exists($key, $d)) {
                 $fields[] = "$col = :$key";
                 $params[":$key"] = $d[$key];
             }

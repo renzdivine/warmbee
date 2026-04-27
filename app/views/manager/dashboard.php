@@ -12,7 +12,7 @@ $managerName = htmlspecialchars($manager['name'] ?? $_SESSION['user_name'] ?? 'M
     <button onclick="toggleMgrSidenav()" style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;border:1.5px solid var(--rule);background:var(--surface);color:var(--muted);cursor:pointer;flex-shrink:0;margin-left:16px;">
       <svg class="icon icon-sm"><use href="#icon-menu"/></svg>
     </button>
-    <div class="nav-logo" style="margin-left:12px;"><svg width="22" height="22" viewBox="0 0 64 64"><use href="#beepill-logo"/></svg></div>
+    <div class="nav-logo" style="margin-left:12px;"><img src="assets/images/logo/warmbee-logo.png" width="22" height="22" alt="WarmBee Logo"></div>
     <span class="warmbee-brand-name" style="margin-left:10px;">Warm<span class="bee">Bee</span></span>
     <div style="width:1.5px;height:28px;background:var(--rule);margin:0 8px;"></div>
     <span class="badge badge-brand" style="font-size:0.7rem;">Manager</span>
@@ -70,7 +70,7 @@ $managerName = htmlspecialchars($manager['name'] ?? $_SESSION['user_name'] ?? 'M
           <div class="small text-muted mt-6">Overview for <?= $elderName ?></div>
         </div>
         <?php if ($elder): ?>
-        <div class="elder-banner">
+        <div class="elder-banner" onclick="openElderModal()" style="cursor:pointer;" title="View elder details">
           <div class="elder-av">
             <?php 
               $isIndependent = isset($_SESSION['independent']) && $_SESSION['independent'];
@@ -201,6 +201,48 @@ $managerName = htmlspecialchars($manager['name'] ?? $_SESSION['user_name'] ?? 'M
 </div>
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
 
+<!-- Elder Info Modal -->
+<div id="elderInfoModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(26,18,8,0.45);backdrop-filter:blur(6px);align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:20px;padding:32px 28px;max-width:420px;width:92%;box-shadow:0 20px 60px rgba(26,18,8,0.2);animation:slideUpFade 0.2s ease;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <div style="font-size:1.1rem;font-weight:900;color:var(--ink);">Elder Profile</div>
+      <button onclick="closeElderModal()" style="background:transparent;border:none;cursor:pointer;color:var(--muted);padding:4px;display:flex;align-items:center;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;">
+      <div id="eim-avatar"></div>
+      <div>
+        <div id="eim-name" style="font-size:1.25rem;font-weight:900;color:var(--ink);"></div>
+        <div id="eim-id" style="font-size:0.8rem;color:var(--muted);font-weight:600;margin-top:3px;"></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:0;border:1.5px solid var(--rule);border-radius:var(--r-lg);overflow:hidden;">
+      <div style="display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1.5px solid var(--rule);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.18 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6 6l.96-.96a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span style="font-size:0.8rem;font-weight:700;color:var(--muted);min-width:80px;">Phone</span>
+        <span id="eim-phone" style="font-size:0.9rem;font-weight:700;color:var(--ink);"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1.5px solid var(--rule);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"><path d="M12 22s-8-4.5-8-11.8A8 8 0 0 1 12 2a8 8 0 0 1 8 8.2c0 7.3-8 11.8-8 11.8z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span style="font-size:0.8rem;font-weight:700;color:var(--muted);min-width:80px;">Blood Type</span>
+        <span id="eim-blood" style="font-size:0.9rem;font-weight:700;color:var(--ink);"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1.5px solid var(--rule);">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span style="font-size:0.8rem;font-weight:700;color:var(--muted);min-width:80px;">Allergies</span>
+        <span id="eim-allergy" style="font-size:0.9rem;font-weight:700;color:var(--ink);"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:13px 16px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span style="font-size:0.8rem;font-weight:700;color:var(--muted);min-width:80px;">Pairing Code</span>
+        <span id="eim-pair" style="font-size:0.9rem;font-weight:800;color:var(--ink);font-family:'DM Mono',monospace;letter-spacing:1px;"></span>
+      </div>
+    </div>
+    <button onclick="closeElderModal()" class="btn btn-brand" style="width:100%;margin-top:20px;">Close</button>
+  </div>
+</div>
+
 <div id="logoutModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(26,18,8,0.45);backdrop-filter:blur(6px);align-items:center;justify-content:center;">
   <div style="background:#fff;border-radius:20px;padding:32px 28px;max-width:360px;width:90%;box-shadow:0 20px 60px rgba(26,18,8,0.2);text-align:center;animation:slideUpFade 0.2s ease;">
     <div style="width:56px;height:56px;border-radius:50%;background:var(--red-l);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
@@ -216,6 +258,45 @@ $managerName = htmlspecialchars($manager['name'] ?? $_SESSION['user_name'] ?? 'M
 </div>
 <script src="assets/js/app.js?v=<?= time() ?>"></script>
 <script>
+<?php
+$elderPhone    = htmlspecialchars($elder['phone']        ?? $elder['user_PhoneNumber'] ?? '—');
+$elderBloodJs  = htmlspecialchars($elder['blood_type']   ?? $elder['user_BloodType']   ?? '—');
+$elderAllergy  = htmlspecialchars($elder['allergies']    ?? $elder['user_Allergies']   ?? '—');
+$elderPair     = htmlspecialchars($elder['pairing_code'] ?? $elder['user_PairingCode'] ?? '—');
+$elderPhoto    = htmlspecialchars($elder['photo_url']    ?? $elder['user_PhotoURL']    ?? '');
+$elderIdNum    = (int)($elder['user_id'] ?? $elder['id'] ?? 0);
+?>
+const elderInfo = {
+  name:    <?= json_encode($elderFull) ?>,
+  id:      <?= json_encode('USR-' . str_pad($elderIdNum, 3, '0', STR_PAD_LEFT)) ?>,
+  phone:   <?= json_encode($elderPhone) ?>,
+  blood:   <?= json_encode($elderBloodJs) ?>,
+  allergy: <?= json_encode($elderAllergy) ?>,
+  pair:    <?= json_encode($elderPair) ?>,
+  photo:   <?= json_encode($elderPhoto) ?>,
+};
+function openElderModal() {
+  const m = document.getElementById('elderInfoModal');
+  document.getElementById('eim-name').textContent  = elderInfo.name;
+  document.getElementById('eim-id').textContent    = elderInfo.id;
+  document.getElementById('eim-phone').textContent = elderInfo.phone || '—';
+  document.getElementById('eim-blood').textContent = elderInfo.blood || '—';
+  document.getElementById('eim-allergy').textContent = elderInfo.allergy || '—';
+  document.getElementById('eim-pair').textContent  = elderInfo.pair || '—';
+  const av = document.getElementById('eim-avatar');
+  if (elderInfo.photo) {
+    av.innerHTML = `<img src="${elderInfo.photo}" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--brand);">`;
+  } else {
+    av.innerHTML = `<div style="width:72px;height:72px;border-radius:50%;background:var(--bee-ll);border:3px solid var(--bee);display:flex;align-items:center;justify-content:center;"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="var(--bee-d)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>`;
+  }
+  m.style.display = 'flex';
+}
+function closeElderModal() {
+  document.getElementById('elderInfoModal').style.display = 'none';
+}
+document.getElementById('elderInfoModal').addEventListener('click', function(e) {
+  if (e.target === this) closeElderModal();
+});
 function toggleMgrSidenav() {
   const nav = document.getElementById('mgrSidenav');
   const overlay = document.getElementById('mgrSideOverlay');

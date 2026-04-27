@@ -44,6 +44,66 @@ match ($page) {
             default        => $ctrl->dashboard(),
         };
     })(),
+    'api' => (function () use ($action) {
+        if ($action === 'qr') {
+            $code = strtoupper(trim($_GET['code'] ?? ''));
+            if (!$code) { http_response_code(400); exit; }
+            require_once BASE_PATH . '/public/assets/qrcode_generator/phpqrcode-master/qrlib.php';
+            header('Content-Type: image/png');
+            header('Cache-Control: public, max-age=86400');
+            QRcode::png($code, false, QR_ECLEVEL_M, 6, 2);
+            exit;
+        }
+        if ($action === 'elder_lookup') {
+            $code = strtoupper(trim($_GET['code'] ?? ''));
+            if (!$code) { echo json_encode(['found' => false]); exit; }
+            require_once BASE_PATH . '/app/models/UserModel.php';
+            $users = new UserModel();
+            $elder = $users->findByPairingCode($code);
+            if (!$elder) { echo json_encode(['found' => false]); exit; }
+            echo json_encode([
+                'found'      => true,
+                'name'       => trim(($elder['user_FirstName'] ?? '') . ' ' . ($elder['user_LastName'] ?? '')),
+                'phone'      => $elder['user_PhoneNumber'] ?? '—',
+                'blood_type' => $elder['user_BloodType']   ?? '—',
+                'allergies'  => $elder['user_Allergies']   ?? '—',
+                'code'       => $elder['user_PairingCode'] ?? $code,
+                'photo'      => $elder['user_PhotoURL']    ?? '',
+            ]);
+            exit;
+        }
+        header('Content-Type: application/json');
+        if ($action === 'sos_check') {
+            if (($_SESSION['user_role'] ?? '') !== 'manager') {
+                echo json_encode(['sos' => false]); exit;
+            }
+            require_once BASE_PATH . '/app/models/CoManagerModel.php';
+            require_once BASE_PATH . '/app/models/UserModel.php';
+            require_once BASE_PATH . '/app/models/AlertModel.php';
+            $cmId   = (int) ($_SESSION['cm_id'] ?? 0);
+            $users  = new UserModel();
+            $alerts = new AlertModel();
+            $elder  = $users->getLinkedElder($cmId);
+            if (!$elder) { echo json_encode(['sos' => false]); exit; }
+            $elderId  = (int) $elder['user_id'];
+            $lastSeen = (int) ($_SESSION['sos_last_seen'] ?? 0);
+            $sos = $alerts->getLatestSosAfter($elderId, $lastSeen);
+            if ($sos) {
+                $_SESSION['sos_last_seen'] = (int) $sos['sos_id'];
+                $elderName = trim(($elder['user_FirstName'] ?? '') . ' ' . ($elder['user_LastName'] ?? ''));
+                echo json_encode([
+                    'sos'  => true,
+                    'name' => $elderName,
+                    'time' => date('g:i A', strtotime($sos['sos_TriggeredAt'])),
+                    'lat'  => $sos['sos_GpsLatitude'],
+                    'lon'  => $sos['sos_GpsLongitude'],
+                ]);
+            } else {
+                echo json_encode(['sos' => false]);
+            }
+        }
+        exit;
+    })(),
     'elder' => (function () use ($tab, $action) {
         if (($_SESSION['user_role'] ?? '') !== 'elder') {
             header('Location: index.php?page=welcome'); exit;

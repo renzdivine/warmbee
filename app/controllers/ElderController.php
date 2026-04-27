@@ -137,9 +137,15 @@ class ElderController {
     }
     public function notifications(): void {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $id = (int) ($_POST['alert_id'] ?? 0);
-            if ($id) $this->alerts->acknowledgeMissed($id);
-            else     $this->alerts->acknowledgeAllMissed($this->userId);
+            $action = $_POST['_action'] ?? '';
+            if ($action === 'clear_all') {
+                $this->alerts->deleteAllByUser($this->userId);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'All notifications cleared.'];
+            } else {
+                $id = (int) ($_POST['alert_id'] ?? 0);
+                if ($id) $this->alerts->acknowledgeMissed($id);
+                else     $this->alerts->acknowledgeAllMissed($this->userId);
+            }
             $this->redirectTab('notifications');
             return;
         }
@@ -165,14 +171,17 @@ class ElderController {
             } elseif ($action === 'del_contact') {
                 $this->contacts->delete((int) $_POST['ec_id']);
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Contact removed.'];
+            } elseif ($action === 'remove_photo') {
+                $this->users->update($this->userId, ['photo_url' => null]);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Profile photo removed.'];
             } elseif ($action === 'update_photo') {
                 if (isset($_FILES['profile_photo']) && $_FILES['profile_photo']['error'] === UPLOAD_ERR_OK) {
-                    $ext = pathinfo($_FILES['profile_photo']['name'], PATHINFO_EXTENSION);
-                    $filename = uniqid('elder_') . '.' . $ext;
-                    $target = __DIR__ . '/../../public/assets/images/' . $filename;
-                    if (move_uploaded_file($_FILES['profile_photo']['tmp_name'], $target)) {
-                        $this->users->update($this->userId, ['photo_url' => 'assets/images/' . $filename]);
+                    $base64 = $this->resizeAndEncodeImage($_FILES['profile_photo']['tmp_name'], 400);
+                    if ($base64) {
+                        $this->users->update($this->userId, ['photo_url' => $base64]);
                         $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Profile photo updated!'];
+                    } else {
+                        $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Failed to process image.'];
                     }
                 }
             } elseif ($action === 'update_info') {
@@ -180,6 +189,8 @@ class ElderController {
                     'first_name' => trim($_POST['first_name'] ?? ''),
                     'last_name'  => trim($_POST['last_name']  ?? ''),
                     'phone'      => trim($_POST['phone']      ?? ''),
+                    'blood_type' => trim($_POST['blood_type'] ?? ''),
+                    'allergies'  => trim($_POST['allergies']  ?? ''),
                 ]);
                 $_SESSION['user_name'] = trim($_POST['first_name'] . ' ' . $_POST['last_name']);
                 $_SESSION['flash']     = ['type' => 'success', 'msg' => 'Profile updated!'];
@@ -218,5 +229,42 @@ class ElderController {
     private function redirectTab(string $tab): void {
         header("Location: index.php?page=elder&tab={$tab}");
         exit;
+    }
+    private function resizeAndEncodeImage(string $tmpPath, int $maxWidth = 400): ?string {
+        $mime = mime_content_type($tmpPath);
+        // Fallback: if GD not available, encode raw but only if small enough
+        if (!function_exists('imagecreatefromjpeg')) {
+            $size = filesize($tmpPath);
+            if ($size > 500000) return null; // reject files > 500KB without GD
+            $data = file_get_contents($tmpPath);
+            return 'data:' . $mime . ';base64,' . base64_encode($data);
+        }
+        $img = match($mime) {
+            'image/jpeg', 'image/jpg' => @imagecreatefromjpeg($tmpPath),
+            'image/png'  => @imagecreatefrompng($tmpPath),
+            'image/gif'  => @imagecreatefromgif($tmpPath),
+            'image/webp' => @imagecreatefromwebp($tmpPath),
+            default => false,
+        };
+        if (!$img) return null;
+        $origW = imagesx($img);
+        $origH = imagesy($img);
+        if ($origW <= $maxWidth) {
+            $newW = $origW;
+            $newH = $origH;
+        } else {
+            $newW = $maxWidth;
+            $newH = (int)(($maxWidth / $origW) * $origH);
+        }
+        $resized = imagecreatetruecolor($newW, $newH);
+        imagealphablending($resized, false);
+        imagesavealpha($resized, true);
+        imagecopyresampled($resized, $img, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
+        ob_start();
+        imagejpeg($resized, null, 85);
+        $data = ob_get_clean();
+        imagedestroy($img);
+        imagedestroy($resized);
+        return 'data:image/jpeg;base64,' . base64_encode($data);
     }
 }

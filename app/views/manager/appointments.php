@@ -20,8 +20,9 @@ $nextM = $calMonth + 1; $nextY = $calYear;
 if ($prevM < 1)  { $prevM = 12; $prevY--; }
 if ($nextM > 12) { $nextM = 1;  $nextY++; }
 
-// Map appointments to days
+// Map appointments to days — track upcoming vs past separately
 $apptDays = [];
+$upcomingIds = array_column($upcoming ?? [], 'apm_id');
 $allAppts = array_merge($upcoming ?? [], $past ?? []);
 foreach ($allAppts as $a) {
     $dt = $a['apm_DateTime'] ?? '';
@@ -30,7 +31,16 @@ foreach ($allAppts as $a) {
         $aYear  = (int)date('Y', strtotime($dt));
         $aDay   = (int)date('j', strtotime($dt));
         if ($aMonth === $calMonth && $aYear === $calYear) {
-            $apptDays[$aDay][] = $a;
+            $isUpcoming = in_array($a['apm_id'], $upcomingIds);
+            if (!isset($apptDays[$aDay])) $apptDays[$aDay] = ['has_upcoming' => false, 'has_past' => false, 'items' => []];
+            if ($isUpcoming) $apptDays[$aDay]['has_upcoming'] = true;
+            else             $apptDays[$aDay]['has_past']     = true;
+            $apptDays[$aDay]['items'][] = [
+                'doctor'   => $a['apm_DoctorName'] ?? '',
+                'time'     => date('g:i A', strtotime($dt)),
+                'location' => $a['apm_Location'] ?? '',
+                'status'   => $isUpcoming ? 'upcoming' : 'done',
+            ];
         }
     }
 }
@@ -78,10 +88,27 @@ foreach ($allAppts as $a) {
                 $cls = 'cal-day';
                 if ($isToday)  $cls .= ' cal-today';
                 if ($hasAppt)  $cls .= ' cal-has-appt';
+                $dotHtml = '';
+                $tooltip = '';
+                if ($hasAppt) {
+                  if ($apptDays[$day]['has_upcoming']) {
+                    $dotHtml = '<span class="cal-dot" style="background:var(--green);" title="Upcoming appointment"></span>';
+                  } elseif ($apptDays[$day]['has_past']) {
+                    $dotHtml = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;bottom:3px;right:3px;" title="Completed appointment"><polyline points="20 6 9 17 4 12"/></svg>';
+                  }
+                  $tooltipLines = [];
+                  foreach ($apptDays[$day]['items'] as $item) {
+                    $statusLabel = $item['status'] === 'upcoming' ? '🟢' : '✓';
+                    $line = $statusLabel . ' ' . $item['time'] . ' - ' . $item['doctor'];
+                    if ($item['location']) $line .= ' @ ' . $item['location'];
+                    $tooltipLines[] = $line;
+                  }
+                  $tooltip = implode("\n", $tooltipLines);
+                }
               ?>
-                <div class="<?= $cls ?>" <?php if ($hasAppt): ?>title="<?= count($apptDays[$day]) ?> appointment(s)"<?php endif; ?>>
+                <div class="<?= $cls ?>" <?php if ($tooltip): ?>data-tooltip="<?= htmlspecialchars($tooltip) ?>"<?php endif; ?>>
                   <span class="cal-day-num"><?= $day ?></span>
-                  <?php if ($hasAppt): ?><span class="cal-dot"></span><?php endif; ?>
+                  <?= $dotHtml ?>
                 </div>
               <?php endfor; ?>
             </div>
@@ -154,7 +181,16 @@ foreach ($allAppts as $a) {
                 <div class="tiny text-muted mt-6" style="font-style:italic;">Notes: <?= htmlspecialchars($a['apm_ClinicalNotes']) ?></div>
                 <?php endif; ?>
               </div>
-              <span class="badge badge-neutral">Done</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="badge badge-neutral">Done</span>
+                <form method="POST" action="index.php?page=manager&tab=appointments" onsubmit="event.preventDefault(); showConfirmModal('Delete Record', 'Delete this past appointment record?', () => this.submit());">
+                  <input type="hidden" name="_action" value="delete">
+                  <input type="hidden" name="id" value="<?= $a['apm_id'] ?>">
+                  <button type="submit" class="btn btn-icon-hover btn-sm" style="--btn-bg:var(--red-l);--btn-color:var(--red);">
+                    <svg class="icon icon-sm"><use href="#icon-trash"/></svg>
+                  </button>
+                </form>
+              </div>
             </div>
             <?php endforeach; ?>
           </div>
@@ -234,6 +270,41 @@ foreach ($allAppts as $a) {
 </div>
 
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
+
+<style>
+[data-tooltip] { position: relative; cursor: pointer; }
+[data-tooltip]:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15,25,35,0.95);
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: pre-line;
+  z-index: 1000;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  pointer-events: none;
+  min-width: 180px;
+  text-align: left;
+  line-height: 1.6;
+}
+[data-tooltip]:hover::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: rgba(15,25,35,0.95);
+  z-index: 1000;
+  pointer-events: none;
+}
+</style>
 <div id="logoutModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(26,18,8,0.45);backdrop-filter:blur(6px);align-items:center;justify-content:center;">
   <div style="background:#fff;border-radius:20px;padding:32px 28px;max-width:360px;width:90%;box-shadow:0 20px 60px rgba(26,18,8,0.2);text-align:center;animation:slideUpFade 0.2s ease;">
     <div style="width:56px;height:56px;border-radius:50%;background:var(--red-l);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;"><svg class="icon" style="color:var(--red);width:28px;height:28px;"><use href="#icon-logout"/></svg></div>

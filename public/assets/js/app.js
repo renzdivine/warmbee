@@ -61,7 +61,80 @@ function mgrNav(el, pageId) {
   if (pg) pg.classList.add('active');
 }
 
-function toggleMgrSidenav() {
+// Sidenav state persistence — apply collapsed state before paint to avoid flash
+(function() {
+  var style = document.createElement('style');
+  style.id = 'nav-init';
+  style.textContent = '#mgrSidenav, #elderSidenav { transition: none !important; }';
+  document.head && document.head.appendChild(style);
+
+  function initSlidingPill(listSelector, itemSelector, pillClass, storageKey) {
+    var list = document.querySelector(listSelector);
+    if (!list) return;
+    var active = list.querySelector(itemSelector + '.active');
+    if (!active) return;
+
+    var pill = document.createElement('div');
+    pill.className = pillClass;
+    pill.style.transition = 'none';
+
+    var prevTop = sessionStorage.getItem(storageKey + '_top');
+    var prevH   = sessionStorage.getItem(storageKey + '_h');
+    var hasSlide = prevTop !== null && prevTop !== String(active.offsetTop);
+
+    // Start at old position if sliding, else start at current
+    pill.style.top    = hasSlide ? prevTop + 'px' : active.offsetTop + 'px';
+    pill.style.height = hasSlide ? (prevH || active.offsetHeight) + 'px' : active.offsetHeight + 'px';
+    list.insertBefore(pill, list.firstChild);
+
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        pill.style.transition = '';
+        pill.classList.add('ready'); // fade in
+        if (hasSlide) {
+          pill.style.top    = active.offsetTop + 'px';
+          pill.style.height = active.offsetHeight + 'px';
+        }
+      });
+    });
+
+    // Save current position
+    sessionStorage.setItem(storageKey + '_top', active.offsetTop);
+    sessionStorage.setItem(storageKey + '_h',   active.offsetHeight);
+
+    // On click, save clicked item's position
+    list.querySelectorAll(itemSelector).forEach(function(item) {
+      item.addEventListener('click', function() {
+        sessionStorage.setItem(storageKey + '_top', item.offsetTop);
+        sessionStorage.setItem(storageKey + '_h',   item.offsetHeight);
+      });
+    });
+  }
+
+  function applyNavState() {
+    var mgr = document.getElementById('mgrSidenav');
+    var eld = document.getElementById('elderSidenav');
+    if (window.innerWidth > 900) {
+      if (mgr && localStorage.getItem('mgrNavCollapsed') === '1') mgr.classList.add('collapsed');
+      if (eld && localStorage.getItem('eldNavCollapsed') === '1') eld.classList.add('collapsed');
+    }
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() {
+        var s = document.getElementById('nav-init');
+        if (s) s.remove();
+        // Init sliding pills
+        initSlidingPill('.mgr-nav-items', '.m-nav-item', 'mgr-nav-pill', 'mgrPill');
+        initSlidingPill('.elder-nav-items', '.e-nav-item', 'elder-nav-pill', 'eldPill');
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyNavState);
+  } else {
+    applyNavState();
+  }
+})();function toggleMgrSidenav() {
   const nav = document.getElementById('mgrSidenav');
   const overlay = document.getElementById('mgrSideOverlay');
   if (!nav) return;
@@ -70,7 +143,8 @@ function toggleMgrSidenav() {
     nav.classList.toggle('open', open);
     if (overlay) overlay.classList.toggle('active', open);
   } else {
-    nav.classList.toggle('collapsed');
+    const collapsed = nav.classList.toggle('collapsed');
+    localStorage.setItem('mgrNavCollapsed', collapsed ? '1' : '0');
   }
 }
 
@@ -90,7 +164,8 @@ function toggleElderSidenav() {
     nav.classList.toggle('open', open);
     if (overlay) overlay.classList.toggle('active', open);
   } else {
-    nav.classList.toggle('collapsed');
+    const collapsed = nav.classList.toggle('collapsed');
+    localStorage.setItem('eldNavCollapsed', collapsed ? '1' : '0');
   }
 }
 
@@ -272,23 +347,12 @@ function showToast(type, msg) {
 (function() {
   const splash = document.getElementById('splash');
   if (!splash) return;
-  
-  if (sessionStorage.getItem('splashSeen')) {
-    splash.style.display = 'none';
-    const ws = document.getElementById('welcomeScreen');
-    const as = document.getElementById('authScreen');
-    if (ws && (!as || as.style.display === 'none')) {
-      ws.style.display = 'block';
-    }
-    return;
-  }
 
   setTimeout(() => {
     splash.style.transition = 'opacity 0.6s ease';
     splash.style.opacity    = '0';
     setTimeout(() => {
       splash.style.display = 'none';
-      sessionStorage.setItem('splashSeen', 'true');
       const ws = document.getElementById('welcomeScreen');
       const as = document.getElementById('authScreen');
       if (ws && (!as || as.style.display === 'none')) {
@@ -393,3 +457,28 @@ function showConfirmModal(title, text, callback, isDestructive = true) {
     confirmCallback = callback;
     modal.style.display = 'flex';
 }
+
+// Smooth nav link transitions — fade out before navigating
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.m-nav-item, .e-nav-item').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      var href = this.getAttribute('href');
+      if (!href || href.startsWith('#')) return;
+      e.preventDefault();
+      document.body.style.transition = 'opacity 0.15s ease';
+      document.body.style.opacity = '0';
+      setTimeout(function() { window.location.href = href; }, 150);
+    });
+  });
+});
+function togglePasswordVisibility(btn) {
+  const wrap  = btn.closest('.pw-wrap');
+  const input = wrap.querySelector('input');
+  const img   = btn.querySelector('img');
+  const isHidden = input.type === 'password';
+  input.type = isHidden ? 'text' : 'password';
+  img.src    = isHidden ? 'assets/images/visible.png' : 'assets/images/hide.png';
+  img.alt    = isHidden ? 'Hide password' : 'Show password';
+}
+
+// Password visibility toggle — no dynamic injection, all fields hardcoded in HTML

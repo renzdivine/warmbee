@@ -158,8 +158,12 @@ class ManagerController {
         $elderId = $this->elder['user_id'] ?? 0;
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $action = $_POST['_action'] ?? '';
-            if ($action === 'ack')     $this->alerts->acknowledgeMissed((int) $_POST['id']);
-            if ($action === 'ack_all') $this->alerts->acknowledgeAllMissed($elderId);
+            if ($action === 'ack')        $this->alerts->acknowledgeMissed((int) $_POST['id']);
+            if ($action === 'ack_all')    $this->alerts->acknowledgeAllMissed($elderId);
+            if ($action === 'delete_all') {
+                $this->alerts->deleteAllByUser($elderId);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'All alerts cleared.'];
+            }
             $this->redirectTab('alerts');
             return;
         }
@@ -262,6 +266,18 @@ class ManagerController {
                 $this->redirectTab('profile');
                 return;
             }
+            if ($action === 'remove_photo') {
+                $this->cms->update($this->cmId, [
+                    'first_name' => $this->manager['first_name'],
+                    'last_name'  => $this->manager['last_name'],
+                    'email'      => $this->manager['email'],
+                    'phone'      => $this->manager['phone'],
+                    'photo_url'  => null,
+                ]);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Profile photo removed.'];
+                $this->redirectTab('profile');
+                return;
+            }
             $updateData = [
                 'first_name' => trim($_POST['first_name'] ?? ''),
                 'last_name'  => trim($_POST['last_name']  ?? ''),
@@ -270,12 +286,8 @@ class ManagerController {
             ];
 
             if (isset($_FILES['profile_photo']) && $_FILES['profile_photo']['error'] === UPLOAD_ERR_OK) {
-                $ext = pathinfo($_FILES['profile_photo']['name'], PATHINFO_EXTENSION);
-                $filename = uniqid('mgr_') . '.' . $ext;
-                $target = __DIR__ . '/../../public/assets/images/' . $filename;
-                if (move_uploaded_file($_FILES['profile_photo']['tmp_name'], $target)) {
-                    $updateData['photo_url'] = 'assets/images/' . $filename;
-                }
+                $base64 = $this->resizeAndEncodeImage($_FILES['profile_photo']['tmp_name'], 400);
+                if ($base64) $updateData['photo_url'] = $base64;
             }
 
             $this->cms->update($this->cmId, $updateData);
@@ -300,5 +312,42 @@ class ManagerController {
     private function redirectTab(string $tab): void {
         header("Location: index.php?page=manager&tab={$tab}");
         exit;
+    }
+    private function resizeAndEncodeImage(string $tmpPath, int $maxWidth = 400): ?string {
+        $mime = mime_content_type($tmpPath);
+        // Fallback: if GD not available, encode raw but only if small enough
+        if (!function_exists('imagecreatefromjpeg')) {
+            $size = filesize($tmpPath);
+            if ($size > 500000) return null; // reject files > 500KB without GD
+            $data = file_get_contents($tmpPath);
+            return 'data:' . $mime . ';base64,' . base64_encode($data);
+        }
+        $img = match($mime) {
+            'image/jpeg', 'image/jpg' => @imagecreatefromjpeg($tmpPath),
+            'image/png'  => @imagecreatefrompng($tmpPath),
+            'image/gif'  => @imagecreatefromgif($tmpPath),
+            'image/webp' => @imagecreatefromwebp($tmpPath),
+            default => false,
+        };
+        if (!$img) return null;
+        $origW = imagesx($img);
+        $origH = imagesy($img);
+        if ($origW <= $maxWidth) {
+            $newW = $origW;
+            $newH = $origH;
+        } else {
+            $newW = $maxWidth;
+            $newH = (int)(($maxWidth / $origW) * $origH);
+        }
+        $resized = imagecreatetruecolor($newW, $newH);
+        imagealphablending($resized, false);
+        imagesavealpha($resized, true);
+        imagecopyresampled($resized, $img, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
+        ob_start();
+        imagejpeg($resized, null, 85);
+        $data = ob_get_clean();
+        imagedestroy($img);
+        imagedestroy($resized);
+        return 'data:image/jpeg;base64,' . base64_encode($data);
     }
 }
