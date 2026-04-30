@@ -68,4 +68,26 @@ class CoManagerModel {
         $row = $stmt->fetch();
         return $row ? (int)$row['cm_id'] : false;
     }
+
+    // ── 2FA ──────────────────────────────────────────────────────────────────
+    public function set2faSecret(int $id, string $secret): void {
+        $this->db->prepare('UPDATE tbl_comanager SET cm_2fa_secret = ?, cm_2fa_enabled = 1 WHERE cm_id = ?')
+                 ->execute([$secret, $id]);
+    }
+    public function disable2fa(int $id): void {
+        $this->db->prepare('UPDATE tbl_comanager SET cm_2fa_secret = NULL, cm_2fa_enabled = 0 WHERE cm_id = ?')
+                 ->execute([$id]);
+    }
+    public function get2faSecret(int $id): ?string {
+        $stmt = $this->db->prepare('SELECT cm_2fa_secret FROM tbl_comanager WHERE cm_id = ? LIMIT 1');
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+        return $row ? ($row['cm_2fa_secret'] ?? null) : null;
+    }
+    public function is2faEnabled(int $id): bool {
+        $stmt = $this->db->prepare('SELECT cm_2fa_enabled FROM tbl_comanager WHERE cm_id = ? LIMIT 1');
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+        return $row && (bool)$row['cm_2fa_enabled'];
+    }
 }

@@ -278,6 +278,43 @@ class ManagerController {
                 $this->redirectTab('profile');
                 return;
             }
+            // ── 2FA: generate a new secret and show setup QR ──────────────────
+            if ($action === '2fa_setup') {
+                $google2fa = new \PragmaRX\Google2FA\Google2FA();
+                $secret    = $google2fa->generateSecretKey();
+                $_SESSION['2fa_setup_secret'] = $secret;
+                $this->redirectTab('profile');
+                return;
+            }
+            // ── 2FA: confirm setup by verifying the first OTP ─────────────────
+            if ($action === '2fa_confirm') {
+                $secret = $_SESSION['2fa_setup_secret'] ?? '';
+                $otp    = trim(str_replace(' ', '', $_POST['otp'] ?? ''));
+                if (!$secret) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Setup session expired. Please try again.'];
+                    $this->redirectTab('profile');
+                    return;
+                }
+                $google2fa = new \PragmaRX\Google2FA\Google2FA();
+                if (!$google2fa->verifyKey($secret, $otp)) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Invalid code. Please scan the QR again and try.'];
+                    $this->redirectTab('profile');
+                    return;
+                }
+                $this->cms->set2faSecret($this->cmId, $secret);
+                unset($_SESSION['2fa_setup_secret']);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => '2FA enabled successfully! 🔐'];
+                $this->redirectTab('profile');
+                return;
+            }
+            // ── 2FA: disable ──────────────────────────────────────────────────
+            if ($action === '2fa_disable') {
+                $this->cms->disable2fa($this->cmId);
+                unset($_SESSION['2fa_setup_secret']);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Two-factor authentication disabled.'];
+                $this->redirectTab('profile');
+                return;
+            }
             $updateData = [
                 'first_name' => trim($_POST['first_name'] ?? ''),
                 'last_name'  => trim($_POST['last_name']  ?? ''),
@@ -296,10 +333,13 @@ class ManagerController {
             $this->redirectTab('profile');
             return;
         }
+        $mgrRaw = $this->cms->findById($this->cmId) ?: [];
         $data = [
-            'manager' => $this->normalizeManager($this->cms->findById($this->cmId) ?: []),
-            'elder'   => $this->elder,
-            'tab'     => 'profile',
+            'manager'            => $this->normalizeManager($mgrRaw),
+            'elder'              => $this->elder,
+            'tab'                => 'profile',
+            'twofa_enabled'      => !empty($mgrRaw['cm_2fa_enabled']),
+            'twofa_setup_secret' => $_SESSION['2fa_setup_secret'] ?? null,
         ];
         $this->render('manager/profile', $data);
     }

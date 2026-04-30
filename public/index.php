@@ -2,12 +2,13 @@
 session_start();
 define('BASE_PATH', dirname(__DIR__));
 require_once BASE_PATH . '/config/Database.php';
+require_once BASE_PATH . '/vendor/autoload.php';
 $page   = $_GET['page']   ?? 'welcome';
 $tab    = $_GET['tab']    ?? null;
 $action = $_GET['action'] ?? 'index';
 $isLoggedIn = isset($_SESSION['user_role']);
 $userRole   = $_SESSION['user_role'] ?? null;
-if (!$isLoggedIn && !in_array($page, ['welcome', 'auth'])) {
+if (!$isLoggedIn && !in_array($page, ['welcome', 'auth', '2fa'])) {
     header('Location: index.php?page=welcome');
     exit;
 }
@@ -48,10 +49,14 @@ match ($page) {
         if ($action === 'qr') {
             $code = strtoupper(trim($_GET['code'] ?? ''));
             if (!$code) { http_response_code(400); exit; }
-            require_once BASE_PATH . '/public/assets/qrcode_generator/phpqrcode-master/qrlib.php';
-            header('Content-Type: image/png');
+            $renderer = new \BaconQrCode\Renderer\ImageRenderer(
+                new \BaconQrCode\Renderer\RendererStyle\RendererStyle(200),
+                new \BaconQrCode\Renderer\Image\SvgImageBackEnd()
+            );
+            $writer = new \BaconQrCode\Writer($renderer);
+            header('Content-Type: image/svg+xml');
             header('Cache-Control: public, max-age=86400');
-            QRcode::png($code, false, QR_ECLEVEL_M, 6, 2);
+            echo $writer->writeString($code);
             exit;
         }
         if ($action === 'elder_lookup') {
@@ -122,6 +127,14 @@ match ($page) {
             'notifications' => $ctrl->notifications(),
             'profile'       => $ctrl->profile(),
             default         => $ctrl->home(),
+        };
+    })(),
+    '2fa' => (function () use ($action) {
+        require_once BASE_PATH . '/app/controllers/AuthController.php';
+        $ctrl = new AuthController();
+        match ($action) {
+            'verify' => $ctrl->twoFactorVerify(),
+            default  => $ctrl->twoFactorVerify(),
         };
     })(),
     default => (function () {

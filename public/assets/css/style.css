@@ -707,10 +707,6 @@ td {
   overflow: hidden;
 }
 
-.elder-av {
-  /* Placeholder for potential additional styles */
-}
-
 .divider {
     height: 1.5px;
     background: var(--rule);

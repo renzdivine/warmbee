@@ -25,39 +25,17 @@ class AuthController {
                 $this->redirect('welcome');
                 return;
             }
-            session_unset();
-            session_regenerate_id(true);
-            $_SESSION['cm_id']     = $mgr['cm_id'];
-            $_SESSION['user_name'] = trim(($mgr['cm_FirstName'] ?? '') . ' ' . ($mgr['cm_LastName'] ?? ''));
-            $_SESSION['user_role'] = 'manager';
 
-            // Initialize sos_last_seen to current latest SOS so only future ones trigger the modal
-            require_once __DIR__ . '/../models/AlertModel.php';
-            $linkedElderIds = $this->cms->getLinkedElderIds($mgr['cm_id']);
-            if (!empty($linkedElderIds)) {
-                $alertModel = new AlertModel();
-                $latestSos  = $alertModel->getLatestSosAfter($linkedElderIds[0], 0);
-                $_SESSION['sos_last_seen'] = $latestSos ? (int)$latestSos['sos_id'] : 0;
-            } else {
-                $_SESSION['sos_last_seen'] = 0;
+            // If 2FA is enabled, hold the session in a pending state
+            if (!empty($mgr['cm_2fa_enabled'])) {
+                session_unset();
+                session_regenerate_id(true);
+                $_SESSION['2fa_pending_cm_id'] = (int) $mgr['cm_id'];
+                $this->redirect('2fa');
+                return;
             }
 
-            // Check if manager has a linked elder for role switching
-            $linkedElderIds = $this->cms->getLinkedElderIds($mgr['cm_id']);
-            if (!empty($linkedElderIds)) {
-                $_SESSION['user_id'] = $linkedElderIds[0];
-                // Check if elder is the same person (self-managed)
-                $elderUser = $this->users->findById($linkedElderIds[0]);
-                if ($elderUser) {
-                    $mgrFullName   = trim(($mgr['cm_FirstName'] ?? '') . ' ' . ($mgr['cm_LastName'] ?? ''));
-                    $elderFullName = trim(($elderUser['user_FirstName'] ?? '') . ' ' . ($elderUser['user_LastName'] ?? ''));
-                    if ($mgrFullName === $elderFullName) {
-                        $_SESSION['independent'] = true;
-                    }
-                }
-            }
-
-            $this->redirect('manager');
+            $this->completeMgrLogin($mgr);
         } else {
             $user = $this->users->findByPairingCode($email);
             if (!$user) {
@@ -82,7 +60,6 @@ class AuthController {
             $linkedCmId = $this->cms->getLinkedManagerId($user['user_id']);
             if ($linkedCmId) {
                 $_SESSION['cm_id'] = $linkedCmId;
-                // Check if manager is the same person (self-managed elder)
                 $mgr = $this->cms->findById($linkedCmId);
                 if ($mgr) {
                     $elderFullName = trim($user['user_FirstName'] . ' ' . $user['user_LastName']);
@@ -97,6 +74,74 @@ class AuthController {
             $this->redirect('elder');
         }
     }
+
+    /** Called after password check passes and 2FA is not enabled (or after 2FA verified). */
+    private function completeMgrLogin(array $mgr): void {
+        session_unset();
+        session_regenerate_id(true);
+        $_SESSION['cm_id']     = $mgr['cm_id'];
+        $_SESSION['user_name'] = trim(($mgr['cm_FirstName'] ?? '') . ' ' . ($mgr['cm_LastName'] ?? ''));
+        $_SESSION['user_role'] = 'manager';
+
+        require_once __DIR__ . '/../models/AlertModel.php';
+        $linkedElderIds = $this->cms->getLinkedElderIds($mgr['cm_id']);
+        if (!empty($linkedElderIds)) {
+            $alertModel = new AlertModel();
+            $latestSos  = $alertModel->getLatestSosAfter($linkedElderIds[0], 0);
+            $_SESSION['sos_last_seen'] = $latestSos ? (int)$latestSos['sos_id'] : 0;
+        } else {
+            $_SESSION['sos_last_seen'] = 0;
+        }
+
+        $linkedElderIds = $this->cms->getLinkedElderIds($mgr['cm_id']);
+        if (!empty($linkedElderIds)) {
+            $_SESSION['user_id'] = $linkedElderIds[0];
+            $elderUser = $this->users->findById($linkedElderIds[0]);
+            if ($elderUser) {
+                $mgrFullName   = trim(($mgr['cm_FirstName'] ?? '') . ' ' . ($mgr['cm_LastName'] ?? ''));
+                $elderFullName = trim(($elderUser['user_FirstName'] ?? '') . ' ' . ($elderUser['user_LastName'] ?? ''));
+                if ($mgrFullName === $elderFullName) {
+                    $_SESSION['independent'] = true;
+                }
+            }
+        }
+
+        $this->redirect('manager');
+    }
+
+    /** Show the 2FA TOTP verification page or handle the POST. */
+    public function twoFactorVerify(): void {
+        $pendingId = $_SESSION['2fa_pending_cm_id'] ?? null;
+        if (!$pendingId) {
+            $this->redirect('welcome');
+            return;
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $otp = trim(str_replace(' ', '', $_POST['otp'] ?? ''));
+            $mgr = $this->cms->findById((int) $pendingId);
+            if (!$mgr) { $this->redirect('welcome'); return; }
+
+            $google2fa = new \PragmaRX\Google2FA\Google2FA();
+            $valid = $google2fa->verifyKey($mgr['cm_2fa_secret'] ?? '', $otp);
+
+            if (!$valid) {
+                $_SESSION['2fa_error'] = 'Invalid code. Please try again.';
+                $this->redirect('2fa');
+                return;
+            }
+
+            unset($_SESSION['2fa_pending_cm_id'], $_SESSION['2fa_error']);
+            $this->completeMgrLogin($mgr);
+            return;
+        }
+
+        // GET — show the verify form
+        $error = $_SESSION['2fa_error'] ?? null;
+        unset($_SESSION['2fa_error']);
+        require __DIR__ . '/../views/auth/2fa_verify.php';
+    }
+
     public function register(): void {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') { $this->redirect('welcome'); return; }
         $role = trim($_POST['role'] ?? 'elder');
@@ -145,7 +190,6 @@ class AuthController {
                 $indEmail = trim($_POST['independent_email'] ?? '');
                 $indPass  = trim($_POST['independent_password'] ?? '');
                 if ($indEmail && $indPass) {
-                    // Create manager account
                     $cmId = $this->cms->create([
                         'first_name' => $firstName,
                         'last_name'  => $lastName,
@@ -153,14 +197,11 @@ class AuthController {
                         'password'   => password_hash($indPass, PASSWORD_DEFAULT),
                         'phone'      => $phone,
                     ]);
-                    // Link them
                     $this->cms->linkElder($cmId, $userId);
-                    
-                    // Log in as elder, but store cm_id for switching
                     session_unset();
                     session_regenerate_id(true);
                     $_SESSION['user_id']      = $userId;
-                    $_SESSION['cm_id']        = $cmId; // Store linked manager ID
+                    $_SESSION['cm_id']        = $cmId;
                     $_SESSION['user_name']    = trim("{$firstName} {$lastName}");
                     $_SESSION['user_role']    = 'elder';
                     $_SESSION['independent']  = true;
@@ -179,7 +220,6 @@ class AuthController {
     }
     public function switchRole(): void {
         if (!isset($_SESSION['independent']) || !$_SESSION['independent']) {
-            // Server-side validation based on active session
             if (!isset($_SESSION['cm_id']) || !isset($_SESSION['user_id'])) {
                 $this->redirect('welcome');
                 return;
@@ -189,7 +229,6 @@ class AuthController {
         $currentRole = $_SESSION['user_role'];
         if ($currentRole === 'elder') {
             $_SESSION['user_role'] = 'manager';
-            // Initialize sos_last_seen so only future SOS alerts trigger the modal
             if (!isset($_SESSION['sos_last_seen'])) {
                 require_once __DIR__ . '/../models/AlertModel.php';
                 $linkedElderIds = $this->cms->getLinkedElderIds($_SESSION['cm_id'] ?? 0);

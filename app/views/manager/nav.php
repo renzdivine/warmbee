@@ -6,6 +6,25 @@
   <span class="warmbee-brand-name" style="margin-left:10px;">Warm<span class="bee">Bee</span></span>
   <div style="width:1.5px;height:28px;background:var(--rule);margin:0 8px;"></div>
   <span class="badge badge-brand" style="font-size:0.7rem;">Manager</span>
+  <?php
+    $nav2faEnabled = false;
+    if (!empty($_SESSION['cm_id'])) {
+      require_once BASE_PATH . '/app/models/CoManagerModel.php';
+      $navCms = new CoManagerModel();
+      $nav2faEnabled = $navCms->is2faEnabled((int)$_SESSION['cm_id']);
+    }
+  ?>
+  <?php if ($nav2faEnabled): ?>
+    <span style="display:inline-flex;align-items:center;gap:3px;font-size:0.68rem;font-weight:800;color:#16a34a;background:#dcfce7;border:1.5px solid #bbf7d0;border-radius:20px;padding:2px 8px;">
+      <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Protected
+    </span>
+  <?php else: ?>
+    <span style="display:inline-flex;align-items:center;gap:3px;font-size:0.68rem;font-weight:800;color:#dc2626;background:#fee2e2;border:1.5px solid #fecaca;border-radius:20px;padding:2px 8px;">
+      <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Unprotected
+    </span>
+  <?php endif; ?>
   <div style="margin-left:auto;display:flex;align-items:center;gap:14px;padding-right:8px;">
     <span style="font-size:0.9rem;font-weight:700;color:var(--ink);"><?= htmlspecialchars($_SESSION['user_name'] ?? '') ?></span>
     <?php if (isset($_SESSION['user_id'])): ?>
