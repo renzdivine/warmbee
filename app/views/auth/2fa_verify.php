@@ -1,6 +1,12 @@
 <?php $pageTitle = 'Two-Factor Authentication'; ?>
 <?php require __DIR__ . '/../partials/head.php'; ?>
 <?php require __DIR__ . '/../partials/icons.php'; ?>
+<style>
+body {
+  background: linear-gradient(145deg, #0F2235 0%, #1A3A55 40%, #0D2840 100%);
+  min-height: 100vh;
+}
+</style>
 <div class="auth-bg-grid"></div>
 <div class="auth-orb-1"></div>
 <div class="auth-orb-2"></div>
@@ -8,7 +14,7 @@
   <div class="auth-card" style="max-width:400px;width:100%;">
     <div class="auth-logo">
       <div class="auth-logo-icon">
-        <img src="assets/images/logo/warmbee-logo.png" width="26" height="26" alt="WarmBee Logo">
+        <img src="assets/images/logo/final_logo.jpg" width="48" height="48" alt="WarmBee Logo" style="border-radius:50%;object-fit:cover;width:48px;height:48px;">
       </div>
       <span class="auth-logo-name">Warm<span class="bee">Bee</span></span>
     </div>
@@ -16,7 +22,7 @@
       <div style="width:56px;height:56px;border-radius:50%;background:var(--brand-ll);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">
         <svg class="icon" style="color:var(--brand);width:28px;height:28px;"><use href="#icon-shield"/></svg>
       </div>
-      <div style="font-size:1.15rem;font-weight:800;color:var(--ink);">Two-Factor Authentication</div>
+      <div style="font-size:1.15rem;font-weight:800;color:var(--bee);">Two-Factor Authentication</div>
       <div style="font-size:0.85rem;color:var(--muted);margin-top:6px;">Enter the 6-digit code from your authenticator app.</div>
     </div>
     <?php if (!empty($error)): ?>

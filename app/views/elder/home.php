@@ -22,7 +22,7 @@
             </div>
           </div>
           <div style="position:absolute;right:20px;bottom:20px;z-index:1;animation:floatBobSlow 2s ease-in-out infinite alternate;">
-            <img src="assets/images/logo/warmbee-logo.png" width="90" height="90" alt="WarmBee Logo">
+            <img src="assets/images/logo/final_logo_no_background.png" width="90" height="90" alt="WarmBee Logo">
           </div>
         </div>
         <?php $s = $stats; ?>
