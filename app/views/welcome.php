@@ -209,7 +209,7 @@
             </div>
           </div>
           <button type="submit" class="auth-btn" id="signinBtn">Sign In to WarmBee</button>
-          <div class="auth-forgot">Forgot your details? Contact your caregiver.</div>
+          <div class="auth-forgot" id="forgotLink" onclick="openForgotModal()">Forgot your details? Change Password.</div>
         </form>
       </div>
       <div class="auth-section" id="auth-signup">
@@ -335,6 +335,7 @@ function selectLoginRole(el, role) {
     document.getElementById('loginSecondLabel').textContent = '4-Digit PIN';
     document.getElementById('elderLoginNote').style.display = 'flex';
     document.getElementById('signinBtn').textContent = 'Sign In as Elder';
+    document.getElementById('forgotLink').style.display = 'none';
   } else {
     emailInput.type = 'email';
     emailInput.placeholder = 'your@email.com';
@@ -349,6 +350,7 @@ function selectLoginRole(el, role) {
     document.getElementById('loginSecondLabel').textContent = 'Password';
     document.getElementById('elderLoginNote').style.display = 'none';
     document.getElementById('signinBtn').textContent = 'Sign In to WarmBee';
+    document.getElementById('forgotLink').style.display = 'block';
   }
 }
 function validateSignupForm() {
@@ -448,6 +450,46 @@ if (serverFlash) {
 
   setTimeout(() => showToast(serverFlash.dataset.type, serverFlash.dataset.msg), 300);
 }
+
+// Forgot password modal
+function openForgotModal() {
+  document.getElementById('forgotModal').style.display = 'flex';
+}
+function closeForgotModal() {
+  document.getElementById('forgotModal').style.display = 'none';
+}
+document.getElementById('forgotModal').addEventListener('click', function(e) {
+  if (e.target === this) closeForgotModal();
+});
 </script>
+
+<!-- Forgot Password Modal -->
+<div id="forgotModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(10,20,35,0.7);backdrop-filter:blur(8px);align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:20px;padding:28px;max-width:380px;width:92%;box-shadow:0 24px 60px rgba(0,0,0,0.25);animation:slideUpFade 0.2s ease;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:36px;height:36px;border-radius:10px;background:var(--brand-ll);display:flex;align-items:center;justify-content:center;">
+          <svg class="icon icon-sm" style="color:var(--brand);"><use href="#icon-shield"/></svg>
+        </div>
+        <div>
+          <div style="font-size:1rem;font-weight:800;color:var(--ink);">Reset Password</div>
+          <div style="font-size:0.75rem;color:var(--muted);">Manager accounts only</div>
+        </div>
+      </div>
+      <button onclick="closeForgotModal()" style="background:transparent;border:none;cursor:pointer;color:var(--muted);">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <p style="font-size:0.85rem;color:var(--muted);margin-bottom:16px;line-height:1.5;">
+      Enter your registered email. If your account has 2FA enabled, you'll be asked to verify your identity before resetting your password.
+    </p>
+    <form method="POST" action="index.php?page=forgot" onsubmit="closeForgotModal()">
+      <label style="font-size:0.8rem;font-weight:700;color:var(--ink);display:block;margin-bottom:6px;">Email Address</label>
+      <input type="email" name="email" placeholder="your@email.com" required
+        style="width:100%;padding:10px 14px;border:1.5px solid var(--rule);border-radius:10px;font-size:0.9rem;font-family:inherit;outline:none;box-sizing:border-box;margin-bottom:14px;">
+      <button type="submit" class="btn btn-brand" style="width:100%;">Continue</button>
+    </form>
+  </div>
+</div>
 </body>
 </html>

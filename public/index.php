@@ -8,7 +8,7 @@ $tab    = $_GET['tab']    ?? null;
 $action = $_GET['action'] ?? 'index';
 $isLoggedIn = isset($_SESSION['user_role']);
 $userRole   = $_SESSION['user_role'] ?? null;
-if (!$isLoggedIn && !in_array($page, ['welcome', 'auth', '2fa'])) {
+if (!$isLoggedIn && !in_array($page, ['welcome', 'auth', '2fa', 'forgot'])) {
     header('Location: index.php?page=welcome');
     exit;
 }
@@ -135,6 +135,16 @@ match ($page) {
         match ($action) {
             'verify' => $ctrl->twoFactorVerify(),
             default  => $ctrl->twoFactorVerify(),
+        };
+    })(),
+    'forgot' => (function () {
+        $step = $_GET['step'] ?? '1';
+        require_once BASE_PATH . '/app/controllers/AuthController.php';
+        $ctrl = new AuthController();
+        match ($step) {
+            'verify' => $ctrl->forgotStep2(),
+            'reset'  => $ctrl->forgotStep3(),
+            default  => $ctrl->forgotStep1(),
         };
     })(),
     default => (function () {
