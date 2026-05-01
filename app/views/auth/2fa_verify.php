@@ -14,7 +14,7 @@ body {
   <div class="auth-card" style="max-width:400px;width:100%;">
     <div class="auth-logo">
       <div class="auth-logo-icon">
-        <img src="assets/images/logo/final_logo.jpg" width="48" height="48" alt="WarmBee Logo" style="border-radius:50%;object-fit:cover;width:48px;height:48px;">
+        <img src="assets/images/logo/final_logo.jpg" width="48" height="48" alt="WarmBee Logo" style="border-radius:22%;object-fit:cover;width:48px;height:48px;">
       </div>
       <span class="auth-logo-name">Warm<span class="bee">Bee</span></span>
     </div>

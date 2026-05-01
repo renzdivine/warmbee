@@ -15,7 +15,7 @@
   <div class="splash-orb-1"></div>
   <div class="splash-orb-2"></div>
   <div class="splash-logo-wrap">
-    <img src="assets/images/logo/final_logo.jpg" width="56" height="56" alt="WarmBee Logo" style="border-radius:50%;object-fit:cover;width:80px;height:80px;">
+    <img src="assets/images/logo/final_logo.jpg" width="56" height="56" alt="WarmBee Logo" style="border-radius:22%;object-fit:cover;width:80px;height:80px;">
   </div>
   <div class="splash-title">WarmBee</div>
   <div class="splash-sub">Caring for your loved ones, together</div>
@@ -36,7 +36,7 @@
     <header class="wl-header">
       <div class="wl-logo">
         <div class="wl-logo-icon">
-          <img src="assets/images/logo/final_logo.jpg" width="40" height="40" alt="WarmBee Logo" style="border-radius:50%;object-fit:cover;width:40px;height:40px;">
+          <img src="assets/images/logo/final_logo.jpg" width="40" height="40" alt="WarmBee Logo" style="border-radius:22%;object-fit:cover;width:40px;height:40px;">
         </div>
         WarmBee</span>
       </div>
@@ -170,7 +170,7 @@
     <div class="auth-card">
       <div class="auth-logo">
         <div class="auth-logo-icon">
-          <img src="assets/images/logo/final_logo.jpg" width="48" height="48" alt="WarmBee Logo" style="border-radius:50%;object-fit:cover;width:48px;height:48px;">
+          <img src="assets/images/logo/final_logo.jpg" width="48" height="48" alt="WarmBee Logo" style="border-radius:22%;object-fit:cover;width:48px;height:48px;">
         </div>
         <span class="auth-logo-name">Warm<span class="bee">Bee</span></span>
       </div>

@@ -2,7 +2,7 @@
   <button onclick="toggleMgrSidenav()" style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;border:1.5px solid var(--rule);background:var(--surface);color:var(--muted);cursor:pointer;flex-shrink:0;margin-left:16px;">
     <svg class="icon icon-sm"><use href="#icon-menu"/></svg>
   </button>
-  <div class="nav-logo" style="margin-left:12px;"><img src="assets/images/logo/final_logo.jpg" width="42" height="42" alt="WarmBee Logo" style="border-radius:50%;object-fit:cover;width:42px;height:42px;"></div>
+  <div class="nav-logo" style="margin-left:12px;"><img src="assets/images/logo/final_logo.jpg" width="42" height="42" alt="WarmBee Logo" style="border-radius:22%;object-fit:cover;width:42px;height:42px;"></div>
   <span class="warmbee-brand-name" style="margin-left:10px;">Warm<span class="bee">Bee</span></span>
   <div style="width:1.5px;height:28px;background:var(--rule);margin:0 8px;"></div>
   <span class="badge badge-brand" style="font-size:0.7rem;">Manager</span>
