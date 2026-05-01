@@ -200,7 +200,7 @@ class ElderController {
         }
         $data = [
             'elder'    => $this->normalizeElder($this->users->findById($this->userId) ?: []),
-            'messages' => $this->messages->getForUser($this->userId),
+            'messages' => $this->messages->getForUserToday($this->userId),
             'contacts' => $this->contacts->getByUser($this->userId),
             'tab'      => 'profile',
         ];

@@ -22,7 +22,7 @@
             </div>
           </div>
           <div style="position:absolute;right:20px;bottom:20px;z-index:1;animation:floatBobSlow 2s ease-in-out infinite alternate;">
-            <img src="assets/images/logo/warmbee-logo.png" width="90" height="90" alt="WarmBee Logo">
+            <img src="assets/images/logo/final_logo_no_background.png" width="90" height="90" alt="WarmBee Logo">
           </div>
         </div>
         <?php $s = $stats; ?>
@@ -51,10 +51,16 @@
         <?php 
           $isIndependent = isset($_SESSION['independent']) && $_SESSION['independent'];
           if (!$isIndependent && $latest_msg): 
-              $msgBody = $latest_msg['am_MessageContent'] ?? $latest_msg['body'] ?? '';
+              $msgBody   = $latest_msg['am_MessageContent'] ?? $latest_msg['body'] ?? '';
               $msgSender = $latest_msg['sender_name'] ?? 'Family';
+              $msgCmId   = $latest_msg['cm_id'] ?? null;
+              // Check if the sender is still linked
+              require_once BASE_PATH . '/app/models/MessageModel.php';
+              $msgModelHome = new MessageModel();
+              $linkedMgrIdsHome = $msgModelHome->getLinkedManagerIds((int)($elder['user_id'] ?? 0));
+              $msgUnlinked = ($msgCmId === null || !in_array($msgCmId, $linkedMgrIdsHome));
         ?>
-        <div class="e-affirmation-bubble">
+        <div class="e-affirmation-bubble" <?= $msgUnlinked ? 'style="opacity:0.4;filter:grayscale(1);"' : '' ?>>
           <div class="e-aff-tag"><svg class="icon icon-sm"><use href="#icon-mail"/></svg> Message from your family</div>
           <div class="e-aff-text">"<?= htmlspecialchars($msgBody) ?>"</div>
           <div class="e-aff-from">— <?= htmlspecialchars($msgSender) ?></div>

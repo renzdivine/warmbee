@@ -40,15 +40,31 @@
             <div style="padding:0;max-height:400px;overflow-y:auto;">
               <?php if (empty($messages)): ?>
                 <div class="small text-muted" style="padding:24px;text-align:center;">No messages sent yet.</div>
-              <?php else: foreach ($messages as $i => $msg): 
-                    $isRead = $msg['am_IsRead'] ?? $msg['is_read'] ?? 0;
+              <?php else:
+                $linkedElderUserId = $elder['user_id'] ?? null;
+                $today = date('Y-m-d');
+                foreach ($messages as $i => $msg):
+                    $isRead    = $msg['am_IsRead'] ?? $msg['is_read'] ?? 0;
                     $createdAt = $msg['am_DateAdded'] ?? $msg['created_at'] ?? '';
-                    $body = $msg['am_MessageContent'] ?? $msg['body'] ?? '';
-                    $sender = $msg['sender_name'] ?? 'Family';
+                    $body      = $msg['am_MessageContent'] ?? $msg['body'] ?? '';
+                    $sender    = $msg['sender_name'] ?? 'Family';
+                    $msgUserId = $msg['user_id'] ?? null;
+                    $displayDate = $msg['am_DisplayDate'] ?? $msg['display_date'] ?? $today;
+                    $isUnlinked = ($linkedElderUserId === null || $msgUserId != $linkedElderUserId);
+                    $isExpired  = ($displayDate < $today);
+                    $isDimmed   = $isUnlinked || $isExpired;
               ?>
-              <div style="padding:16px 20px;<?= $i < count($messages)-1 ? 'border-bottom:1.5px solid var(--rule);' : '' ?><?= $i === 0 ? 'background:var(--brand-lll);border-left:3px solid var(--brand);' : '' ?>">
+              <div style="padding:16px 20px;<?= $i < count($messages)-1 ? 'border-bottom:1.5px solid var(--rule);' : '' ?><?= (!$isDimmed && $i === 0) ? 'background:var(--brand-lll);border-left:3px solid var(--brand);' : '' ?><?= $isDimmed ? 'opacity:0.4;filter:grayscale(1);' : '' ?>">
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-                  <span class="badge <?= $isRead ? 'badge-neutral' : 'badge-brand' ?>"><?= $isRead ? 'Read' : 'Unread' ?></span>
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span class="badge <?= $isRead ? 'badge-neutral' : 'badge-brand' ?>"><?= $isRead ? 'Read' : 'Unread' ?></span>
+                    <?php if ($isExpired): ?>
+                      <span class="badge badge-neutral" style="font-size:0.65rem;">Expired</span>
+                    <?php elseif ($isUnlinked): ?>
+                      <span class="badge badge-neutral" style="font-size:0.65rem;">Unlinked</span>
+                    <?php endif; ?>
+                  </div>
+                  <?php if (!$isDimmed): ?>
                   <div style="display:flex;gap:6px;align-items:center;">
                     <button class="btn btn-icon-hover btn-sm" onclick='openEditMsgModal(<?= json_encode(["id"=>$msg["am_id"], "body"=>$body], JSON_HEX_APOS) ?>)'>
                       <svg class="icon icon-sm"><use href="#icon-edit"/></svg>
@@ -63,6 +79,7 @@
                       </button>
                     </form>
                   </div>
+                  <?php endif; ?>
                 </div>
                 <div class="small fw-700" style="color:var(--ink);line-height:1.6;">"<?= htmlspecialchars($body) ?>"</div>
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">

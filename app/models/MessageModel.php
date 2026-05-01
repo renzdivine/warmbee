@@ -16,6 +16,19 @@ class MessageModel {
         $stmt->execute([$userId]);
         return $stmt->fetchAll();
     }
+
+    /** Only returns messages whose display date is today — used on the elder side. */
+    public function getForUserToday(int $userId): array {
+        $stmt = $this->db->prepare(
+            'SELECT a.*, CONCAT(c.cm_FirstName, \' \', c.cm_LastName) AS sender_name
+             FROM tbl_affirmationmessage a
+             JOIN tbl_comanager c ON a.cm_id = c.cm_id
+             WHERE a.user_id = ? AND a.am_DisplayDate = CURDATE()
+             ORDER BY a.am_DateAdded DESC'
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
     public function getForDate(int $userId, string $date): array|false {
         $stmt = $this->db->prepare(
             'SELECT a.*, CONCAT(c.cm_FirstName, \' \', c.cm_LastName) AS sender_name
@@ -32,7 +45,7 @@ class MessageModel {
             'SELECT a.*, CONCAT(c.cm_FirstName, \' \', c.cm_LastName) AS sender_name
              FROM tbl_affirmationmessage a
              JOIN tbl_comanager c ON a.cm_id = c.cm_id
-             WHERE a.user_id = ?
+             WHERE a.user_id = ? AND a.am_DisplayDate = CURDATE()
              ORDER BY a.am_DateAdded DESC LIMIT 1'
         );
         $stmt->execute([$userId]);
@@ -68,5 +81,17 @@ class MessageModel {
     public function delete(int $id): bool {
         $stmt = $this->db->prepare('DELETE FROM tbl_affirmationmessage WHERE am_id = ?');
         return $stmt->execute([$id]);
+    }
+
+    /**
+     * Returns the set of cm_ids currently linked to a given elder.
+     * Used to determine if a message is from an active (linked) manager.
+     */
+    public function getLinkedManagerIds(int $userId): array {
+        $stmt = $this->db->prepare(
+            'SELECT cm_id FROM tbl_eldercomanagerlink WHERE user_id = ?'
+        );
+        $stmt->execute([$userId]);
+        return array_column($stmt->fetchAll(), 'cm_id');
     }
 }

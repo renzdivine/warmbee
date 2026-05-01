@@ -95,12 +95,19 @@
           <svg class="icon"><use href="#icon-mail"/></svg> Messages from Family
         </div>
         <div class="e-card" style="margin-bottom:20px;">
-          <?php foreach ($messages as $i => $msg): 
-                $body = $msg['am_MessageContent'] ?? $msg['body'] ?? '';
-                $sender = $msg['sender_name'] ?? 'Family';
+          <?php
+            // Get currently linked manager ids for this elder
+            require_once BASE_PATH . '/app/models/MessageModel.php';
+            $msgModel = new MessageModel();
+            $linkedMgrIds = $msgModel->getLinkedManagerIds((int)($elder['id'] ?? $elder['user_id'] ?? 0));
+            foreach ($messages as $i => $msg):
+                $body      = $msg['am_MessageContent'] ?? $msg['body'] ?? '';
+                $sender    = $msg['sender_name'] ?? 'Family';
                 $createdAt = $msg['am_DateAdded'] ?? $msg['created_at'] ?? '';
+                $msgCmId   = $msg['cm_id'] ?? null;
+                $isUnlinked = ($msgCmId === null || !in_array($msgCmId, $linkedMgrIds));
           ?>
-          <div style="padding:16px 20px;<?= $i < count($messages)-1 ? 'border-bottom:2px solid var(--rule);' : '' ?><?= $i===0 ? 'background:var(--brand-lll);border-left:3px solid var(--brand);' : '' ?>">
+          <div style="padding:16px 20px;<?= $i < count($messages)-1 ? 'border-bottom:2px solid var(--rule);' : '' ?><?= (!$isUnlinked && $i===0) ? 'background:var(--brand-lll);border-left:3px solid var(--brand);' : '' ?><?= $isUnlinked ? 'opacity:0.4;filter:grayscale(1);' : '' ?>">
             <div style="font-family:'Nunito',sans-serif;font-weight:700;color:var(--ink);line-height:1.6;">"<?= htmlspecialchars($body) ?>"</div>
             <div style="font-family:'Nunito',sans-serif;font-size:0.85rem;color:var(--muted);margin-top:6px;">— <?= htmlspecialchars($sender) ?> · <?= !empty($createdAt) ? date('M j', strtotime($createdAt)) : '' ?></div>
           </div>

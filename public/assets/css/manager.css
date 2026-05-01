@@ -230,15 +230,15 @@
 }
 
 .nav-logo {
-    width: 38px;
-    height: 38px;
-    border-radius: 11px;
-    background: var(--brand);
+    width: 42px;
+    height: 42px;
+    border-radius: 22%;
+    background: transparent;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    box-shadow: 0 3px 10px rgba(103, 190, 217, 0.4);
+    overflow: hidden;
 }
 
 .warmbee-brand-name {

@@ -47,6 +47,9 @@ CREATE TABLE `tbl_comanager` (
   `cm_Password` varchar(255) NOT NULL,
   `cm_PhoneNumber` varchar(20) DEFAULT NULL,
   `cm_PhotoURL` text DEFAULT NULL,
+  `cm_2fa_enabled` tinyint(1) NOT NULL DEFAULT 0,
+  `cm_2fa_code` varchar(6) DEFAULT NULL,
+  `cm_2fa_code_expires` datetime DEFAULT NULL,
   `cm_DateAdded` datetime DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -395,3 +398,15 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+
+-- --------------------------------------------------------
+-- Migration: Add 2FA columns to tbl_comanager
+-- Run this on existing databases that were created before this update.
+-- --------------------------------------------------------
+ALTER TABLE `tbl_comanager`
+  ADD COLUMN IF NOT EXISTS `cm_2fa_enabled` tinyint(1) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `cm_2fa_code` varchar(6) DEFAULT NULL,
+  ADD COLUMN IF NOT EXISTS `cm_2fa_code_expires` datetime DEFAULT NULL;
+
+-- If upgrading from the TOTP version, also drop the old secret column:
+-- ALTER TABLE `tbl_comanager` DROP COLUMN IF EXISTS `cm_2fa_secret`;
