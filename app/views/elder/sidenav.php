@@ -16,7 +16,8 @@
     <?php
     $navItems = [
       'home'          => ['icon' => 'icon-home',      'label' => 'Home'],
-      'history'       => ['icon' => 'icon-file-text', 'label' => 'History'],
+      'schedules'     => ['icon' => 'icon-clock',     'label' => 'My Routine'],
+      'history'       => ['icon' => 'icon-calendar',  'label' => 'History'],
       'appointments'  => ['icon' => 'icon-calendar',  'label' => 'Appointments'],
       'notifications' => ['icon' => 'icon-bell',      'label' => 'Notifications'],
       'profile'       => ['icon' => 'icon-user',      'label' => 'Profile'],
