@@ -11,6 +11,7 @@
       <?php if (!empty($flash)): ?><div id="serverFlash" data-type="<?= $flash['type'] ?>" data-msg="<?= htmlspecialchars($flash['msg']) ?>"></div><?php endif; ?>
       <div class="page active">
         <div class="page-title-bar"><div class="h2">Medication Schedules</div><div class="small text-muted mt-6">View and edit routine timings</div></div>
+
         <div class="flex-between mb-14">
           <div class="small text-muted"><?= count($medicines) ?> active schedules</div>
         </div>
