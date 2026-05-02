@@ -11,7 +11,7 @@ class MedicineModel {
              FROM tbl_medication m
              LEFT JOIN tbl_medicationschedule ms ON ms.mdn_id = m.mdn_id
              WHERE m.user_id = ?
-             ORDER BY ms.ms_ScheduledTime ASC'
+             ORDER BY ms.ms_ScheduledTime ASC, m.mdn_id DESC'
         );
         $stmt->execute([$userId]);
         return $stmt->fetchAll();
@@ -47,12 +47,10 @@ class MedicineModel {
     public function update(int $id, array $d): bool {
         $updateFields = 'mdn_Name = :name, mdn_Dosage = :dosage, mdn_StockCount = :stock';
         $params = [':name' => $d['name'], ':dosage' => $d['dosage'], ':stock' => $d['stock'], ':id' => $id];
-        
         if (array_key_exists('photo_url', $d)) {
             $updateFields .= ', mdn_PhotoURL = :photo';
             $params[':photo'] = $d['photo_url'];
         }
-
         $stmt = $this->db->prepare(
             'UPDATE tbl_medication
              SET ' . $updateFields . '
