@@ -6,8 +6,6 @@ $activeTab   = 'appointments';
 $managerName = htmlspecialchars($manager['name'] ?? $_SESSION['user_name'] ?? 'Manager');
 $elderFull   = $elder ? trim(($elder['user_FirstName'] ?? '') . ' ' . ($elder['user_LastName'] ?? '')) : 'No Elder Linked';
 $elderName   = htmlspecialchars($elderFull);
-
-// Calendar data
 $calMonth = isset($_GET['cal_m']) ? (int)$_GET['cal_m'] : (int)date('n');
 $calYear  = isset($_GET['cal_y']) ? (int)$_GET['cal_y'] : (int)date('Y');
 if ($calMonth < 1)  { $calMonth = 12; $calYear--; }
@@ -19,8 +17,6 @@ $prevM = $calMonth - 1; $prevY = $calYear;
 $nextM = $calMonth + 1; $nextY = $calYear;
 if ($prevM < 1)  { $prevM = 12; $prevY--; }
 if ($nextM > 12) { $nextM = 1;  $nextY++; }
-
-// Map appointments to days — track upcoming vs past separately
 $apptDays = [];
 $upcomingIds = array_column($upcoming ?? [], 'apm_id');
 $allAppts = array_merge($upcoming ?? [], $past ?? []);
@@ -63,8 +59,6 @@ foreach ($allAppts as $a) {
             <div>No elder linked to your account. Link an elder first to manage appointments.</div>
           </div>
         <?php else: ?>
-
-        <!-- Calendar Grid -->
         <div class="card" style="margin-bottom:20px;overflow:hidden;">
           <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 24px;background:linear-gradient(135deg, var(--brand) 0%, var(--brand-dd) 100%);color:#fff;">
             <a href="index.php?page=manager&tab=appointments&cal_m=<?= $prevM ?>&cal_y=<?= $prevY ?>" style="color:#fff;text-decoration:none;padding:6px 12px;border-radius:var(--r-md);background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.2);font-weight:700;font-size:0.85rem;transition:background 0.2s;">&larr; Prev</a>
@@ -114,7 +108,6 @@ foreach ($allAppts as $a) {
             </div>
           </div>
         </div>
-
         <div class="flex-between mb-14">
           <div class="small text-muted"><?= count($upcoming) ?> upcoming · <?= count($past) ?> past</div>
           <button class="btn btn-brand" onclick="document.getElementById('addApptModal').classList.remove('hidden')">
@@ -201,28 +194,20 @@ foreach ($allAppts as $a) {
     </div>
   </div>
 </div>
-
-<!-- Add Appointment Modal -->
 <div class="overlay hidden" id="addApptModal">
   <div class="modal">
     <div class="modal-header">
       <span class="modal-title">Add Appointment</span>
       <button class="modal-close" onclick="document.getElementById('addApptModal').classList.add('hidden')"><svg class="icon icon-sm"><use href="#icon-x-circle"/></svg></button>
     </div>
-    <form method="POST" action="index.php?page=manager&tab=appointments">
+    <form method="POST" action="index.php?page=manager&tab=appointments" data-guard>
       <input type="hidden" name="_action" value="add">
       <input type="hidden" name="datetime" id="addApptCombined">
       <div class="modal-body">
         <div class="form-group"><label class="form-label">Doctor Name</label><input class="form-control" name="doctor_name" placeholder="e.g., Dr. Maria Santos" required></div>
         <div class="g2">
-          <div class="form-group">
-            <label class="form-label">Date</label>
-            <input class="form-control" type="date" id="addApptDate" required>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Time</label>
-            <input class="form-control" type="time" id="addApptTime" required>
-          </div>
+          <div class="form-group"><label class="form-label">Date</label><input class="form-control" type="date" id="addApptDate" required></div>
+          <div class="form-group"><label class="form-label">Time</label><input class="form-control" type="time" id="addApptTime" required></div>
         </div>
         <div class="form-group"><label class="form-label">Location / Clinic</label><input class="form-control" name="location" placeholder="e.g., Heart Center, Cebu City"></div>
         <div class="form-group" style="margin-bottom:0;"><label class="form-label">Clinical Notes (optional)</label><textarea class="form-control" name="notes" rows="3" placeholder="Any notes about the appointment..."></textarea></div>
@@ -234,29 +219,21 @@ foreach ($allAppts as $a) {
     </form>
   </div>
 </div>
-
-<!-- Edit Appointment Modal -->
 <div class="overlay hidden" id="editApptModal">
   <div class="modal">
     <div class="modal-header">
       <span class="modal-title">Edit Appointment</span>
       <button class="modal-close" onclick="document.getElementById('editApptModal').classList.add('hidden')"><svg class="icon icon-sm"><use href="#icon-x-circle"/></svg></button>
     </div>
-    <form method="POST" action="index.php?page=manager&tab=appointments">
+    <form method="POST" action="index.php?page=manager&tab=appointments" data-guard>
       <input type="hidden" name="_action" value="edit">
       <input type="hidden" name="id" id="editApptId">
       <input type="hidden" name="datetime" id="editApptCombined">
       <div class="modal-body">
         <div class="form-group"><label class="form-label">Doctor Name</label><input class="form-control" name="doctor_name" id="editApptDoctor" required></div>
         <div class="g2">
-          <div class="form-group">
-            <label class="form-label">Date</label>
-            <input class="form-control" type="date" id="editApptDate" required>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Time</label>
-            <input class="form-control" type="time" id="editApptTime" required>
-          </div>
+          <div class="form-group"><label class="form-label">Date</label><input class="form-control" type="date" id="editApptDate" required></div>
+          <div class="form-group"><label class="form-label">Time</label><input class="form-control" type="time" id="editApptTime" required></div>
         </div>
         <div class="form-group"><label class="form-label">Location / Clinic</label><input class="form-control" name="location" id="editApptLocation"></div>
         <div class="form-group" style="margin-bottom:0;"><label class="form-label">Clinical Notes</label><textarea class="form-control" name="notes" id="editApptNotes" rows="3"></textarea></div>
@@ -268,9 +245,7 @@ foreach ($allAppts as $a) {
     </form>
   </div>
 </div>
-
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
-
 <style>
 [data-tooltip] { position: relative; cursor: pointer; }
 [data-tooltip]:hover::after {
@@ -318,19 +293,15 @@ foreach ($allAppts as $a) {
 </div>
 <script src="assets/js/app.js?v=<?= time() ?>"></script>
 <script>
-// Combine separate date+time into hidden datetime field before submit
 document.querySelectorAll('#addApptModal form, #editApptModal form').forEach(form => {
   form.addEventListener('submit', function(e) {
     const isAdd = this.closest('#addApptModal');
     const dateEl = isAdd ? document.getElementById('addApptDate') : document.getElementById('editApptDate');
     const timeEl = isAdd ? document.getElementById('addApptTime') : document.getElementById('editApptTime');
     const combEl = isAdd ? document.getElementById('addApptCombined') : document.getElementById('editApptCombined');
-    if (dateEl.value && timeEl.value) {
-      combEl.value = dateEl.value + 'T' + timeEl.value;
-    }
+    if (dateEl.value && timeEl.value) { combEl.value = dateEl.value + 'T' + timeEl.value; }
   });
 });
-
 function openEditApptModal(a) {
   document.getElementById('editApptId').value       = a.id;
   document.getElementById('editApptDoctor').value   = a.doctor;
@@ -350,5 +321,4 @@ const flash = document.getElementById('serverFlash'); if(flash) showToast(flash.
 function showLogoutModal()  { document.getElementById('logoutModal').style.display='flex'; }
 function closeLogoutModal() { document.getElementById('logoutModal').style.display='none'; }
 document.getElementById('logoutModal').addEventListener('click',function(e){if(e.target===this)closeLogoutModal();});
-</script>
-</body></html>
+</script></body></html>
