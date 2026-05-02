@@ -4,36 +4,62 @@ class MessageModel {
     private PDO $db;
     public function __construct() {
         $this->db = Database::getInstance();
+        $this->migrate();
+    }
+    private function migrate(): void {
+        try {
+            $stmt = $this->db->query("SHOW COLUMNS FROM `tbl_affirmationmessage` LIKE 'apm_id'");
+            if ($stmt->rowCount() === 0) {
+                $this->db->exec("ALTER TABLE `tbl_affirmationmessage` ADD COLUMN `apm_id` int(11) DEFAULT NULL");
+            }
+        } catch (PDOException $e) {}
     }
     public function getForUser(int $userId): array {
         $stmt = $this->db->prepare(
             'SELECT a.*, CONCAT(c.cm_FirstName, \' \', c.cm_LastName) AS sender_name
              FROM tbl_affirmationmessage a
-             JOIN tbl_comanager c ON a.cm_id = c.cm_id
+             LEFT JOIN tbl_comanager c ON a.cm_id = c.cm_id
              WHERE a.user_id = ?
              ORDER BY a.am_DateAdded DESC'
         );
         $stmt->execute([$userId]);
         return $stmt->fetchAll();
     }
-
-    /** Only returns messages whose display date is today — used on the elder side. */
+    public function getActiveForHome(int $userId): array {
+        $stmt = $this->db->prepare(
+            'SELECT a.*, CONCAT(c.cm_FirstName, \' \', c.cm_LastName) AS sender_name,
+                    apt.apm_DateTime as appointment_time
+             FROM tbl_affirmationmessage a
+             LEFT JOIN tbl_comanager c ON a.cm_id = c.cm_id
+             LEFT JOIN tbl_appointment apt ON a.apm_id = apt.apm_id
+             WHERE a.user_id = ? 
+               AND (
+                 (a.apm_id IS NULL AND a.am_DateAdded >= ?)
+                 OR (a.apm_id IS NOT NULL AND apt.apm_DateTime >= ?)
+               )
+             ORDER BY a.am_DateAdded DESC'
+        );
+        $now = date('Y-m-d H:i:s');
+        $oneDayAgo = date('Y-m-d H:i:s', strtotime('-24 hours'));
+        $stmt->execute([$userId, $oneDayAgo, $now]);
+        return $stmt->fetchAll();
+    }
     public function getForUserToday(int $userId): array {
         $stmt = $this->db->prepare(
             'SELECT a.*, CONCAT(c.cm_FirstName, \' \', c.cm_LastName) AS sender_name
              FROM tbl_affirmationmessage a
-             JOIN tbl_comanager c ON a.cm_id = c.cm_id
-             WHERE a.user_id = ? AND a.am_DisplayDate = CURDATE()
+             LEFT JOIN tbl_comanager c ON a.cm_id = c.cm_id
+             WHERE a.user_id = ? AND a.am_DisplayDate = ?
              ORDER BY a.am_DateAdded DESC'
         );
-        $stmt->execute([$userId]);
+        $stmt->execute([$userId, date('Y-m-d')]);
         return $stmt->fetchAll();
     }
     public function getForDate(int $userId, string $date): array|false {
         $stmt = $this->db->prepare(
             'SELECT a.*, CONCAT(c.cm_FirstName, \' \', c.cm_LastName) AS sender_name
              FROM tbl_affirmationmessage a
-             JOIN tbl_comanager c ON a.cm_id = c.cm_id
+             LEFT JOIN tbl_comanager c ON a.cm_id = c.cm_id
              WHERE a.user_id = ? AND a.am_DisplayDate = ?
              ORDER BY a.am_DateAdded DESC'
         );
@@ -44,30 +70,41 @@ class MessageModel {
         $stmt = $this->db->prepare(
             'SELECT a.*, CONCAT(c.cm_FirstName, \' \', c.cm_LastName) AS sender_name
              FROM tbl_affirmationmessage a
-             JOIN tbl_comanager c ON a.cm_id = c.cm_id
-             WHERE a.user_id = ? AND a.am_DisplayDate = CURDATE()
+             LEFT JOIN tbl_comanager c ON a.cm_id = c.cm_id
+             WHERE a.user_id = ? AND a.am_DisplayDate = ?
              ORDER BY a.am_DateAdded DESC LIMIT 1'
         );
-        $stmt->execute([$userId]);
+        $stmt->execute([$userId, date('Y-m-d')]);
         return $stmt->fetch();
     }
-    public function getSentByManager(int $cmId): array {
-        $stmt = $this->db->prepare(
-            'SELECT a.*, u.user_FirstName, u.user_LastName
-             FROM tbl_affirmationmessage a
-             JOIN tbl_user u ON a.user_id = u.user_id
-             WHERE a.cm_id = ?
-             ORDER BY a.am_DateAdded DESC'
-        );
-        $stmt->execute([$cmId]);
+    public function getSentByManager(int $cmId, int $userId = 0): array {
+        if ($userId > 0) {
+            $stmt = $this->db->prepare(
+                'SELECT a.*, u.user_FirstName, u.user_LastName
+                 FROM tbl_affirmationmessage a
+                 JOIN tbl_user u ON a.user_id = u.user_id
+                 WHERE a.cm_id = ? AND a.user_id = ?
+                 ORDER BY a.am_DateAdded DESC'
+            );
+            $stmt->execute([$cmId, $userId]);
+        } else {
+            $stmt = $this->db->prepare(
+                'SELECT a.*, u.user_FirstName, u.user_LastName
+                 FROM tbl_affirmationmessage a
+                 JOIN tbl_user u ON a.user_id = u.user_id
+                 WHERE a.cm_id = ?
+                 ORDER BY a.am_DateAdded DESC'
+            );
+            $stmt->execute([$cmId]);
+        }
         return $stmt->fetchAll();
     }
-    public function send(int $cmId, int $userId, string $body, string $displayDate): int {
+    public function send(int $cmId, int $userId, string $body, string $displayDate, ?int $apmId = null): int {
         $stmt = $this->db->prepare(
-            'INSERT INTO tbl_affirmationmessage (user_id, cm_id, am_MessageContent, am_DisplayDate)
-             VALUES (?, ?, ?, ?)'
+            'INSERT INTO tbl_affirmationmessage (user_id, cm_id, am_MessageContent, am_DisplayDate, apm_id)
+             VALUES (?, ?, ?, ?, ?)'
         );
-        $stmt->execute([$userId, $cmId, $body, $displayDate]);
+        $stmt->execute([$userId, $cmId, $body, $displayDate, $apmId]);
         return (int) $this->db->lastInsertId();
     }
     public function markRead(int $id): bool {
@@ -82,11 +119,6 @@ class MessageModel {
         $stmt = $this->db->prepare('DELETE FROM tbl_affirmationmessage WHERE am_id = ?');
         return $stmt->execute([$id]);
     }
-
-    /**
-     * Returns the set of cm_ids currently linked to a given elder.
-     * Used to determine if a message is from an active (linked) manager.
-     */
     public function getLinkedManagerIds(int $userId): array {
         $stmt = $this->db->prepare(
             'SELECT cm_id FROM tbl_eldercomanagerlink WHERE user_id = ?'
