@@ -45,7 +45,8 @@ class UserModel {
             'phone'      => 'user_PhoneNumber',
             'photo_url'  => 'user_PhotoURL',
             'blood_type' => 'user_BloodType',
-            'allergies'  => 'user_Allergies'
+            'allergies'  => 'user_Allergies',
+            'honey_drops'=> 'user_HoneyDrops'
         ];
 
         foreach ($mapping as $key => $col) {
@@ -72,5 +73,15 @@ class UserModel {
         );
         $stmt->execute([$cmId]);
         return $stmt->fetch();
+    }
+    public function getAllLinkedElders(int $cmId): array {
+        $stmt = $this->db->prepare(
+            'SELECT u.* FROM tbl_user u
+             JOIN tbl_eldercomanagerlink l ON u.user_id = l.user_id
+             WHERE l.cm_id = ?
+             ORDER BY u.user_id ASC'
+        );
+        $stmt->execute([$cmId]);
+        return $stmt->fetchAll();
     }
 }
