@@ -61,8 +61,15 @@ $unackedCount = count(array_filter($missedAlerts, fn($a) => !($a['mds_Acknowledg
             <div class="small text-muted mt-6">No alerts for <?= $elderName ?> at this time.</div>
           </div>
         <?php else: ?>
+        <?php
+          $allAlerts = [];
+          foreach ($sosAlerts as $s) { $allAlerts[] = ['type' => 'sos', 'timestamp' => $s['sos_TriggeredAt'], 'data' => $s]; }
+          foreach ($missedAlerts as $a) { $allAlerts[] = ['type' => 'missed', 'timestamp' => $a['mds_AlertSentAt'], 'data' => $a]; }
+          usort($allAlerts, fn($x, $y) => strtotime($y['timestamp']) - strtotime($x['timestamp']));
+        ?>
         <div style="display:flex;flex-direction:column;gap:12px;">
-          <?php foreach ($sosAlerts as $sos): ?>
+          <?php foreach ($allAlerts as $item): ?>
+          <?php if ($item['type'] === 'sos'): $sos = $item['data']; ?>
           <div style="display:flex;align-items:flex-start;gap:12px;padding:16px;background:var(--red-l);border:1.5px solid #FCA5A5;border-radius:var(--r-lg);">
             <div style="width:40px;height:40px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
               <svg class="icon icon-sm" style="color:#fff"><use href="#icon-alert-triangle"/></svg>
@@ -75,14 +82,13 @@ $unackedCount = count(array_filter($missedAlerts, fn($a) => !($a['mds_Acknowledg
                   · <a href="https://maps.google.com/?q=<?= $sos['sos_GpsLatitude'] ?>,<?= $sos['sos_GpsLongitude'] ?>" target="_blank" style="color:var(--blue);">View GPS Location</a>
                 <?php endif; ?>
               </div>
-              <?php if ($sos['sos_EmergencyServicesCalled']): ?>
+              <?php if (!empty($sos['sos_EmergencyServicesCalled'])): ?>
                 <div class="tiny mt-6"><span class="badge badge-red">Emergency services called</span></div>
               <?php endif; ?>
             </div>
             <span class="badge badge-neutral">Logged</span>
           </div>
-          <?php endforeach; ?>
-          <?php foreach ($missedAlerts as $a): ?>
+          <?php elseif ($item['type'] === 'missed'): $a = $item['data']; ?>
           <div style="display:flex;align-items:flex-start;gap:12px;padding:16px;background:<?= $a['mds_Acknowledged'] ? 'var(--canvas)' : 'var(--red-l)' ?>;border:1.5px solid <?= $a['mds_Acknowledged'] ? 'var(--rule)' : '#FCA5A5' ?>;border-radius:var(--r-lg);opacity:<?= $a['mds_Acknowledged'] ? '0.7' : '1' ?>;">
             <div style="width:40px;height:40px;border-radius:50%;background:<?= $a['mds_Acknowledged'] ? 'var(--muted-2)' : 'var(--red)' ?>;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
               <svg class="icon icon-sm" style="color:#fff"><use href="#icon-x-circle"/></svg>
@@ -93,7 +99,8 @@ $unackedCount = count(array_filter($missedAlerts, fn($a) => !($a['mds_Acknowledg
               </div>
               <div class="small text-muted mt-6">
                 Scheduled: <?= date('M j, Y', strtotime($a['dl_ScheduledDate'])) ?>
-                · Alert sent: <?= date('g:i A', strtotime($a['mds_AlertSentAt'])) ?>
+                at <?= isset($a['ms_ScheduledTime']) ? date('g:i A', strtotime($a['ms_ScheduledTime'])) : '—' ?>
+                · Alert: <?= date('g:i A', strtotime($a['mds_AlertSentAt'])) ?>
               </div>
               <div class="tiny mt-6">
                 <?php if ($a['mds_Acknowledged']): ?>
@@ -113,6 +120,7 @@ $unackedCount = count(array_filter($missedAlerts, fn($a) => !($a['mds_Acknowledg
               <span class="badge badge-neutral">Done</span>
             <?php endif; ?>
           </div>
+          <?php endif; ?>
           <?php endforeach; ?>
         </div>
         <?php endif; ?>
@@ -145,5 +153,4 @@ const flash = document.getElementById('serverFlash'); if(flash) showToast(flash.
 function showLogoutModal()  { document.getElementById('logoutModal').style.display='flex'; }
 function closeLogoutModal() { document.getElementById('logoutModal').style.display='none'; }
 document.getElementById('logoutModal').addEventListener('click',function(e){if(e.target===this)closeLogoutModal();});
-</script>
-</body></html>
+</script></body></html>
