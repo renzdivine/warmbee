@@ -122,5 +122,4 @@ const flash = document.getElementById('serverFlash'); if(flash) showToast(flash.
 function showLogoutModal()  { document.getElementById('logoutModal').style.display='flex'; }
 function closeLogoutModal() { document.getElementById('logoutModal').style.display='none'; }
 document.getElementById('logoutModal').addEventListener('click',function(e){if(e.target===this)closeLogoutModal();});
-</script>
-</body></html>
+</script></body></html>
