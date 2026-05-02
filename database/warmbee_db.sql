@@ -30,6 +30,8 @@ CREATE TABLE `tbl_appointment` (
   `apm_Location` varchar(255) NOT NULL,
   `apm_DateTime` datetime NOT NULL,
   `apm_ClinicalNotes` text DEFAULT NULL,
+  `apm_Reminder1DaySent` tinyint(1) DEFAULT 0,
+  `apm_Reminder1HourSent` tinyint(1) DEFAULT 0,
   `apm_DateAdded` datetime DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -48,8 +50,7 @@ CREATE TABLE `tbl_comanager` (
   `cm_PhoneNumber` varchar(20) DEFAULT NULL,
   `cm_PhotoURL` text DEFAULT NULL,
   `cm_2fa_enabled` tinyint(1) NOT NULL DEFAULT 0,
-  `cm_2fa_code` varchar(6) DEFAULT NULL,
-  `cm_2fa_code_expires` datetime DEFAULT NULL,
+  `cm_2fa_secret` varchar(255) DEFAULT NULL,
   `cm_DateAdded` datetime DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -64,8 +65,10 @@ CREATE TABLE `tbl_doselog` (
   `ms_id` int(11) NOT NULL,
   `user_id` int(11) NOT NULL,
   `dl_ScheduledDate` date NOT NULL,
-  `dl_Status` enum('taken','missed','pending') NOT NULL,
-  `dl_ActionTimestamp` datetime DEFAULT NULL
+  `dl_Status` enum('taken','missed','pending','snoozed') NOT NULL DEFAULT 'pending',
+  `dl_ActionTimestamp` datetime DEFAULT NULL,
+  `dl_MissReason` varchar(255) DEFAULT NULL,
+  `dl_SnoozeUntil` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -151,6 +154,7 @@ CREATE TABLE `tbl_sosalert` (
   `sos_GpsLongitude` decimal(11,8) DEFAULT NULL,
   `sos_GpsLatitude` decimal(10,8) DEFAULT NULL,
   `sos_TriggeredAt` datetime DEFAULT current_timestamp(),
+  `sos_CancelledAt` datetime DEFAULT NULL,
   `sos_EmergencyServicesCalled` tinyint(1) DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -405,8 +409,11 @@ COMMIT;
 -- --------------------------------------------------------
 ALTER TABLE `tbl_comanager`
   ADD COLUMN IF NOT EXISTS `cm_2fa_enabled` tinyint(1) NOT NULL DEFAULT 0,
-  ADD COLUMN IF NOT EXISTS `cm_2fa_code` varchar(6) DEFAULT NULL,
-  ADD COLUMN IF NOT EXISTS `cm_2fa_code_expires` datetime DEFAULT NULL;
+  ADD COLUMN IF NOT EXISTS `cm_2fa_secret` varchar(255) DEFAULT NULL;
 
--- If upgrading from the TOTP version, also drop the old secret column:
--- ALTER TABLE `tbl_comanager` DROP COLUMN IF EXISTS `cm_2fa_secret`;
+-- --------------------------------------------------------
+-- Migration: Add appointment reminder tracking columns
+-- --------------------------------------------------------
+ALTER TABLE `tbl_appointment`
+  ADD COLUMN IF NOT EXISTS `apm_Reminder1DaySent` tinyint(1) DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS `apm_Reminder1HourSent` tinyint(1) DEFAULT 0;
