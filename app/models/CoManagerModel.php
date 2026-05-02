@@ -32,12 +32,10 @@ class CoManagerModel {
     public function update(int $id, array $d): bool {
         $updateFields = 'cm_FirstName = :fn, cm_LastName = :ln, cm_Email = :email, cm_PhoneNumber = :phone';
         $params = [':fn' => $d['first_name'], ':ln' => $d['last_name'], ':email' => $d['email'], ':phone' => $d['phone'], ':id' => $id];
-        
         if (array_key_exists('photo_url', $d)) {
             $updateFields .= ', cm_PhotoURL = :photo';
             $params[':photo'] = $d['photo_url'];
         }
-
         $stmt = $this->db->prepare(
             'UPDATE tbl_comanager SET ' . $updateFields . ' WHERE cm_id = :id'
         );
@@ -53,9 +51,9 @@ class CoManagerModel {
         );
         $stmt->execute([$userId, $cmId]);
     }
-    public function unlinkElder(int $cmId): void {
-        $stmt = $this->db->prepare('DELETE FROM tbl_eldercomanagerlink WHERE cm_id = ?');
-        $stmt->execute([$cmId]);
+    public function unlinkElder(int $cmId, int $userId): void {
+        $stmt = $this->db->prepare('DELETE FROM tbl_eldercomanagerlink WHERE cm_id = ? AND user_id = ?');
+        $stmt->execute([$cmId, $userId]);
     }
     public function getLinkedElderIds(int $cmId): array {
         $stmt = $this->db->prepare('SELECT user_id FROM tbl_eldercomanagerlink WHERE cm_id = ?');
@@ -68,8 +66,6 @@ class CoManagerModel {
         $row = $stmt->fetch();
         return $row ? (int)$row['cm_id'] : false;
     }
-
-    // ── 2FA ──────────────────────────────────────────────────────────────────
     public function set2faSecret(int $id, string $secret): void {
         $this->db->prepare('UPDATE tbl_comanager SET cm_2fa_secret = ?, cm_2fa_enabled = 1 WHERE cm_id = ?')
                  ->execute([$secret, $id]);
