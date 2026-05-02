@@ -21,7 +21,7 @@
         <div class="g2">
           <div class="card card-p">
             <div class="h3 mb-14" style="display:flex;align-items:center;gap:8px;"><svg class="icon icon-sm" style="color:var(--brand-dd)"><use href="#icon-mail"/></svg> Send a Message</div>
-            <form method="POST" action="index.php?page=manager&tab=messages">
+            <form method="POST" action="index.php?page=manager&tab=messages" data-guard>
               <div class="form-group"><label class="form-label">Message Content</label><textarea class="form-control" name="body" id="msgBody" rows="4" placeholder="You are doing amazing, Mama!" required></textarea></div>
               <div class="form-group"><label class="form-label">Sign as</label><input class="form-control" name="sender_label" value="<?= htmlspecialchars($manager['name'] ?? '') ?>"></div>
               <div style="margin-bottom:14px;">
@@ -101,7 +101,7 @@
       <span class="modal-title">Edit Message</span>
       <button class="modal-close" onclick="document.getElementById('editMsgModal').classList.add('hidden')"><svg class="icon icon-sm"><use href="#icon-x-circle"/></svg></button>
     </div>
-    <form method="POST" action="index.php?page=manager&tab=messages">
+    <form method="POST" action="index.php?page=manager&tab=messages" data-guard>
       <input type="hidden" name="_action" value="edit">
       <input type="hidden" name="id" id="editMsgId">
       <div class="modal-body">
@@ -139,5 +139,4 @@ function openEditMsgModal(m) {
   document.getElementById('editMsgModal').classList.remove('hidden');
 }
 document.getElementById('logoutModal').addEventListener('click',function(e){if(e.target===this)closeLogoutModal();});
-</script>
-</body></html>
+</script></body></html>
