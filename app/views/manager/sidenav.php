@@ -22,3 +22,5 @@
     <?php endforeach; ?>
   </div>
 </nav>
+
+<?php include __DIR__ . '/global_alerts.php'; ?>
