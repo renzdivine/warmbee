@@ -264,25 +264,6 @@
               <div class="auth-role-desc">I take medicines</div>
             </div>
           </div>
-
-          <div id="independentOption" style="display:none;margin-top:16px;background:rgba(255,255,255,0.05);padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);">
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;cursor:pointer;" onclick="toggleIndependentFields()">
-              <input type="checkbox" id="indCheck" name="independent_elder" style="width:18px;height:18px;accent-color:var(--brand);">
-              <label for="indCheck" style="font-size:0.85rem;color:rgba(255,255,255,0.9);font-weight:600;cursor:pointer;">I can manage my own medicines</label>
-            </div>
-            <div id="indFields" style="display:none;animation:fadeIn 0.3s ease;">
-              <div style="font-size:0.75rem;color:rgba(255,255,255,0.5);margin-bottom:10px;line-height:1.4;">WarmBee will automatically create a paired Manager account so you can manage your own medicine schedule.</div>
-              <label class="auth-label">Account Email</label>
-              <input class="auth-input" type="email" name="independent_email" placeholder="your@email.com">
-              <label class="auth-label">Account Password</label>
-              <div class="pw-wrap" style="position:relative;display:flex;align-items:center;width:100%;">
-                <input class="auth-input" type="password" name="independent_password" placeholder="Min. 8 characters" style="padding-right:46px;flex:1;width:100%;">
-                <button type="button" tabindex="-1" style="position:absolute;right:10px;background:transparent;border:none;cursor:pointer;padding:0;display:flex;align-items:center;opacity:0.6;" onclick="togglePasswordVisibility(this)">
-                  <img src="assets/images/hide.png" alt="Show password" width="28" height="28" style="width:28px;height:28px;object-fit:contain;border-radius:50%;">
-                </button>
-              </div>
-            </div>
-          </div>
           <button type="submit" class="auth-btn" id="signupBtn"
             onclick="return validateSignupForm();">
             Create Account
@@ -400,7 +381,6 @@ function pwFieldDisplay(id, show) {
     document.getElementById('signupConfirmPassLabel').style.display = 'none';
     pwFieldDisplay('signupPinField', true);
     document.getElementById('signupPinLabel').style.display = 'block';    document.getElementById('signupBtn').textContent = 'Create Elder Account';
-    document.getElementById('independentOption').style.display = 'block';
   } else {
     document.getElementById('signupEmailField').style.display = 'block';
     document.getElementById('signupEmailField').required = true;
@@ -412,18 +392,8 @@ function pwFieldDisplay(id, show) {
     pwFieldDisplay('signupPinField', false);
     document.getElementById('signupPinLabel').style.display = 'none';
     document.getElementById('signupBtn').textContent = 'Create Account';
-    document.getElementById('independentOption').style.display = 'none';
   }
 }
-function toggleIndependentFields() {
-  const check = document.getElementById('indCheck');
-  const fields = document.getElementById('indFields');
-  if (event.target !== check) check.checked = !check.checked;
-  fields.style.display = check.checked ? 'block' : 'none';
-  document.getElementsByName('independent_email')[0].required = check.checked;
-  document.getElementsByName('independent_password')[0].required = check.checked;
-}
-
 const serverFlash = document.getElementById('serverFlash');
 if (serverFlash) {
   const splashEl2 = document.getElementById('splash');
@@ -432,7 +402,6 @@ if (serverFlash) {
   if (splashEl2) { splashEl2.style.opacity = '0'; splashEl2.style.display = 'none'; }
   if (wsEl)      wsEl.style.display = 'none';
   if (asEl)      asEl.style.display = 'block';
-
   const tab = serverFlash.dataset.tab || 'signin';
   if (tab === 'signup') {
     document.getElementById('tab-signup')?.click();
@@ -447,23 +416,23 @@ if (serverFlash) {
     const emailInput = document.querySelector('#auth-signin [name="email"]');
     if (emailInput && email) emailInput.value = email;
   }
-
   setTimeout(() => showToast(serverFlash.dataset.type, serverFlash.dataset.msg), 300);
 }
-
-// Forgot password modal
 function openForgotModal() {
   document.getElementById('forgotModal').style.display = 'flex';
 }
 function closeForgotModal() {
   document.getElementById('forgotModal').style.display = 'none';
 }
-document.getElementById('forgotModal').addEventListener('click', function(e) {
-  if (e.target === this) closeForgotModal();
+document.addEventListener('DOMContentLoaded', function() {
+  var modal = document.getElementById('forgotModal');
+  if (modal) {
+    modal.addEventListener('click', function(e) {
+      if (e.target === this) closeForgotModal();
+    });
+  }
 });
 </script>
-
-<!-- Forgot Password Modal -->
 <div id="forgotModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(10,20,35,0.7);backdrop-filter:blur(8px);align-items:center;justify-content:center;">
   <div style="background:#fff;border-radius:20px;padding:28px;max-width:380px;width:92%;box-shadow:0 24px 60px rgba(0,0,0,0.25);animation:slideUpFade 0.2s ease;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
