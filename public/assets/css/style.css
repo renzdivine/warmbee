@@ -972,27 +972,7 @@ td {
     }
 }
 
-@media(max-width:900px) {
 
-    .mgr-main,
-    .elder-main {
-        padding: 20px 16px;
-    }
-
-    .e-stat-row {
-        flex-wrap: wrap;
-    }
-}
-
-@media(max-width:600px) {
-    .g2 {
-        grid-template-columns: 1fr;
-    }
-
-    .auth-form-row {
-        grid-template-columns: 1fr;
-    }
-}
 
 /* Suppress transition on initial load to prevent flash */
 .no-transition, .no-transition * {
