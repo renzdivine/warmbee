@@ -34,8 +34,8 @@ class AlertModel {
     }
     public function createSos(int $userId, ?float $lat, ?float $lon): int {
         $stmt = $this->db->prepare(
-            'INSERT INTO tbl_sosalert (user_id, sos_GpsLatitude, sos_GpsLongitude)
-             VALUES (?, ?, ?)'
+            'INSERT INTO tbl_sosalert (user_id, sos_TriggeredAt, sos_GpsLatitude, sos_GpsLongitude)
+             VALUES (?, NOW(), ?, ?)'
         );
         $stmt->execute([$userId, $lat, $lon]);
         return (int) $this->db->lastInsertId();
@@ -61,12 +61,28 @@ class AlertModel {
     }
     public function getLatestSosAfter(int $userId, int $afterId): array|false {
         $stmt = $this->db->prepare(
-            'SELECT sos_id, sos_TriggeredAt, sos_GpsLatitude, sos_GpsLongitude
+            'SELECT sos_id, sos_TriggeredAt, sos_GpsLatitude, sos_GpsLongitude, sos_CancelledAt
              FROM tbl_sosalert WHERE user_id = ? AND sos_id > ?
              ORDER BY sos_id DESC LIMIT 1'
         );
         $stmt->execute([$userId, $afterId]);
         return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+    public function getLatestSos(int $userId): array|false {
+        $stmt = $this->db->prepare(
+            'SELECT sos_id, sos_TriggeredAt, sos_GpsLatitude, sos_GpsLongitude, sos_CancelledAt
+             FROM tbl_sosalert WHERE user_id = ?
+             ORDER BY sos_id DESC LIMIT 1'
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+    public function cancelLatestSos(int $userId): void {
+        $this->db->prepare(
+            'UPDATE tbl_sosalert SET sos_CancelledAt = NOW()
+             WHERE user_id = ? AND sos_CancelledAt IS NULL
+             ORDER BY sos_id DESC LIMIT 1'
+        )->execute([$userId]);
     }
     public function deleteAllByUser(int $userId): void {
         $this->db->prepare('DELETE FROM tbl_misseddosealert WHERE user_id = ?')->execute([$userId]);
