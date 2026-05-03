@@ -13,9 +13,7 @@ $elderName   = htmlspecialchars($elderFull);
     <div class="mgr-side-overlay" id="mgrSideOverlay" onclick="closeMgrSidenav()"></div>
     <?php include __DIR__ . '/sidenav.php'; ?>
     <div class="mgr-main">
-      <?php if (!empty($flash)): ?>
-        <div id="serverFlash" data-type="<?= $flash['type'] ?>" data-msg="<?= htmlspecialchars($flash['msg']) ?>"></div>
-      <?php endif; ?>
+      <?php if (!empty($flash)): ?><div id="serverFlash" data-type="<?= $flash['type'] ?>" data-msg="<?= htmlspecialchars($flash['msg']) ?>"></div><?php endif; ?>
       <div class="page active">
         <div class="page-title-bar">
           <div class="h2">Medicines</div>
@@ -29,13 +27,11 @@ $elderName   = htmlspecialchars($elderFull);
         <?php else: ?>
         <div class="flex-between mb-14">
           <div class="small text-muted"><?= count($medicines) ?> medicines registered</div>
-          <button class="btn btn-brand" onclick="document.getElementById('addMedModal').classList.remove('hidden')">
-            <svg class="icon icon-sm"><use href="#icon-plus"/></svg> Add Medicine
-          </button>
+          <button class="btn btn-brand" onclick="document.getElementById('addMedModal').classList.remove('hidden')"><svg class="icon icon-sm"><use href="#icon-plus"/></svg> Add Medicine</button>
         </div>
         <?php if (!empty($low_stock)): foreach ($low_stock as $ls): ?>
         <div class="alert alert-warn mb-14">
-          <svg class="icon icon-sm" style="flex-shrink:0;"><use href="#icon-alert-triangle"/></svg>
+          <svg class="icon icon-sm" style="flex-shrink:0;margin-top:2px;"><use href="#icon-alert-triangle"/></svg>
           <div><strong><?= htmlspecialchars($ls['mdn_Name']) ?> <?= htmlspecialchars($ls['mdn_Dosage']) ?></strong> is critically low — only <strong><?= (int)$ls['mdn_StockCount'] ?></strong> remaining.</div>
         </div>
         <?php endforeach; endif; ?>
@@ -59,10 +55,7 @@ $elderName   = htmlspecialchars($elderFull);
                     <div style="width:40px;height:40px;border-radius:8px;background:var(--canvas-2);display:flex;align-items:center;justify-content:center;color:var(--muted);border:1px solid var(--rule);"><svg class="icon icon-sm"><use href="#icon-pill"/></svg></div>
                   <?php endif; ?>
                 </td>
-                <td class="td-name">
-                  <div class="fw-800"><?= htmlspecialchars($m['mdn_Name']) ?></div>
-                  <div class="tiny text-muted"><?= htmlspecialchars($m['mdn_Dosage']) ?></div>
-                </td>
+                <td class="td-name"><div class="fw-800"><?= htmlspecialchars($m['mdn_Name']) ?></div><div class="tiny text-muted"><?= htmlspecialchars($m['mdn_Dosage']) ?></div></td>
                 <td class="mono" style="font-size:0.85rem;font-weight:700;color:var(--brand);"><?= $m['ms_ScheduledTime'] ? date('g:i A', strtotime($m['ms_ScheduledTime'])) : '—' ?></td>
                 <td><span class="days-badge"><?= htmlspecialchars($m['ms_DaysOfWeek'] ?? 'Daily') ?></span></td>
                 <td>
@@ -90,15 +83,9 @@ $elderName   = htmlspecialchars($elderFull);
                       "days"           => $m["ms_DaysOfWeek"] ?? "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
                       "is_active"      => $m["ms_IsActive"] ?? 1,
                       "photo"          => $m["mdn_PhotoURL"] ?? "",
-                    ], JSON_HEX_APOS) ?>)'>
-                      <svg class="icon icon-sm"><use href="#icon-edit"/></svg> Edit
-                    </button>
+                    ], JSON_HEX_APOS) ?>)'><svg class="icon icon-sm"><use href="#icon-edit"/></svg> Edit</button>
                     <form method="POST" action="index.php?page=manager&tab=medicines" style="display:inline;" onsubmit="event.preventDefault(); showConfirmModal('Remove Medicine', 'Delete this medicine and all its schedule/logs?', () => this.submit());">
-                      <input type="hidden" name="_action" value="delete">
-                      <input type="hidden" name="id" value="<?= $m['mdn_id'] ?>">
-                      <button type="submit" class="btn btn-sm" style="background:var(--red-l);color:var(--red);border:1.5px solid var(--red);">
-                        <svg class="icon icon-sm"><use href="#icon-trash"/></svg> Remove
-                      </button>
+                      <input type="hidden" name="_action" value="delete"><input type="hidden" name="id" value="<?= $m['mdn_id'] ?>"><button type="submit" class="btn btn-sm" style="background:var(--red-l);color:var(--red);border:1.5px solid var(--red);"><svg class="icon icon-sm"><use href="#icon-trash"/></svg> Remove</button>
                     </form>
                   </div>
                 </td>
@@ -119,7 +106,7 @@ $elderName   = htmlspecialchars($elderFull);
       <span class="modal-title">Add Medicine</span>
       <button class="modal-close" onclick="document.getElementById('addMedModal').classList.add('hidden')"><svg class="icon icon-sm"><use href="#icon-x-circle"/></svg></button>
     </div>
-    <form method="POST" action="index.php?page=manager&tab=medicines" enctype="multipart/form-data">
+    <form method="POST" action="index.php?page=manager&tab=medicines" enctype="multipart/form-data" data-guard>
       <input type="hidden" name="_action" value="add">
       <div class="modal-body">
         <div class="form-group"><label class="form-label">Medicine Name</label><input class="form-control" name="name" placeholder="e.g., Aspirin" required></div>
@@ -158,10 +145,8 @@ $elderName   = htmlspecialchars($elderFull);
       <span class="modal-title">Edit Medicine</span>
       <button class="modal-close" onclick="document.getElementById('editMedModal').classList.add('hidden')"><svg class="icon icon-sm"><use href="#icon-x-circle"/></svg></button>
     </div>
-    <form method="POST" action="index.php?page=manager&tab=medicines" enctype="multipart/form-data">
-      <input type="hidden" name="_action" value="edit">
-      <input type="hidden" name="id"    id="editMedId">
-      <input type="hidden" name="ms_id" id="editMedMsId">
+    <form method="POST" action="index.php?page=manager&tab=medicines" enctype="multipart/form-data" data-guard>
+      <input type="hidden" name="_action" value="edit"><input type="hidden" name="id" id="editMedId"><input type="hidden" name="ms_id" id="editMedMsId">
       <div class="modal-body">
         <div class="form-group"><label class="form-label">Medicine Name</label><input class="form-control" name="name" id="editMedName" required></div>
         <div class="g2">
@@ -185,12 +170,7 @@ $elderName   = htmlspecialchars($elderFull);
             </select>
           </div>
         </div>
-        <div class="form-group" style="margin-bottom:0;"><label class="form-label">Status</label>
-          <select class="form-control" name="is_active" id="editMedStatus">
-            <option value="1">Active</option>
-            <option value="0">Inactive</option>
-          </select>
-        </div>
+        <div class="form-group" style="margin-bottom:0;"><label class="form-label">Status</label><select class="form-control" name="is_active" id="editMedStatus"><option value="1">Active</option><option value="0">Inactive</option></select></div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-ghost" onclick="document.getElementById('editMedModal').classList.add('hidden')">Cancel</button>
@@ -224,56 +204,34 @@ function openEditMedModal(m) {
   const daysEl = document.getElementById('editMedDays');
   const days = m.days || 'Mon,Tue,Wed,Thu,Fri,Sat,Sun';
   for (let opt of daysEl.options) { if (opt.value === days) { opt.selected = true; break; } }
-  
-  const photoPreview = document.getElementById('editMedPhotoPreview');
-  const photoPlaceholder = document.getElementById('editMedPhotoPlaceholder');
-  const photoInput = document.getElementById('editMedPhotoInput');
+  const photoPreview = document.getElementById('editMedPhotoPreview'), photoPlaceholder = document.getElementById('editMedPhotoPlaceholder'), photoInput = document.getElementById('editMedPhotoInput');
   if (photoInput) photoInput.value = '';
-  
-  if (m.photo) {
-    photoPreview.src = m.photo;
-    photoPreview.style.display = 'block';
-    photoPlaceholder.style.display = 'none';
-  } else {
-    photoPreview.style.display = 'none';
-    photoPreview.src = '';
-    photoPlaceholder.style.display = 'flex';
-  }
-  
+  if (m.photo) { photoPreview.src = m.photo; photoPreview.style.display = 'block'; photoPlaceholder.style.display = 'none'; }
+  else { photoPreview.style.display = 'none'; photoPreview.src = ''; photoPlaceholder.style.display = 'flex'; }
   document.getElementById('editMedModal').classList.remove('hidden');
 }
-
 function setupInstantPreview(inputId, previewId, placeholderId) {
     const input = document.getElementById(inputId);
     if (!input) return;
     input.addEventListener('change', function() {
-        const preview = document.getElementById(previewId);
-        const placeholder = document.getElementById(placeholderId);
+        const preview = document.getElementById(previewId), placeholder = document.getElementById(placeholderId);
         if (this.files && this.files[0]) {
             const reader = new FileReader();
-            reader.onload = function(e) {
-                preview.src = e.target.result;
-                preview.style.display = 'block';
-                placeholder.style.display = 'none';
-            };
+            reader.onload = function(e) { preview.src = e.target.result; preview.style.display = 'block'; placeholder.style.display = 'none'; };
             reader.readAsDataURL(this.files[0]);
         }
     });
 }
 setupInstantPreview('addMedPhotoInput', 'addMedPhotoPreview', 'addMedPhotoPlaceholder');
 setupInstantPreview('editMedPhotoInput', 'editMedPhotoPreview', 'editMedPhotoPlaceholder');
-
 function toggleMgrSidenav() {
   const nav = document.getElementById('mgrSidenav'), overlay = document.getElementById('mgrSideOverlay');
   if (window.innerWidth <= 900) { const o = !nav.classList.contains('open'); nav.classList.toggle('open', o); if(overlay) overlay.classList.toggle('active', o); }
   else nav.classList.toggle('collapsed');
 }
 function closeMgrSidenav() { document.getElementById('mgrSidenav')?.classList.remove('open'); document.getElementById('mgrSideOverlay')?.classList.remove('active'); }
-const flash = document.getElementById('serverFlash');
-if (flash) showToast(flash.dataset.type, flash.dataset.msg);
+const flash = document.getElementById('serverFlash'); if (flash) showToast(flash.dataset.type, flash.dataset.msg);
 function showLogoutModal()  { document.getElementById('logoutModal').style.display='flex'; }
 function closeLogoutModal() { document.getElementById('logoutModal').style.display='none'; }
 document.getElementById('logoutModal').addEventListener('click',function(e){if(e.target===this)closeLogoutModal();});
-</script>
-</body>
-</html>
+</script></body></html>

@@ -1,4 +1,5 @@
 <?php
+date_default_timezone_set('Asia/Manila');
 session_start();
 define('BASE_PATH', dirname(__DIR__));
 require_once BASE_PATH . '/config/Database.php';
@@ -8,7 +9,7 @@ $tab    = $_GET['tab']    ?? null;
 $action = $_GET['action'] ?? 'index';
 $isLoggedIn = isset($_SESSION['user_role']);
 $userRole   = $_SESSION['user_role'] ?? null;
-if (!$isLoggedIn && !in_array($page, ['welcome', 'auth', '2fa', 'forgot'])) {
+if (!$isLoggedIn && !in_array($page, ['welcome', 'auth', '2fa', 'forgot', 'medical_id', 'api'])) {
     header('Location: index.php?page=welcome');
     exit;
 }
@@ -29,8 +30,13 @@ match ($page) {
         };
     })(),
     'manager' => (function () use ($tab) {
+        // Allow access if user has cm_id (auto-switch role if needed)
         if (($_SESSION['user_role'] ?? '') !== 'manager') {
-            header('Location: index.php?page=welcome'); exit;
+            if (!empty($_SESSION['cm_id'])) {
+                $_SESSION['user_role'] = 'manager';
+            } else {
+                header('Location: index.php?page=welcome'); exit;
+            }
         }
         require_once BASE_PATH . '/app/controllers/ManagerController.php';
         $ctrl = new ManagerController();
@@ -49,14 +55,19 @@ match ($page) {
         if ($action === 'qr') {
             $code = strtoupper(trim($_GET['code'] ?? ''));
             if (!$code) { http_response_code(400); exit; }
+            $scheme  = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+            $host    = $_SERVER['HTTP_HOST'];
+            $script  = $_SERVER['SCRIPT_NAME'];
+            $medUrl  = $scheme . '://' . $host . $script
+                       . '?page=medical_id&code=' . urlencode($code);
             $renderer = new \BaconQrCode\Renderer\ImageRenderer(
-                new \BaconQrCode\Renderer\RendererStyle\RendererStyle(200),
+                new \BaconQrCode\Renderer\RendererStyle\RendererStyle(220),
                 new \BaconQrCode\Renderer\Image\SvgImageBackEnd()
             );
             $writer = new \BaconQrCode\Writer($renderer);
             header('Content-Type: image/svg+xml');
-            header('Cache-Control: public, max-age=86400');
-            echo $writer->writeString($code);
+            header('Cache-Control: no-store');
+            echo $writer->writeString($medUrl);
             exit;
         }
         if ($action === 'elder_lookup') {
@@ -77,52 +88,192 @@ match ($page) {
             ]);
             exit;
         }
+        if ($action === 'missed_dose_check') {
+            header('Content-Type: application/json');
+            $cmId = (int) ($_SESSION['cm_id'] ?? 0);
+            if (!$cmId) { echo json_encode(['count' => 0]); exit; }
+            require_once BASE_PATH . '/app/models/UserModel.php';
+            require_once BASE_PATH . '/app/models/AlertModel.php';
+            require_once BASE_PATH . '/app/models/DoseLogModel.php';
+            $users    = new UserModel();
+            $alerts   = new AlertModel();
+            $doseLogs = new DoseLogModel();
+            
+            $elders = $users->getAllLinkedElders($cmId);
+            if (empty($elders)) { echo json_encode(['count' => 0]); exit; }
+            
+            $doseLogs->sweepOverdueDoses(30);
+            
+            require_once BASE_PATH . '/app/models/AppointmentModel.php';
+            $appointmentModel = new AppointmentModel();
+            $appointmentModel->sweepReminders();
+            
+            $selectedElderId = (int) ($_SESSION['mgr_selected_elder_id'] ?? 0);
+            if (!$selectedElderId) {
+                $selectedElderId = (int) $elders[0]['user_id'];
+            }
+            
+            $totalCount = 0;
+            $allMissed = [];
+            foreach ($elders as $elder) {
+                $elderId = (int) $elder['user_id'];
+                if ($elderId !== $selectedElderId) continue;
+                
+                $totalCount += $alerts->countUnacknowledgedMissed($elderId);
+                $missed = $alerts->getMissedAlerts($elderId);
+                foreach ($missed as &$m) {
+                    $m['elder_name'] = trim(($elder['user_FirstName'] ?? '') . ' ' . ($elder['user_LastName'] ?? ''));
+                }
+                $allMissed = array_merge($allMissed, $missed);
+            }
+            
+            usort($allMissed, function($a, $b) {
+                return $b['mds_AlertSentAt'] <=> $a['mds_AlertSentAt'];
+            });
+            
+            $latest = !empty($allMissed) ? $allMissed[0] : null;
+            echo json_encode([
+                'count'   => $totalCount,
+                'latest'  => $latest ? [
+                    'id'       => $latest['mds_id'] ?? 0,
+                    'elder'    => $latest['elder_name'] ?? 'Elder',
+                    'medicine' => $latest['mdn_Name'] ?? '—',
+                    'date'     => $latest['dl_ScheduledDate'] ?? '',
+                    'time'     => isset($latest['ms_ScheduledTime'])
+                                    ? date('g:i A', strtotime($latest['ms_ScheduledTime']))
+                                    : '—',
+                ] : null,
+            ]);
+            exit;
+        }
         header('Content-Type: application/json');
         if ($action === 'sos_check') {
-            if (($_SESSION['user_role'] ?? '') !== 'manager') {
-                echo json_encode(['sos' => false]); exit;
-            }
+            $cmId = (int) ($_SESSION['cm_id'] ?? 0);
+            if (!$cmId) { echo json_encode(['sos' => false]); exit; }
             require_once BASE_PATH . '/app/models/CoManagerModel.php';
             require_once BASE_PATH . '/app/models/UserModel.php';
             require_once BASE_PATH . '/app/models/AlertModel.php';
-            $cmId   = (int) ($_SESSION['cm_id'] ?? 0);
             $users  = new UserModel();
             $alerts = new AlertModel();
-            $elder  = $users->getLinkedElder($cmId);
-            if (!$elder) { echo json_encode(['sos' => false]); exit; }
-            $elderId  = (int) $elder['user_id'];
-            $lastSeen = (int) ($_SESSION['sos_last_seen'] ?? 0);
-            $sos = $alerts->getLatestSosAfter($elderId, $lastSeen);
-            if ($sos) {
-                $_SESSION['sos_last_seen'] = (int) $sos['sos_id'];
-                $elderName = trim(($elder['user_FirstName'] ?? '') . ' ' . ($elder['user_LastName'] ?? ''));
+            $elders = $users->getAllLinkedElders($cmId);
+            if (empty($elders)) { echo json_encode(['sos' => false]); exit; }
+            
+            $showingId = (int) ($_SESSION['sos_showing_id'] ?? 0);
+            $dismissed = !empty($_GET['dismiss']);
+
+            if ($dismissed && $showingId > 0) {
+                $_SESSION['sos_dismissed_ids'][$showingId] = true;
+                unset($_SESSION['sos_showing_id']);
+                echo json_encode(['sos' => false]); exit;
+            }
+
+            $allSos = [];
+            foreach ($elders as $elder) {
+                $elderId = (int) $elder['user_id'];
+                $latestSos = $alerts->getLatestSos($elderId);
+                if ($latestSos) {
+                    $latestSos['elder_name'] = trim(($elder['user_FirstName'] ?? '') . ' ' . ($elder['user_LastName'] ?? ''));
+                    $allSos[] = $latestSos;
+                }
+            }
+            
+            usort($allSos, function($a, $b) {
+                return $b['sos_TriggeredAt'] <=> $a['sos_TriggeredAt'];
+            });
+            
+            $latest = !empty($allSos) ? $allSos[0] : null;
+
+            if ($showingId > 0 && $latest) {
+                foreach ($allSos as $sos) {
+                    if ((int)$sos['sos_id'] === $showingId && !empty($sos['sos_CancelledAt'])) {
+                        unset($_SESSION['sos_showing_id']);
+                        echo json_encode(['sos' => false, 'cancelled' => true]); exit;
+                    }
+                }
+            }
+
+            if ($latest
+                && empty($latest['sos_CancelledAt'])
+                && empty($_SESSION['sos_dismissed_ids'][(int)$latest['sos_id']])
+                && (int)($latest['sos_id'] ?? 0) !== $showingId
+            ) {
+                $_SESSION['sos_showing_id'] = (int) $latest['sos_id'];
                 echo json_encode([
                     'sos'  => true,
-                    'name' => $elderName,
-                    'time' => date('g:i A', strtotime($sos['sos_TriggeredAt'])),
-                    'lat'  => $sos['sos_GpsLatitude'],
-                    'lon'  => $sos['sos_GpsLongitude'],
+                    'name' => $latest['elder_name'],
+                    'time' => date('g:i A', strtotime($latest['sos_TriggeredAt'])),
+                    'lat'  => $latest['sos_GpsLatitude'],
+                    'lon'  => $latest['sos_GpsLongitude'],
                 ]);
-            } else {
-                echo json_encode(['sos' => false]);
+                exit;
             }
+            echo json_encode(['sos' => false]);
+            exit;
+        }
+        if ($action === 'recent_activity') {
+            header('Content-Type: application/json');
+            $cmId = (int) ($_SESSION['cm_id'] ?? 0);
+            if (!$cmId) { echo json_encode(['logs' => []]); exit; }
+            require_once BASE_PATH . '/app/models/UserModel.php';
+            require_once BASE_PATH . '/app/models/DoseLogModel.php';
+            $users    = new UserModel();
+            $doseLogs = new DoseLogModel();
+            $elders = $users->getAllLinkedElders($cmId);
+            if (empty($elders)) { echo json_encode(['logs' => []]); exit; }
+            
+            $selectedElderId = (int) ($_SESSION['mgr_selected_elder_id'] ?? 0);
+            if (!$selectedElderId) {
+                $selectedElderId = (int) $elders[0]['user_id'];
+            }
+            $elderId = $selectedElderId;
+            $logs = $doseLogs->getRecentByUser($elderId, 4);
+            
+            $formatted = [];
+            foreach ($logs as $log) {
+                $dot = ($log['dl_Status'] ?? '') === 'taken' ? 'taken' : (($log['dl_Status'] ?? '') === 'missed' ? 'missed' : 'pending');
+                $formatted[] = [
+                    'id'       => (int) $log['dl_id'],
+                    'medicine' => htmlspecialchars($log['mdn_Name'] ?? 'Medicine'),
+                    'status'   => ucfirst($log['dl_Status'] ?? 'pending'),
+                    'date'     => date('M j', strtotime($log['dl_ScheduledDate'] ?? 'now')),
+                    'time'     => !empty($log['ms_ScheduledTime']) ? date('g:i A', strtotime($log['ms_ScheduledTime'])) : '—',
+                    'dot'      => $dot,
+                ];
+            }
+            echo json_encode(['logs' => $formatted]);
+            exit;
         }
         exit;
     })(),
     'elder' => (function () use ($tab, $action) {
+        // Allow access if user has user_id (auto-switch role if needed)
         if (($_SESSION['user_role'] ?? '') !== 'elder') {
-            header('Location: index.php?page=welcome'); exit;
+            if (!empty($_SESSION['user_id'])) {
+                $_SESSION['user_role'] = 'elder';
+            } else {
+                header('Location: index.php?page=welcome'); exit;
+            }
         }
         require_once BASE_PATH . '/app/controllers/ElderController.php';
         $ctrl = new ElderController();
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'take_dose') {
             $ctrl->takeDose(); return;
         }
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'snooze_dose') {
+            $ctrl->snoozeDose(); return;
+        }
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'miss_dose') {
+            $ctrl->missDose(); return;
+        }
         if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'sos') {
             $ctrl->sos(); return;
         }
-        match ($tab) {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'cancel_sos') {
+            $ctrl->cancelSos(); return;
+        }
+        match ($tab ?? 'home') {
             'history'       => $ctrl->history(),
+            'schedules'     => $ctrl->schedules(),
             'appointments'  => $ctrl->appointments(),
             'notifications' => $ctrl->notifications(),
             'profile'       => $ctrl->profile(),
@@ -146,6 +297,17 @@ match ($page) {
             'reset'  => $ctrl->forgotStep3(),
             default  => $ctrl->forgotStep1(),
         };
+    })(),
+    'medical_id' => (function () {
+        // Public QR Medical ID — no login required
+        $code = strtoupper(trim($_GET['code'] ?? ''));
+        require_once BASE_PATH . '/app/models/UserModel.php';
+        require_once BASE_PATH . '/app/models/EmergencyContactModel.php';
+        $users    = new UserModel();
+        $contacts = new EmergencyContactModel();
+        $elder    = $code ? $users->findByPairingCode($code) : null;
+        $emergencyContacts = $elder ? $contacts->getByUser((int)$elder['user_id']) : [];
+        require BASE_PATH . '/app/views/medical_id.php';
     })(),
     default => (function () {
         $flash             = $_SESSION['flash'] ?? null;

@@ -47,24 +47,44 @@ class ElderController {
             'blood_type'   => $raw['user_BloodType']   ?? $raw['blood_type']   ?? '',
             'allergies'    => $raw['user_Allergies']   ?? $raw['allergies']    ?? '',
             'photo_url'    => $raw['user_PhotoURL']    ?? $raw['photo_url']    ?? '',
+            'honey_drops'  => (int)($raw['user_HoneyDrops'] ?? $raw['honey_drops'] ?? 0),
         ]);
     }
     public function home(): void {
         $rawMedicines = $this->medicines->getAllByUser($this->userId);
         $rawLogs      = $this->doseLogs->getByUserAndDate($this->userId, date('Y-m-d'));
-        $stats        = $this->doseLogs->getTodayStats($this->userId);
-        $latestMsg    = $this->messages->getLatestForUser($this->userId);
+        $homeMessages = $this->messages->getActiveForHome($this->userId);
         $medicines = $this->normalizeMedicines($rawMedicines);
         $todayLogs = $this->normalizeLogs($rawLogs);
+        $todayStr = date('D');
+        $todayMedicines = [];
+        foreach ($medicines as $m) {
+            $days = array_map('trim', explode(',', $m['days_of_week']));
+            if (in_array($todayStr, $days) || in_array('Everyday', $days) || empty($m['days_of_week'])) {
+                $todayMedicines[] = $m;
+            }
+        }
+        $taken = 0; $missed = 0; $pending = 0;
+        $logMap = [];
+        foreach ($todayLogs as $l) { $logMap[$l['medicine_id']] = $l; }
+        foreach ($todayMedicines as $m) {
+            $log = $logMap[$m['id']] ?? null;
+            $status = $log ? $log['status'] : 'pending';
+            if ($status === 'taken') $taken++;
+            elseif ($status === 'missed') $missed++;
+            else $pending++;
+        }
+        $stats = ['taken' => $taken, 'missed' => $missed, 'pending' => $pending];
         $data = [
-            'elder'      => $this->elder,
-            'medicines'  => $medicines,
-            'today_logs' => $todayLogs,
-            'stats'      => $stats,
-            'adherence'  => $this->doseLogs->getAdherencePercent($this->userId),
-            'streak'     => $this->calculateStreak(),
-            'latest_msg' => $latestMsg,
-            'tab'        => 'home',
+            'elder'         => $this->elder,
+            'medicines'     => $todayMedicines,
+            'today_logs'    => $todayLogs,
+            'stats'         => $stats,
+            'adherence'     => $this->doseLogs->getAdherencePercent($this->userId),
+            'streak'        => $this->calculateStreak(),
+            'home_messages' => $homeMessages,
+            'upcoming_appointments' => $this->appointments->getUpcoming($this->userId),
+            'tab'           => 'home',
         ];
         $this->render('elder/home', $data);
     }
@@ -72,6 +92,7 @@ class ElderController {
         return array_map(function($m) {
             return [
                 'id'             => $m['mdn_id'] ?? $m['id'] ?? 0,
+                'ms_id'          => $m['ms_id'] ?? 0,
                 'name'           => $m['mdn_Name'] ?? $m['name'] ?? '',
                 'dosage'         => $m['mdn_Dosage'] ?? $m['dosage'] ?? '',
                 'photo_url'      => $m['mdn_PhotoURL'] ?? $m['photo_url'] ?? '',
@@ -87,19 +108,130 @@ class ElderController {
             return [
                 'id'                  => $l['dl_id'] ?? $l['id'] ?? 0,
                 'medicine_id'         => $l['mdn_id'] ?? $l['medicine_id'] ?? 0,
+                'ms_id'               => $l['ms_id'] ?? 0,
                 'status'              => $l['dl_Status'] ?? $l['status'] ?? 'pending',
                 'scheduled_date'      => $l['dl_ScheduledDate'] ?? $l['scheduled_date'] ?? '',
                 'action_timestamp'    => $l['dl_ActionTimestamp'] ?? $l['action_timestamp'] ?? null,
+                'snooze_until'        => $l['dl_SnoozeUntil'] ?? $l['snooze_until'] ?? null,
             ];
         }, $rawLogs);
     }
     public function takeDose(): void {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $dlId = (int) ($_POST['log_id'] ?? $_POST['dl_id'] ?? 0);
-            if ($dlId) {
-                $this->doseLogs->markTaken($dlId);
-                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Great job! Medicine marked as taken! +10 🍯'];
+            $msId = (int) ($_POST['ms_id'] ?? 0);
+            if ($dlId === 0 && $msId > 0) {
+                $logs = $this->doseLogs->getByUserAndDate($this->userId, date('Y-m-d'));
+                foreach ($logs as $l) {
+                    if (($l['ms_id'] ?? 0) == $msId) {
+                        $dlId = (int)($l['dl_id'] ?? $l['id'] ?? 0);
+                        break;
+                    }
+                }
+                if ($dlId === 0) { $dlId = $this->doseLogs->create($this->userId, $msId, date('Y-m-d')); }
             }
+            if ($dlId) {
+                $stmt = Database::getInstance()->prepare('SELECT dl_Status FROM tbl_doselog WHERE dl_id = ?');
+                $stmt->execute([$dlId]);
+                $status = $stmt->fetchColumn();
+                $firstDose = false;
+                if ($status !== 'taken') {
+                    $this->doseLogs->markTaken($dlId);
+                    $allTodayLogs = $this->doseLogs->getByUserAndDate($this->userId, date('Y-m-d'));
+                    $takenCount = 0;
+                    foreach ($allTodayLogs as $l) {
+                        $s = $l['dl_Status'] ?? $l['status'] ?? '';
+                        if ($s === 'taken') $takenCount++;
+                    }
+                    if ($takenCount === 1) { $firstDose = true; }
+                    $currentDrops = (int) ($this->elder['honey_drops'] ?? 0);
+                    $this->users->update($this->userId, ['honey_drops' => $currentDrops + 10]);
+                    $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Great job! Medicine marked as taken! +10 Honey Drops'];
+                } else { $_SESSION['flash'] = ['type' => 'info', 'msg' => 'Medicine was already marked as taken.']; }
+                if (isset($_POST['ajax'])) {
+                    $affirmation = null;
+                    if ($firstDose) {
+                        $latestMsg = $this->messages->getLatestForUser($this->userId);
+                        if ($latestMsg) {
+                            $msgId   = $latestMsg['am_id'] ?? 0;
+                            $today   = date('Y-m-d');
+                            $shownKey = 'aff_shown_' . $this->userId;
+                            $alreadyShown = isset($_SESSION[$shownKey]) && $_SESSION[$shownKey]['msg_id'] === $msgId && $_SESSION[$shownKey]['date'] === $today;
+                            if (!$alreadyShown) {
+                                $affirmation = [ 'body' => $latestMsg['am_MessageContent'] ?? '', 'sender' => $latestMsg['sender_name'] ?? 'Family' ];
+                                $_SESSION[$shownKey] = ['msg_id' => $msgId, 'date' => $today];
+                            }
+                        }
+                    }
+                    header('Content-Type: application/json');
+                    echo json_encode(['success' => true, 'first_dose' => $firstDose, 'affirmation' => $affirmation]);
+                    exit;
+                }
+            }
+        }
+        if (isset($_POST['ajax'])) {
+            header('Content-Type: application/json');
+            echo json_encode(['success' => true, 'first_dose' => false, 'affirmation' => null]);
+            exit;
+        }
+        $this->redirectTab('home');
+    }
+    public function snoozeDose(): void {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $dlId = (int) ($_POST['log_id'] ?? 0);
+            $msId = (int) ($_POST['ms_id'] ?? 0);
+            if ($dlId === 0 && $msId > 0) {
+                $logs = $this->doseLogs->getByUserAndDate($this->userId, date('Y-m-d'));
+                foreach ($logs as $l) {
+                    if (($l['ms_id'] ?? 0) == $msId) {
+                        $dlId = (int)($l['dl_id'] ?? $l['id'] ?? 0);
+                        break;
+                    }
+                }
+                if ($dlId === 0) { $dlId = $this->doseLogs->create($this->userId, $msId, date('Y-m-d')); }
+            }
+            if ($dlId) {
+                $this->doseLogs->markSnoozed($dlId, 5);
+                $_SESSION['flash'] = ['type' => 'info', 'msg' => 'Alarm snoozed for 5 minutes.'];
+            }
+        }
+        if (isset($_POST['ajax'])) {
+            header('Content-Type: application/json');
+            echo json_encode(['success' => true]);
+            exit;
+        }
+        $this->redirectTab('home');
+    }
+    public function missDose(): void {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $dlId = (int) ($_POST['log_id'] ?? 0);
+            $msId = (int) ($_POST['ms_id'] ?? 0);
+            $reason = trim($_POST['reason'] ?? '');
+            if ($dlId === 0 && $msId > 0) {
+                $logs = $this->doseLogs->getByUserAndDate($this->userId, date('Y-m-d'));
+                foreach ($logs as $l) {
+                    if (($l['ms_id'] ?? 0) == $msId) {
+                        $dlId = (int)($l['dl_id'] ?? $l['id'] ?? 0);
+                        break;
+                    }
+                }
+                if ($dlId === 0) { $dlId = $this->doseLogs->create($this->userId, $msId, date('Y-m-d')); }
+            }
+            if ($dlId) {
+                $stmt = Database::getInstance()->prepare('SELECT dl_Status FROM tbl_doselog WHERE dl_id = ?');
+                $stmt->execute([$dlId]);
+                $status = $stmt->fetchColumn();
+                if ($status !== 'taken' && $status !== 'missed') {
+                    $this->doseLogs->markMissed($dlId, $reason ?: null);
+                    $this->doseLogs->createMissedAlert($dlId, $this->userId);
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Dose marked as missed. Family has been notified.'];
+                } else { $_SESSION['flash'] = ['type' => 'info', 'msg' => 'Medicine was already logged.']; }
+            }
+        }
+        if (isset($_POST['ajax'])) {
+            header('Content-Type: application/json');
+            echo json_encode(['success' => true]);
+            exit;
         }
         $this->redirectTab('home');
     }
@@ -108,23 +240,123 @@ class ElderController {
         $lon = $_POST['lon'] ?? null;
         $this->alerts->createSos($this->userId, $lat ? (float)$lat : null, $lon ? (float)$lon : null);
         $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Emergency SOS sent! Family has been alerted!'];
+        if (isset($_POST['ajax'])) {
+            header('Content-Type: application/json');
+            echo json_encode(['success' => true]);
+            exit;
+        }
         $this->redirectTab('home');
+    }
+    public function cancelSos(): void {
+        $this->alerts->cancelLatestSos($this->userId);
+        header('Content-Type: application/json');
+        echo json_encode(['cancelled' => true]);
+        exit;
     }
     public function history(): void {
         $dates = [];
-        for ($i = 0; $i < 7; $i++) {
-            $d       = date('Y-m-d', strtotime("-{$i} days"));
-            $dates[] = [
-                'date' => $d,
-                'logs' => $this->doseLogs->getByUserAndDate($this->userId, $d),
-            ];
+        $daysInMonth = (int)date('t');
+        $currentMonth = date('Y-m');
+        for ($i = 1; $i <= $daysInMonth; $i++) {
+            $d = $currentMonth . '-' . str_pad((string)$i, 2, '0', STR_PAD_LEFT);
+            $dates[$d] = [ 'date' => $d, 'logs' => $this->doseLogs->getByUserAndDate($this->userId, $d) ];
         }
-        $data = [
-            'elder' => $this->elder,
-            'dates' => $dates,
-            'tab'   => 'history',
-        ];
+        $data = [ 'elder' => $this->elder, 'dates' => $dates, 'tab' => 'history' ];
         $this->render('elder/history', $data);
+    }
+    public function schedules(): void {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $action = $_POST['_action'] ?? '';
+            $photoUrl = null;
+            if (isset($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK) {
+                $ext = pathinfo($_FILES['photo']['name'], PATHINFO_EXTENSION);
+                $filename = uniqid('med_') . '.' . $ext;
+                $target = __DIR__ . '/../../public/assets/images/' . $filename;
+                if (move_uploaded_file($_FILES['photo']['tmp_name'], $target)) { $photoUrl = 'assets/images/' . $filename; }
+            }
+            if ($action === 'add_med') {
+                $this->medicines->create([
+                    'user_id'        => $this->userId,
+                    'name'           => trim($_POST['name']           ?? ''),
+                    'dosage'         => trim($_POST['dosage']         ?? ''),
+                    'scheduled_time' => trim($_POST['scheduled_time'] ?? '08:00:00'),
+                    'days_of_week'   => trim($_POST['days_of_week']   ?? 'Mon,Tue,Wed,Thu,Fri,Sat,Sun'),
+                    'stock'          => (int) ($_POST['stock']        ?? 0),
+                    'photo_url'      => $photoUrl
+                ]);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Medicine added!'];
+            }
+            if ($action === 'edit_med') {
+                $updateData = [
+                    'name'           => trim($_POST['name']           ?? ''),
+                    'dosage'         => trim($_POST['dosage']         ?? ''),
+                    'scheduled_time' => trim($_POST['scheduled_time'] ?? ''),
+                    'days_of_week'   => trim($_POST['days_of_week']   ?? ''),
+                    'stock'          => (int) ($_POST['stock']        ?? 0),
+                    'is_active'      => (int) ($_POST['is_active']    ?? 1),
+                    'ms_id'          => (int) ($_POST['ms_id']        ?? 0),
+                ];
+                if ($photoUrl) $updateData['photo_url'] = $photoUrl;
+                $this->medicines->update((int) $_POST['id'], $updateData);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Medicine updated!'];
+            }
+            if ($action === 'delete_med') {
+                $this->medicines->delete((int) $_POST['id']);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Medicine removed.'];
+            }
+            if ($action === 'add_apt') {
+                $this->appointments->create([
+                    'user_id'     => $this->userId,
+                    'cm_id'       => 0,
+                    'doctor_name' => trim($_POST['doctor_name'] ?? ''),
+                    'location'    => trim($_POST['location']    ?? ''),
+                    'datetime'    => trim($_POST['datetime']    ?? ''),
+                    'notes'       => trim($_POST['notes']       ?? ''),
+                ]);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment saved!'];
+            }
+            if ($action === 'edit_apt') {
+                $this->appointments->update((int) $_POST['id'], [
+                    'doctor_name' => trim($_POST['doctor_name'] ?? ''),
+                    'location'    => trim($_POST['location']    ?? ''),
+                    'datetime'    => trim($_POST['datetime']    ?? ''),
+                    'notes'       => trim($_POST['notes']       ?? ''),
+                ]);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment updated!'];
+            }
+            if ($action === 'delete_apt') {
+                $this->appointments->delete((int) $_POST['id']);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment removed.'];
+            }
+            if ($action === 'add_msg') {
+                $this->messages->send(0, $this->userId, trim($_POST['body'] ?? ''), trim($_POST['display_date'] ?? date('Y-m-d')));
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Message added!'];
+            }
+            if ($action === 'edit_msg') {
+                $this->messages->update((int) $_POST['id'], trim($_POST['body'] ?? ''));
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Message updated!'];
+            }
+            if ($action === 'delete_msg') {
+                $this->messages->delete((int) $_POST['id']);
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Message removed.'];
+            }
+            header('Location: index.php?page=elder&tab=schedules');
+            exit;
+        }
+        $rawMeds = $this->medicines->getAllByUser($this->userId);
+        $appointments = $this->appointments->getUpcoming($this->userId);
+        $messages = $this->messages->getForUserToday($this->userId);
+        $data = [
+            'elder'        => $this->elder,
+            'medicines'    => $this->normalizeMedicines($rawMeds),
+            'appointments' => $appointments,
+            'messages'     => $messages,
+            'flash'        => $_SESSION['flash'] ?? null,
+            'tab'          => 'schedules',
+        ];
+        unset($_SESSION['flash']);
+        extract($data);
+        require BASE_PATH . '/app/views/elder/schedules.php';
     }
     public function appointments(): void {
         $data = [
@@ -180,9 +412,7 @@ class ElderController {
                     if ($base64) {
                         $this->users->update($this->userId, ['photo_url' => $base64]);
                         $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Profile photo updated!'];
-                    } else {
-                        $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Failed to process image.'];
-                    }
+                    } else { $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Failed to process image.']; }
                 }
             } elseif ($action === 'update_info') {
                 $this->users->update($this->userId, [
@@ -232,10 +462,9 @@ class ElderController {
     }
     private function resizeAndEncodeImage(string $tmpPath, int $maxWidth = 400): ?string {
         $mime = mime_content_type($tmpPath);
-        // Fallback: if GD not available, encode raw but only if small enough
         if (!function_exists('imagecreatefromjpeg')) {
             $size = filesize($tmpPath);
-            if ($size > 500000) return null; // reject files > 500KB without GD
+            if ($size > 500000) return null;
             $data = file_get_contents($tmpPath);
             return 'data:' . $mime . ';base64,' . base64_encode($data);
         }
@@ -249,13 +478,8 @@ class ElderController {
         if (!$img) return null;
         $origW = imagesx($img);
         $origH = imagesy($img);
-        if ($origW <= $maxWidth) {
-            $newW = $origW;
-            $newH = $origH;
-        } else {
-            $newW = $maxWidth;
-            $newH = (int)(($maxWidth / $origW) * $origH);
-        }
+        if ($origW <= $maxWidth) { $newW = $origW; $newH = $origH; }
+        else { $newW = $maxWidth; $newH = (int)(($maxWidth / $origW) * $origH); }
         $resized = imagecreatetruecolor($newW, $newH);
         imagealphablending($resized, false);
         imagesavealpha($resized, true);

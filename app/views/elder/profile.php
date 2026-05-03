@@ -47,7 +47,7 @@
           <div class="e-profile-name"><?= $elderName ?></div>
           <div class="e-profile-detail">Elder · ID: USR-<?= str_pad($elder['id'] ?? 0, 3, '0', STR_PAD_LEFT) ?></div>
           <div style="margin-top:20px;">
-            <form method="POST" action="index.php?page=elder&tab=profile">
+            <form method="POST" action="index.php?page=elder&tab=profile" data-guard>
               <input type="hidden" name="_action" value="update_info">
               <div class="e-info-row">
                 <span class="e-info-label"><svg class="icon icon-sm"><use href="#icon-user"/></svg> First Name</span>
@@ -96,7 +96,6 @@
         </div>
         <div class="e-card" style="margin-bottom:20px;">
           <?php
-            // Get currently linked manager ids for this elder
             require_once BASE_PATH . '/app/models/MessageModel.php';
             $msgModel = new MessageModel();
             $linkedMgrIds = $msgModel->getLinkedManagerIds((int)($elder['id'] ?? $elder['user_id'] ?? 0));
@@ -138,5 +137,4 @@ const flash = document.getElementById('serverFlash'); if(flash) showToast(flash.
 function showLogoutModal()  { document.getElementById('logoutModal').style.display='flex'; }
 function closeLogoutModal() { document.getElementById('logoutModal').style.display='none'; }
 document.getElementById('logoutModal').addEventListener('click',function(e){if(e.target===this)closeLogoutModal();});
-</script>
-</body></html>
+</script></body></html>

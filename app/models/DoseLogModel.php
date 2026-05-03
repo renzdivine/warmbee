@@ -7,7 +7,7 @@ class DoseLogModel {
     }
     public function getByUserAndDate(int $userId, string $date): array {
         $stmt = $this->db->prepare(
-            'SELECT dl.*, m.mdn_Name, m.mdn_Dosage, ms.ms_ScheduledTime
+            'SELECT dl.*, m.mdn_id, m.mdn_Name, m.mdn_Dosage, ms.ms_ScheduledTime
              FROM tbl_doselog dl
              JOIN tbl_medicationschedule ms ON dl.ms_id = ms.ms_id
              JOIN tbl_medication m ON ms.mdn_id = m.mdn_id
@@ -19,7 +19,7 @@ class DoseLogModel {
     }
     public function getRecentByUser(int $userId, int $limit = 10): array {
         $stmt = $this->db->prepare(
-            'SELECT dl.*, m.mdn_Name, m.mdn_Dosage, ms.ms_ScheduledTime
+            'SELECT dl.*, m.mdn_id, m.mdn_Name, m.mdn_Dosage, ms.ms_ScheduledTime
              FROM tbl_doselog dl
              JOIN tbl_medicationschedule ms ON dl.ms_id = ms.ms_id
              JOIN tbl_medication m ON ms.mdn_id = m.mdn_id
@@ -44,11 +44,17 @@ class DoseLogModel {
         );
         return $stmt->execute([$id]);
     }
-    public function markMissed(int $id): bool {
+    public function markMissed(int $id, ?string $reason = null): bool {
         $stmt = $this->db->prepare(
-            'UPDATE tbl_doselog SET dl_Status = "missed", dl_ActionTimestamp = NOW() WHERE dl_id = ?'
+            'UPDATE tbl_doselog SET dl_Status = "missed", dl_ActionTimestamp = NOW(), dl_MissReason = ? WHERE dl_id = ?'
         );
-        return $stmt->execute([$id]);
+        return $stmt->execute([$reason, $id]);
+    }
+    public function markSnoozed(int $id, int $minutes): bool {
+        $stmt = $this->db->prepare(
+            'UPDATE tbl_doselog SET dl_Status = "snoozed", dl_ActionTimestamp = NOW(), dl_SnoozeUntil = DATE_ADD(NOW(), INTERVAL ? MINUTE) WHERE dl_id = ?'
+        );
+        return $stmt->execute([$minutes, $id]);
     }
     public function getTodayStats(int $userId): array {
         $stmt = $this->db->prepare(
@@ -98,5 +104,55 @@ class DoseLogModel {
             'UPDATE tbl_misseddosealert SET mds_Acknowledged = 1 WHERE mds_id = ?'
         );
         return $stmt->execute([$id]);
+    }
+    public function sweepOverdueDoses(int $minutesAllowed = 30): int {
+        $todayDateStr = date('Y-m-d');
+        $stmt = $this->db->prepare("
+            SELECT dl.dl_id, dl.user_id 
+            FROM tbl_doselog dl
+            JOIN tbl_medicationschedule ms ON dl.ms_id = ms.ms_id
+            WHERE dl.dl_Status IN ('pending', 'snoozed')
+              AND (
+                dl.dl_ScheduledDate < ? 
+                OR (
+                   dl.dl_ScheduledDate = ? 
+                   AND (
+                      (dl.dl_Status = 'pending' AND ms.ms_ScheduledTime < TIME(DATE_SUB(NOW(), INTERVAL ? MINUTE)))
+                      OR 
+                      (dl.dl_Status = 'snoozed' AND dl.dl_SnoozeUntil IS NOT NULL AND dl.dl_SnoozeUntil < NOW())
+                   )
+                )
+              )
+        ");
+        $stmt->execute([$todayDateStr, $todayDateStr, $minutesAllowed]);
+        $overdue = $stmt->fetchAll();
+        $count = 0;
+        foreach ($overdue as $row) {
+            $this->markMissed((int)$row['dl_id']);
+            $this->createMissedAlert((int)$row['dl_id'], (int)$row['user_id']);
+            $count++;
+        }
+        $stmt2 = $this->db->prepare("
+            SELECT ms.ms_id, ms.ms_DaysOfWeek, m.user_id, ms.ms_ScheduledTime
+            FROM tbl_medicationschedule ms
+            JOIN tbl_medication m ON ms.mdn_id = m.mdn_id
+            LEFT JOIN tbl_doselog dl ON dl.ms_id = ms.ms_id AND dl.dl_ScheduledDate = ?
+            WHERE ms.ms_IsActive = 1
+              AND ms.ms_ScheduledTime < TIME(DATE_SUB(NOW(), INTERVAL ? MINUTE))
+              AND dl.dl_id IS NULL
+        ");
+        $stmt2->execute([$todayDateStr, $minutesAllowed]);
+        $missing = $stmt2->fetchAll();
+        $todayStr = date('D');
+        foreach ($missing as $row) {
+            $days = array_map('trim', explode(',', $row['ms_DaysOfWeek']));
+            if (in_array($todayStr, $days) || in_array('Everyday', $days)) {
+                $dlId = $this->create((int)$row['user_id'], (int)$row['ms_id'], date('Y-m-d'));
+                $this->markMissed($dlId);
+                $this->createMissedAlert($dlId, (int)$row['user_id']);
+                $count++;
+            }
+        }
+        return $count;
     }
 }

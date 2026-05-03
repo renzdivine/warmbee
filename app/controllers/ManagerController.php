@@ -10,6 +10,7 @@ class ManagerController {
     private int   $cmId;
     private array $manager;
     private ?array $elder;
+    private array $allElders;
     private CoManagerModel   $cms;
     private UserModel        $users;
     private MedicineModel    $medicines;
@@ -27,8 +28,19 @@ class ManagerController {
         $this->alerts       = new AlertModel();
         $this->messages     = new MessageModel();
         $this->manager = $this->normalizeManager($this->cms->findById($this->cmId) ?: []);
-        $elderRaw      = $this->users->getLinkedElder($this->cmId) ?: null;
-        $this->elder   = $this->normalizeElderData($elderRaw);
+        $allElders = $this->users->getAllLinkedElders($this->cmId);
+        $this->allElders = array_map([$this, 'normalizeElderData'], $allElders);
+        if (isset($_GET['elder_id'])) { $_SESSION['mgr_selected_elder_id'] = (int) $_GET['elder_id']; }
+        $selectedElderId = (int) ($_SESSION['mgr_selected_elder_id'] ?? 0);
+        $this->elder = null;
+        foreach ($this->allElders as $e) {
+            $eId = $e['user_id'] ?? $e['id'] ?? 0;
+            if ($eId === $selectedElderId) { $this->elder = $e; break; }
+        }
+        if ($this->elder === null && !empty($this->allElders)) {
+            $this->elder = $this->allElders[0];
+            $_SESSION['mgr_selected_elder_id'] = $this->elder['user_id'] ?? $this->elder['id'] ?? 0;
+        }
     }
     private function normalizeManager(array $raw): array {
         $first = $raw['cm_FirstName'] ?? '';
@@ -59,16 +71,27 @@ class ManagerController {
         ]);
     }
     public function dashboard(): void {
-        $elderId = $this->elder['user_id'] ?? 0;
+        $elderId = $this->elder['user_id'] ?? $this->elder['id'] ?? 0;
+        $allAlerts = [];
+        if (count($this->allElders) > 1) {
+            foreach ($this->allElders as $e) {
+                $eId = $e['user_id'] ?? $e['id'] ?? 0;
+                if ($eId) {
+                    $eAlerts = $this->alerts->getMissedAlerts($eId);
+                    foreach ($eAlerts as $a) { $a['elder_id'] = $eId; $a['elder_name'] = $e['name']; $allAlerts[] = $a; }
+                }
+            }
+        } else if ($elderId) { $allAlerts = $this->alerts->getMissedAlerts($elderId); }
         $data = [
             'manager'   => $this->manager,
             'elder'     => $this->elder,
+            'all_elders'=> $this->allElders,
             'today_logs'=> $elderId ? $this->doseLogs->getByUserAndDate($elderId, date('Y-m-d')) : [],
             'recent'    => $elderId ? $this->doseLogs->getRecentByUser($elderId, 4) : [],
             'adherence' => $elderId ? $this->doseLogs->getAdherencePercent($elderId) : 0,
             'low_stock' => $elderId ? $this->medicines->getLowStock($elderId) : [],
             'next_appt' => $elderId ? ($this->appointments->getUpcoming($elderId)[0] ?? null) : null,
-            'missed_alerts' => $elderId ? $this->alerts->getMissedAlerts($elderId) : [],
+            'missed_alerts' => $allAlerts,
             'tab'       => 'dashboard',
         ];
         $this->render('manager/dashboard', $data);
@@ -77,17 +100,13 @@ class ManagerController {
         $elderId = $this->elder['user_id'] ?? 0;
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $action = $_POST['_action'] ?? '';
-            
             $photoUrl = null;
             if (isset($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK) {
                 $ext = pathinfo($_FILES['photo']['name'], PATHINFO_EXTENSION);
                 $filename = uniqid('med_') . '.' . $ext;
                 $target = __DIR__ . '/../../public/assets/images/' . $filename;
-                if (move_uploaded_file($_FILES['photo']['tmp_name'], $target)) {
-                    $photoUrl = 'assets/images/' . $filename;
-                }
+                if (move_uploaded_file($_FILES['photo']['tmp_name'], $target)) { $photoUrl = 'assets/images/' . $filename; }
             }
-
             if ($action === 'add' && $elderId) {
                 $this->medicines->create([
                     'user_id'        => $elderId,
@@ -110,9 +129,7 @@ class ManagerController {
                     'is_active'      => (int) ($_POST['is_active']    ?? 1),
                     'ms_id'          => (int) ($_POST['ms_id']        ?? 0),
                 ];
-                if ($photoUrl) {
-                    $updateData['photo_url'] = $photoUrl;
-                }
+                if ($photoUrl) { $updateData['photo_url'] = $photoUrl; }
                 $this->medicines->update((int) $_POST['id'], $updateData);
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Medicine updated!'];
             }
@@ -126,6 +143,7 @@ class ManagerController {
         $data = [
             'manager'   => $this->manager,
             'elder'     => $this->elder,
+            'all_elders'=> $this->allElders,
             'medicines' => $elderId ? $this->medicines->getAllByUser($elderId) : [],
             'low_stock' => $elderId ? $this->medicines->getLowStock($elderId) : [],
             'tab'       => 'medicines',
@@ -133,51 +151,58 @@ class ManagerController {
         $this->render('manager/medicines', $data);
     }
     public function schedules(): void {
-        $elderId = $this->elder['user_id'] ?? 0;
+        $elderId = $this->elder['user_id'] ?? $this->elder['id'] ?? 0;
         $data = [
-            'manager'   => $this->manager,
-            'elder'     => $this->elder,
-            'medicines' => $elderId ? $this->medicines->getAllByUser($elderId) : [],
-            'tab'       => 'schedules',
+            'manager'    => $this->manager,
+            'elder'      => $this->elder,
+            'all_elders' => $this->allElders,
+            'medicines'  => $elderId ? $this->medicines->getAllByUser($elderId) : [],
+            'tab'        => 'schedules',
         ];
         $this->render('manager/schedules', $data);
     }
     public function doselog(): void {
-        $elderId = $this->elder['user_id'] ?? 0;
-        $date    = $_GET['date'] ?? date('Y-m-d');
+        $elderId = $this->elder['user_id'] ?? $this->elder['id'] ?? 0;
+        $dates = [];
+        if ($elderId) {
+            $daysInMonth = (int)date('t');
+            $currentMonth = date('Y-m');
+            for ($i = 1; $i <= $daysInMonth; $i++) {
+                $d = $currentMonth . '-' . str_pad((string)$i, 2, '0', STR_PAD_LEFT);
+                $dates[$d] = [ 'date' => $d, 'logs' => $this->doseLogs->getByUserAndDate($elderId, $d) ];
+            }
+        }
         $data = [
-            'manager' => $this->manager,
-            'elder'   => $this->elder,
-            'logs'    => $elderId ? $this->doseLogs->getByUserAndDate($elderId, $date) : [],
-            'date'    => $date,
-            'tab'     => 'doselog',
+            'manager'    => $this->manager,
+            'elder'      => $this->elder,
+            'all_elders' => $this->allElders,
+            'dates'      => $dates,
+            'tab'        => 'doselog',
         ];
         $this->render('manager/doselog', $data);
     }
     public function alerts(): void {
-        $elderId = $this->elder['user_id'] ?? 0;
+        $elderId = $this->elder['user_id'] ?? $this->elder['id'] ?? 0;
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $action = $_POST['_action'] ?? '';
             if ($action === 'ack')        $this->alerts->acknowledgeMissed((int) $_POST['id']);
             if ($action === 'ack_all')    $this->alerts->acknowledgeAllMissed($elderId);
-            if ($action === 'delete_all') {
-                $this->alerts->deleteAllByUser($elderId);
-                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'All alerts cleared.'];
-            }
+            if ($action === 'delete_all') { $this->alerts->deleteAllByUser($elderId); $_SESSION['flash'] = ['type' => 'success', 'msg' => 'All alerts cleared.']; }
             $this->redirectTab('alerts');
             return;
         }
         $data = [
-            'manager'       => $this->manager,
-            'elder'         => $this->elder,
-            'missed_alerts' => $elderId ? $this->alerts->getMissedAlerts($elderId) : [],
-            'sos_alerts'    => $elderId ? $this->alerts->getSosAlerts($elderId) : [],
-            'tab'           => 'alerts',
+            'manager'        => $this->manager,
+            'elder'          => $this->elder,
+            'all_elders'     => $this->allElders,
+            'missed_alerts'  => $elderId ? $this->alerts->getMissedAlerts($elderId) : [],
+            'sos_alerts'     => $elderId ? $this->alerts->getSosAlerts($elderId) : [],
+            'tab'            => 'alerts',
         ];
         $this->render('manager/alerts', $data);
     }
     public function appointments(): void {
-        $elderId = $this->elder['user_id'] ?? 0;
+        $elderId = $this->elder['user_id'] ?? $this->elder['id'] ?? 0;
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $action = $_POST['_action'] ?? '';
             if ($action === 'add' && $elderId) {
@@ -200,48 +225,39 @@ class ManagerController {
                 ]);
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment updated!'];
             }
-            if ($action === 'delete') {
-                $this->appointments->delete((int) $_POST['id']);
-                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment removed.'];
-            }
+            if ($action === 'delete') { $this->appointments->delete((int) $_POST['id']); $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment removed.']; }
             $this->redirectTab('appointments');
             return;
         }
         $data = [
-            'manager'  => $this->manager,
-            'elder'    => $this->elder,
-            'upcoming' => $elderId ? $this->appointments->getUpcoming($elderId) : [],
-            'past'     => $elderId ? $this->appointments->getPast($elderId) : [],
-            'tab'      => 'appointments',
+            'manager'    => $this->manager,
+            'elder'      => $this->elder,
+            'all_elders' => $this->allElders,
+            'upcoming'   => $elderId ? $this->appointments->getUpcoming($elderId) : [],
+            'past'       => $elderId ? $this->appointments->getPast($elderId) : [],
+            'tab'        => 'appointments',
         ];
         $this->render('manager/appointments', $data);
     }
     public function messages(): void {
-        $elderId = $this->elder['user_id'] ?? 0;
+        $elderId = $this->elder['user_id'] ?? $this->elder['id'] ?? 0;
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $action = $_POST['_action'] ?? '';
-            if ($action === 'edit') {
-                $this->messages->update((int)$_POST['id'], trim($_POST['body'] ?? ''));
-                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Message updated!'];
-            } elseif ($action === 'delete') {
-                $this->messages->delete((int)$_POST['id']);
-                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Message deleted.'];
-            } else {
-                $body = trim($_POST['body'] ?? '');
-                $date = trim($_POST['display_date'] ?? date('Y-m-d'));
-                if ($body && $elderId) {
-                    $this->messages->send($this->cmId, $elderId, $body, $date);
-                    $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Message sent! 💌'];
-                }
+            if ($action === 'edit') { $this->messages->update((int)$_POST['id'], trim($_POST['body'] ?? '')); $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Message updated!']; }
+            elseif ($action === 'delete') { $this->messages->delete((int)$_POST['id']); $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Message deleted.']; }
+            else {
+                $body = trim($_POST['body'] ?? ''); $date = trim($_POST['display_date'] ?? date('Y-m-d'));
+                if ($body && $elderId) { $this->messages->send($this->cmId, $elderId, $body, $date); $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Message sent! 💌']; }
             }
             $this->redirectTab('messages');
             return;
         }
         $data = [
-            'manager'  => $this->manager,
-            'elder'    => $this->elder,
-            'messages' => $this->messages->getSentByManager($this->cmId),
-            'tab'      => 'messages',
+            'manager'    => $this->manager,
+            'elder'      => $this->elder,
+            'all_elders' => $this->allElders,
+            'messages'   => $elderId ? $this->messages->getSentByManager($this->cmId, $elderId) : [],
+            'tab'        => 'messages',
         ];
         $this->render('manager/messages', $data);
     }
@@ -251,92 +267,55 @@ class ManagerController {
             if ($action === 'link_elder') {
                 $code  = strtoupper(trim($_POST['pairing_code'] ?? ''));
                 $elder = $this->users->findByPairingCode($code);
-                if (!$elder) {
-                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Pairing code not found. Ask your elder for their WB-XXXXXX code.'];
-                } else {
-                    $this->cms->linkElder($this->cmId, $elder['user_id']);
-                    $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Elder account linked successfully! 🎉'];
-                }
-                $this->redirectTab('profile');
-                return;
+                if (!$elder) { $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Pairing code not found. Ask your elder for their WB-XXXXXX code.']; }
+                else { $this->cms->linkElder($this->cmId, $elder['user_id']); $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Elder account linked successfully! 🎉']; }
+                $this->redirectTab('profile'); return;
             }
             if ($action === 'unlink_elder') {
-                $this->cms->unlinkElder($this->cmId);
-                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Elder account unlinked.'];
-                $this->redirectTab('profile');
-                return;
+                $unlinkId = (int) ($_POST['unlink_elder_id'] ?? 0);
+                if ($unlinkId) { $this->cms->unlinkElder($this->cmId, $unlinkId); $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Elder account unlinked.']; }
+                $this->redirectTab('profile'); return;
             }
             if ($action === 'remove_photo') {
-                $this->cms->update($this->cmId, [
-                    'first_name' => $this->manager['first_name'],
-                    'last_name'  => $this->manager['last_name'],
-                    'email'      => $this->manager['email'],
-                    'phone'      => $this->manager['phone'],
-                    'photo_url'  => null,
-                ]);
+                $this->cms->update($this->cmId, [ 'first_name' => $this->manager['first_name'], 'last_name'  => $this->manager['last_name'], 'email' => $this->manager['email'], 'phone' => $this->manager['phone'], 'photo_url'  => null ]);
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Profile photo removed.'];
-                $this->redirectTab('profile');
-                return;
+                $this->redirectTab('profile'); return;
             }
-            // ── 2FA: generate a new secret and show setup QR ──────────────────
             if ($action === '2fa_setup') {
                 $google2fa = new \PragmaRX\Google2FA\Google2FA();
                 $secret    = $google2fa->generateSecretKey();
                 $_SESSION['2fa_setup_secret'] = $secret;
-                $this->redirectTab('profile');
-                return;
+                $this->redirectTab('profile'); return;
             }
-            // ── 2FA: confirm setup by verifying the first OTP ─────────────────
             if ($action === '2fa_confirm') {
-                $secret = $_SESSION['2fa_setup_secret'] ?? '';
-                $otp    = trim(str_replace(' ', '', $_POST['otp'] ?? ''));
-                if (!$secret) {
-                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Setup session expired. Please try again.'];
-                    $this->redirectTab('profile');
-                    return;
-                }
+                $secret = $_SESSION['2fa_setup_secret'] ?? ''; $otp = trim(str_replace(' ', '', $_POST['otp'] ?? ''));
+                if (!$secret) { $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Setup session expired. Please try again.']; $this->redirectTab('profile'); return; }
                 $google2fa = new \PragmaRX\Google2FA\Google2FA();
-                if (!$google2fa->verifyKey($secret, $otp)) {
-                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Invalid code. Please scan the QR again and try.'];
-                    $this->redirectTab('profile');
-                    return;
-                }
-                $this->cms->set2faSecret($this->cmId, $secret);
-                unset($_SESSION['2fa_setup_secret']);
+                if (!$google2fa->verifyKey($secret, $otp)) { $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Invalid code. Please scan the QR again and try.']; $this->redirectTab('profile'); return; }
+                $this->cms->set2faSecret($this->cmId, $secret); unset($_SESSION['2fa_setup_secret']);
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => '2FA enabled successfully! 🔐'];
-                $this->redirectTab('profile');
-                return;
+                $this->redirectTab('profile'); return;
             }
-            // ── 2FA: disable ──────────────────────────────────────────────────
             if ($action === '2fa_disable') {
-                $this->cms->disable2fa($this->cmId);
-                unset($_SESSION['2fa_setup_secret']);
+                $this->cms->disable2fa($this->cmId); unset($_SESSION['2fa_setup_secret']);
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Two-factor authentication disabled.'];
-                $this->redirectTab('profile');
-                return;
+                $this->redirectTab('profile'); return;
             }
-            $updateData = [
-                'first_name' => trim($_POST['first_name'] ?? ''),
-                'last_name'  => trim($_POST['last_name']  ?? ''),
-                'email'      => trim($_POST['email']      ?? ''),
-                'phone'      => trim($_POST['phone']      ?? ''),
-            ];
-
+            $updateData = [ 'first_name' => trim($_POST['first_name'] ?? ''), 'last_name'  => trim($_POST['last_name']  ?? ''), 'email' => trim($_POST['email'] ?? ''), 'phone' => trim($_POST['phone'] ?? '') ];
             if (isset($_FILES['profile_photo']) && $_FILES['profile_photo']['error'] === UPLOAD_ERR_OK) {
                 $base64 = $this->resizeAndEncodeImage($_FILES['profile_photo']['tmp_name'], 400);
                 if ($base64) $updateData['photo_url'] = $base64;
             }
-
             $this->cms->update($this->cmId, $updateData);
             $_SESSION['user_name'] = trim(($_POST['first_name'] ?? '') . ' ' . ($_POST['last_name'] ?? ''));
             $_SESSION['flash']     = ['type' => 'success', 'msg' => 'Profile updated!'];
-            $this->redirectTab('profile');
-            return;
+            $this->redirectTab('profile'); return;
         }
         $mgrRaw = $this->cms->findById($this->cmId) ?: [];
         $data = [
             'manager'            => $this->normalizeManager($mgrRaw),
             'elder'              => $this->elder,
+            'all_elders'         => $this->allElders,
             'tab'                => 'profile',
             'twofa_enabled'      => !empty($mgrRaw['cm_2fa_enabled']),
             'twofa_setup_secret' => $_SESSION['2fa_setup_secret'] ?? null,
@@ -345,49 +324,33 @@ class ManagerController {
     }
     private function render(string $view, array $data = []): void {
         extract($data);
-        $flash             = $_SESSION['flash'] ?? null;
-        $_SESSION['flash'] = null;
+        $flash = $_SESSION['flash'] ?? null; $_SESSION['flash'] = null;
         require __DIR__ . "/../views/{$view}.php";
     }
     private function redirectTab(string $tab): void {
-        header("Location: index.php?page=manager&tab={$tab}");
-        exit;
+        $elderId = (int) ($_GET['elder_id'] ?? $_POST['elder_id'] ?? 0);
+        $url = "index.php?page=manager&tab={$tab}";
+        if ($elderId) $url .= "&elder_id={$elderId}";
+        header("Location: {$url}"); exit;
     }
     private function resizeAndEncodeImage(string $tmpPath, int $maxWidth = 400): ?string {
         $mime = mime_content_type($tmpPath);
-        // Fallback: if GD not available, encode raw but only if small enough
         if (!function_exists('imagecreatefromjpeg')) {
-            $size = filesize($tmpPath);
-            if ($size > 500000) return null; // reject files > 500KB without GD
-            $data = file_get_contents($tmpPath);
-            return 'data:' . $mime . ';base64,' . base64_encode($data);
+            $size = filesize($tmpPath); if ($size > 500000) return null;
+            $data = file_get_contents($tmpPath); return 'data:' . $mime . ';base64,' . base64_encode($data);
         }
         $img = match($mime) {
-            'image/jpeg', 'image/jpg' => @imagecreatefromjpeg($tmpPath),
-            'image/png'  => @imagecreatefrompng($tmpPath),
-            'image/gif'  => @imagecreatefromgif($tmpPath),
-            'image/webp' => @imagecreatefromwebp($tmpPath),
-            default => false,
+            'image/jpeg', 'image/jpg' => @imagecreatefromjpeg($tmpPath), 'image/png' => @imagecreatefrompng($tmpPath), 'image/gif' => @imagecreatefromgif($tmpPath), 'image/webp' => @imagecreatefromwebp($tmpPath), default => false,
         };
         if (!$img) return null;
-        $origW = imagesx($img);
-        $origH = imagesy($img);
-        if ($origW <= $maxWidth) {
-            $newW = $origW;
-            $newH = $origH;
-        } else {
-            $newW = $maxWidth;
-            $newH = (int)(($maxWidth / $origW) * $origH);
-        }
+        $origW = imagesx($img); $origH = imagesy($img);
+        if ($origW <= $maxWidth) { $newW = $origW; $newH = $origH; }
+        else { $newW = $maxWidth; $newH = (int)(($maxWidth / $origW) * $origH); }
         $resized = imagecreatetruecolor($newW, $newH);
-        imagealphablending($resized, false);
-        imagesavealpha($resized, true);
+        imagealphablending($resized, false); imagesavealpha($resized, true);
         imagecopyresampled($resized, $img, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
-        ob_start();
-        imagejpeg($resized, null, 85);
-        $data = ob_get_clean();
-        imagedestroy($img);
-        imagedestroy($resized);
+        ob_start(); imagejpeg($resized, null, 85); $data = ob_get_clean();
+        imagedestroy($img); imagedestroy($resized);
         return 'data:image/jpeg;base64,' . base64_encode($data);
     }
 }
