@@ -46,6 +46,7 @@ match ($page) {
             'doselog'      => $ctrl->doselog(),
             'alerts'       => $ctrl->alerts(),
             'appointments' => $ctrl->appointments(),
+            'calendar'     => $ctrl->calendar(),
             'messages'     => $ctrl->messages(),
             'profile'      => $ctrl->profile(),
             default        => $ctrl->dashboard(),
@@ -98,52 +99,72 @@ match ($page) {
             $users    = new UserModel();
             $alerts   = new AlertModel();
             $doseLogs = new DoseLogModel();
-            
             $elders = $users->getAllLinkedElders($cmId);
             if (empty($elders)) { echo json_encode(['count' => 0]); exit; }
-            
             $doseLogs->sweepOverdueDoses(30);
-            
             require_once BASE_PATH . '/app/models/AppointmentModel.php';
             $appointmentModel = new AppointmentModel();
             $appointmentModel->sweepReminders();
-            
             $selectedElderId = (int) ($_SESSION['mgr_selected_elder_id'] ?? 0);
-            if (!$selectedElderId) {
-                $selectedElderId = (int) $elders[0]['user_id'];
-            }
-            
+            if (!$selectedElderId) { $selectedElderId = (int) $elders[0]['user_id']; }
             $totalCount = 0;
             $allMissed = [];
             foreach ($elders as $elder) {
                 $elderId = (int) $elder['user_id'];
                 if ($elderId !== $selectedElderId) continue;
-                
                 $totalCount += $alerts->countUnacknowledgedMissed($elderId);
                 $missed = $alerts->getMissedAlerts($elderId);
-                foreach ($missed as &$m) {
-                    $m['elder_name'] = trim(($elder['user_FirstName'] ?? '') . ' ' . ($elder['user_LastName'] ?? ''));
-                }
+                foreach ($missed as &$m) { $m['elder_name'] = trim(($elder['user_FirstName'] ?? '') . ' ' . ($elder['user_LastName'] ?? '')); }
                 $allMissed = array_merge($allMissed, $missed);
             }
-            
-            usort($allMissed, function($a, $b) {
-                return $b['mds_AlertSentAt'] <=> $a['mds_AlertSentAt'];
-            });
-            
+            usort($allMissed, function($a, $b) { return $b['mds_AlertSentAt'] <=> $a['mds_AlertSentAt']; });
             $latest = !empty($allMissed) ? $allMissed[0] : null;
             echo json_encode([
-                'count'   => $totalCount,
-                'latest'  => $latest ? [
+                'count'  => $totalCount,
+                'latest' => $latest ? [
                     'id'       => $latest['mds_id'] ?? 0,
                     'elder'    => $latest['elder_name'] ?? 'Elder',
                     'medicine' => $latest['mdn_Name'] ?? '—',
                     'date'     => $latest['dl_ScheduledDate'] ?? '',
-                    'time'     => isset($latest['ms_ScheduledTime'])
-                                    ? date('g:i A', strtotime($latest['ms_ScheduledTime']))
-                                    : '—',
+                    'time'     => isset($latest['ms_ScheduledTime']) ? date('g:i A', strtotime($latest['ms_ScheduledTime'])) : '—',
                 ] : null,
             ]);
+            exit;
+        }
+        if ($action === 'notif_count') {
+            header('Content-Type: application/json');
+            $cmId = (int) ($_SESSION['cm_id'] ?? 0);
+            if (!$cmId) { echo json_encode(['count' => 0]); exit; }
+            require_once BASE_PATH . '/app/models/UserModel.php';
+            require_once BASE_PATH . '/app/models/AlertModel.php';
+            require_once BASE_PATH . '/app/models/MedicineModel.php';
+            require_once BASE_PATH . '/app/models/AppointmentModel.php';
+            require_once BASE_PATH . '/app/models/CoManagerModel.php';
+            $users    = new UserModel();
+            $alerts   = new AlertModel();
+            $meds     = new MedicineModel();
+            $appts    = new AppointmentModel();
+            $cms      = new CoManagerModel();
+            $elders   = $users->getAllLinkedElders($cmId);
+            $selectedElderId = (int) ($_SESSION['mgr_selected_elder_id'] ?? 0);
+            if (!$selectedElderId && !empty($elders)) { $selectedElderId = (int) $elders[0]['user_id']; }
+            $count = 0;
+            // 2FA unprotected
+            $mgr = $cms->findById($cmId);
+            if (empty($mgr['cm_2fa_enabled'])) $count++;
+            if ($selectedElderId) {
+                // Unacknowledged missed doses
+                $count += $alerts->countUnacknowledgedMissed($selectedElderId);
+                // Low stock
+                $count += count($meds->getLowStock($selectedElderId));
+                // Upcoming appointments within 3 days
+                $upcoming = $appts->getUpcoming($selectedElderId);
+                foreach ($upcoming as $a) {
+                    $diff = (int)((strtotime($a['apm_DateTime']) - strtotime('today')) / 86400);
+                    if ($diff >= 0 && $diff <= 3) $count++;
+                }
+            }
+            echo json_encode(['count' => $count]);
             exit;
         }
         header('Content-Type: application/json');
@@ -275,6 +296,7 @@ match ($page) {
             'history'       => $ctrl->history(),
             'schedules'     => $ctrl->schedules(),
             'appointments'  => $ctrl->appointments(),
+            'calendar'      => $ctrl->calendar(),
             'notifications' => $ctrl->notifications(),
             'profile'       => $ctrl->profile(),
             default         => $ctrl->home(),

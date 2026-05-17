@@ -17,5 +17,21 @@
   <link rel="stylesheet" href="assets/css/elder.css">
   <link rel="stylesheet" href="assets/css/alarm.css">
   <link rel="stylesheet" href="assets/css/responsive.css?v=<?= time() ?>">
+  <style id="nav-pre-style">
+    /* Suppress sidenav WIDTH transition on initial load only */
+    .mgr-sidenav, .elder-sidenav { transition: none !important; }
+    html.mgr-pre-collapsed .mgr-sidenav { width: 76px; }
+    html.eld-pre-collapsed .elder-sidenav { width: 76px; }
+  </style>
+  <script>
+    (function() {
+      if (window.innerWidth > 900) {
+        if (localStorage.getItem('mgrNavCollapsed') === '1')
+          document.documentElement.classList.add('mgr-pre-collapsed');
+        if (localStorage.getItem('eldNavCollapsed') === '1')
+          document.documentElement.classList.add('eld-pre-collapsed');
+      }
+    })();
+  </script>
 </head>
 <body>

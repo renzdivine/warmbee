@@ -1,4 +1,4 @@
-<?php $pageTitle = 'History'; ?>
+<?php $pageTitle = 'Medicine Log'; ?>
 <?php require __DIR__ . '/../partials/head.php'; ?>
 <?php require __DIR__ . '/../partials/icons.php'; ?>
 <?php $activeTab = 'history'; ?>
@@ -33,7 +33,7 @@
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
           <div style="font-family:'Nunito',sans-serif;font-size:1.5rem;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:8px;">
             <svg class="icon icon-lg" style="color:var(--brand)"><use href="#icon-calendar"/></svg>
-            My Calendar
+            Medicine Log
           </div>
           <div style="font-family:'Nunito',sans-serif;font-size:1rem;font-weight:800;color:var(--muted);"><?= date('F Y') ?></div>
         </div>
@@ -148,27 +148,10 @@
     </div>
   </div>
 </div>
-<div id="logoutModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.5);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
-  <div style="background:#fff;border-radius:24px;padding:32px;max-width:320px;width:90%;box-shadow:0 24px 48px rgba(0,0,0,0.2);text-align:center;animation:slideUpFade 0.2s ease;">
-    <div style="width:64px;height:64px;border-radius:50%;background:rgba(239,68,68,0.1);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
-      <svg class="icon" style="color:var(--red);width:32px;height:32px;"><use href="#icon-log-out"/></svg>
-    </div>
-    <div style="font-size:1.15rem;font-weight:800;color:var(--ink);margin-bottom:8px;">Log Out?</div>
-    <div style="font-size:0.88rem;color:var(--muted);margin-bottom:24px;">Are you sure you want to log out of WarmBee?</div>
-    <div style="display:flex;gap:10px;">
-      <button onclick="closeLogoutModal()" style="flex:1;padding:12px;border-radius:12px;border:2px solid var(--rule);background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:700;color:var(--muted);cursor:pointer;">No, Stay</button>
-      <a href="index.php?page=auth&action=logout" style="flex:1;padding:12px;border-radius:12px;border:none;background:var(--red);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:700;color:#fff;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;">Yes, Log Out</a>
-    </div>
-  </div>
-</div>
+<div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
+<?php require __DIR__ . '/../partials/logout_modal.php'; ?>
 <script src="assets/js/app.js?v=<?= time() ?>"></script>
 <script>
-function toggleElderSidenav() { const n=document.getElementById('elderSidenav'),o=document.getElementById('elderSideOverlay'); if(window.innerWidth<=900){const op=!n.classList.contains('open');n.classList.toggle('open',op);if(o)o.classList.toggle('active',op);}else n.classList.toggle('collapsed'); }
-function closeElderSidenav() { document.getElementById('elderSidenav')?.classList.remove('open'); document.getElementById('elderSideOverlay')?.classList.remove('active'); }
-function showLogoutModal()  { document.getElementById('logoutModal').style.display='flex'; }
-function closeLogoutModal() { document.getElementById('logoutModal').style.display='none'; }
-document.getElementById('logoutModal').addEventListener('click',function(e){if(e.target===this)closeLogoutModal();});
-const flash = document.getElementById('serverFlash'); if(flash) showToast(flash.dataset.type,flash.dataset.msg);
 const logsData = <?= json_encode($dates, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 window.logsDataGlobal = logsData;
 function showDayDetails(dateKey) {

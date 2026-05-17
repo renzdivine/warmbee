@@ -10,168 +10,238 @@
     <div class="elder-main">
       <?php if (!empty($flash)): ?><div id="serverFlash" data-type="<?= $flash['type'] ?>" data-msg="<?= htmlspecialchars($flash['msg']) ?>"></div><?php endif; ?>
       <div class="elder-page active">
-        <div class="e-greeting">
-          <div style="flex:1;position:relative;z-index:1;">
-            <div class="e-greeting-hello" id="greetingText">Good evening,</div>
+
+        <?php
+          $totalToday  = ($stats['taken'] ?? 0) + ($stats['pending'] ?? 0) + ($stats['missed'] ?? 0);
+          $takenToday  = (int)($stats['taken'] ?? 0);
+          $missedToday = (int)($stats['missed'] ?? 0);
+          $nextAppt    = !empty($upcoming_appointments) ? $upcoming_appointments[0] : null;
+          $lowStock    = $low_stock ?? [];
+          $logMap      = [];
+          foreach ($today_logs as $l) { $logMap[$l['medicine_id']] = $l; }
+        ?>
+
+        <!-- Greeting Banner — amber/bee gradient with manager-style stats -->
+        <div class="e-greeting" style="margin-bottom:20px;display:flex;align-items:center;gap:20px;padding:24px 28px;flex-wrap:wrap;">
+          <!-- Left: greeting + name -->
+          <div style="flex:1;min-width:0;position:relative;z-index:1;">
+            <div class="e-greeting-hello" id="greetingText">Good morning,</div>
             <div class="e-greeting-name"><?= $elderName ?> <svg class="icon icon-lg"><use href="#icon-flower"/></svg></div>
-            <div class="e-greeting-mission"><svg class="icon icon-sm"><use href="#icon-sparkles"/></svg> Today's Mission: Stay Healthy!</div>
-            <div class="e-xp-bar-wrap"><div class="e-xp-bar" style="width:<?= min(100, ((int)($elder['honey_drops'] ?? 0) / 1000) * 100) ?>%;"></div></div>
-            <div class="e-level-label">
-              <span><svg class="icon icon-sm"><use href="#icon-star"/></svg> Explorer Bee</span>
-              <span style="display:flex;align-items:center;gap:4px;"><?= (int)($elder['honey_drops'] ?? 0) ?> / 1000 Honey Drops <svg class="icon icon-sm"><use href="#icon-droplet"/></svg></span>
+          </div>
+          <!-- Right: Stats row — same as manager banner -->
+          <div style="display:flex;align-items:center;gap:1px;flex-shrink:0;position:relative;z-index:1;background:rgba(255,255,255,0.12);border:1.5px solid rgba(255,255,255,0.2);border-radius:var(--r-xl);overflow:hidden;">
+            <div style="padding:12px 18px;text-align:center;min-width:80px;">
+              <div style="font-size:1.4rem;font-weight:900;color:#fff;line-height:1;"><?= $takenToday ?> <span style="font-size:0.85rem;font-weight:700;color:rgba(255,255,255,0.65);">/ <?= $totalToday ?></span></div>
+              <div style="font-size:0.58rem;color:rgba(255,255,255,0.7);font-weight:700;margin-top:4px;text-transform:uppercase;letter-spacing:0.5px;">Taken Today</div>
+            </div>
+            <div style="width:1px;height:36px;background:rgba(255,255,255,0.2);flex-shrink:0;"></div>
+            <div style="padding:12px 18px;text-align:center;min-width:72px;">
+              <div style="font-size:1.4rem;font-weight:900;color:<?= $missedToday > 0 ? 'rgba(255,180,180,1)' : '#fff' ?>;line-height:1;"><?= $missedToday ?></div>
+              <div style="font-size:0.58rem;color:rgba(255,255,255,0.7);font-weight:700;margin-top:4px;text-transform:uppercase;letter-spacing:0.5px;">Missed Today</div>
+            </div>
+            <div style="width:1px;height:36px;background:rgba(255,255,255,0.2);flex-shrink:0;"></div>
+            <div style="padding:12px 18px;text-align:center;min-width:72px;">
+              <div style="font-size:1.4rem;font-weight:900;color:#fff;line-height:1;"><?= $adherence ?? 0 ?>%</div>
+              <div style="font-size:0.58rem;color:rgba(255,255,255,0.7);font-weight:700;margin-top:4px;text-transform:uppercase;letter-spacing:0.5px;">Doses On Time</div>
             </div>
           </div>
-          <div style="position:absolute;right:20px;bottom:20px;z-index:1;animation:floatBobSlow 2s ease-in-out infinite alternate;">
-            <img src="assets/images/logo/final_logo_no_background.png" width="90" height="90" alt="WarmBee Logo">
-          </div>
         </div>
-        <?php $s = $stats; ?>
-        <div class="e-stat-row">
-          <div class="e-stat">
-            <div class="e-stat-icon" style="color:var(--brand)"><svg class="icon icon-lg"><use href="#icon-check-circle"/></svg></div>
-            <div class="e-stat-num" style="color:var(--brand);"><?= (int)($s['taken'] ?? 0) ?></div>
-            <div class="e-stat-label">Taken Today</div>
-          </div>
-          <div class="e-stat">
-            <div class="e-stat-icon" style="color:var(--amber)"><svg class="icon icon-lg"><use href="#icon-pill"/></svg></div>
-            <div class="e-stat-num" style="color:var(--amber);"><?= (int)($s['pending'] ?? 0) ?></div>
-            <div class="e-stat-label">Still Needed</div>
-          </div>
-          <?php if (($s['missed'] ?? 0) > 0): ?>
-          <div class="e-stat" style="border-color:#FCA5A5;background:var(--red-l);">
-            <div class="e-stat-icon" style="color:var(--red)"><svg class="icon icon-lg"><use href="#icon-alert-triangle"/></svg></div>
-            <div class="e-stat-num" style="color:var(--red);"><?= (int)($s['missed'] ?? 0) ?></div>
-            <div class="e-stat-label" style="color:var(--red);">Missed</div>
-          </div>
-          <?php endif; ?>
-          <div class="e-stat streak">
-            <div class="e-stat-icon"><svg class="icon icon-lg"><use href="#icon-flame"/></svg></div>
-            <div class="e-stat-num"><?= (int)($streak ?? 0) ?></div>
-            <div class="e-stat-label">Day Streak!</div>
-          </div>
-          <div class="e-stat">
-            <div class="e-stat-icon" style="color:var(--bee)"><svg class="icon icon-lg"><use href="#icon-star"/></svg></div>
-            <div class="e-stat-num" style="color:var(--bee);"><?= $adherence ?? 0 ?>%</div>
-            <div class="e-stat-label">Consistency</div>
-          </div>
-        </div>
-        <?php 
-          $isIndependent = isset($_SESSION['independent']) && $_SESSION['independent'];
-          $hasTakenDose = (int)($stats['taken'] ?? 0) > 0;
-          $msgModelHome = new MessageModel();
-          $linkedMgrIdsHome = $msgModelHome->getLinkedManagerIds((int)($elder['user_id'] ?? 0));
-          if (!$isIndependent && !empty($home_messages)): 
-              foreach ($home_messages as $msg):
-                  $msgBody   = $msg['am_MessageContent'] ?? $msg['body'] ?? '';
-                  $msgSender = $msg['sender_name'] ?? 'Family';
-                  $msgCmId   = $msg['cm_id'] ?? null;
-                  $isApt     = !empty($msg['apm_id']);
-                  if ($isApt || $hasTakenDose):
-                      $msgUnlinked = ($msgCmId !== 0 && !in_array($msgCmId, $linkedMgrIdsHome));
-        ?>
-        <div class="e-affirmation-bubble" style="margin-bottom:12px; <?= $msgUnlinked ? 'opacity:0.4;filter:grayscale(1);' : '' ?> <?= $isApt ? 'border-left:4px solid var(--brand); background:var(--brand-l);' : '' ?>">
-          <div class="e-aff-tag" style="<?= $isApt ? 'color:var(--brand);' : '' ?>">
-            <svg class="icon icon-sm"><use href="#icon-<?= $isApt ? 'calendar' : 'mail' ?>"/></svg> 
-            <?= $isApt ? 'Appointment Reminder' : 'Message from your family' ?>
-          </div>
-          <div class="e-aff-text" style="<?= $isApt ? 'color:var(--ink); font-weight:800;' : '' ?>">"<?= htmlspecialchars($msgBody) ?>"</div>
-          <div class="e-aff-from">— <?= htmlspecialchars($msgSender) ?></div>
-        </div>
-        <?php 
-                  endif;
-              endforeach;
-          endif; 
-        ?>
-        <?php if (!empty($upcoming_appointments)): ?>
-        <div style="font-family:'Nunito',sans-serif;font-size:1.2rem;font-weight:800;color:var(--ink);margin-bottom:14px;display:flex;align-items:center;gap:8px;">
-          <svg class="icon"><use href="#icon-calendar"/></svg> Your Upcoming Appointments
-        </div>
-        <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px;">
-          <?php foreach ($upcoming_appointments as $apt): ?>
-          <div class="e-card" style="padding:16px;display:flex;align-items:center;gap:16px;border-left:4px solid var(--amber);">
-            <div style="background:var(--amber-l);color:var(--amber);padding:10px;border-radius:12px;text-align:center;min-width:64px;">
-              <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;"><?= date('M', strtotime($apt['apm_DateTime'])) ?></div>
-              <div style="font-size:1.2rem;font-weight:900;line-height:1;"><?= date('d', strtotime($apt['apm_DateTime'])) ?></div>
+
+        <!-- 2-column layout: Today's Medicines | Next Appointment + SOS -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+
+          <!-- LEFT: Today's Medicines with tap-to-take -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-header-title">Today's Medicines</span>
+              <span class="badge badge-brand"><?= date('M j') ?></span>
             </div>
-            <div style="flex:1;">
-              <div style="font-size:1.05rem;font-weight:800;color:var(--ink);"><?= htmlspecialchars($apt['apm_DoctorName']) ?></div>
-              <div style="font-size:0.85rem;font-weight:700;color:var(--muted);margin-top:2px;">
-                <svg class="icon icon-sm" style="margin-right:2px;"><use href="#icon-clock"/></svg> <?= date('g:i A', strtotime($apt['apm_DateTime'])) ?>
-                <?php if (!empty($apt['apm_Location'])): ?>
-                • <svg class="icon icon-sm" style="margin-right:2px;"><use href="#icon-map-pin"/></svg> <?= htmlspecialchars($apt['apt_Location'] ?? $apt['apm_Location']) ?>
+            <?php if (empty($medicines)): ?>
+            <div style="padding:24px 20px;text-align:center;">
+              <svg class="icon icon-xl" style="color:var(--muted-2);margin-bottom:8px;"><use href="#icon-pill"/></svg>
+              <div class="small text-muted">No medicines scheduled today.</div>
+            </div>
+            <?php else: ?>
+            <div style="padding:0 20px 8px;">
+              <!-- Progress bar -->
+              <div style="margin:12px 0 14px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <span class="tiny fw-700" style="color:var(--muted);">Progress</span>
+                  <span class="tiny fw-800" style="color:var(--bee-d);"><?= $totalToday > 0 ? round(($takenToday/$totalToday)*100) : 0 ?>%</span>
+                </div>
+                <div style="height:8px;background:var(--canvas-2);border-radius:var(--r-pill);overflow:hidden;">
+                  <div style="height:100%;background:var(--bee);border-radius:var(--r-pill);width:<?= $totalToday > 0 ? round(($takenToday/$totalToday)*100) : 0 ?>%;transition:width 0.6s ease;"></div>
+                </div>
+              </div>
+              <!-- Medicine rows -->
+              <?php foreach ($medicines as $m):
+                $mId    = $m['mdn_id'] ?? $m['id'] ?? 0;
+                $msId   = $m['ms_id'] ?? 0;
+                $mName  = $m['mdn_Name'] ?? $m['name'] ?? '';
+                $mDose  = $m['mdn_Dosage'] ?? $m['dosage'] ?? '';
+                $mTime  = $m['ms_ScheduledTime'] ?? $m['scheduled_time'] ?? '';
+                $mPhoto = $m['mdn_PhotoURL'] ?? $m['photo_url'] ?? '';
+                $log    = $logMap[$mId] ?? null;
+                $st     = $log ? ($log['dl_Status'] ?? $log['status'] ?? 'pending') : 'pending';
+                $isDue  = false;
+                if ($st === 'pending' && !empty($mTime) && strlen($mTime) >= 5) {
+                    $schedMinutes = (int)substr($mTime, 0, 2) * 60 + (int)substr($mTime, 3, 2);
+                    $nowMinutes   = (int)date('H') * 60 + (int)date('i');
+                    $isDue = ($nowMinutes >= $schedMinutes - 15 && $nowMinutes <= $schedMinutes + 60);
+                }
+                $dotColor = $st === 'taken' ? 'var(--bee)' : ($st === 'missed' ? 'var(--red)' : ($isDue ? 'var(--amber)' : 'var(--muted-2)'));
+                $rowOpacity = $st === 'missed' ? '0.55' : '1';
+              ?>
+              <div class="log-row" style="opacity:<?= $rowOpacity ?>;<?= ($st !== 'taken') ? 'cursor:pointer;' : '' ?>"
+                   <?php if ($st !== 'taken'): ?>onclick="confirmTake(<?= $msId ?>, <?= $log ? ($log['id'] ?? 0) : 0 ?>, '<?= htmlspecialchars($mName) ?>')"<?php endif; ?>>
+                <?php if (!empty($mPhoto)): ?>
+                  <img src="<?= htmlspecialchars($mPhoto) ?>" style="width:32px;height:32px;border-radius:8px;object-fit:cover;border:1.5px solid var(--rule);flex-shrink:0;">
+                <?php else: ?>
+                  <div style="width:32px;height:32px;border-radius:8px;background:var(--bee-ll);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg class="icon icon-sm" style="color:var(--bee-d);"><use href="#icon-pill"/></svg></div>
+                <?php endif; ?>
+                <div style="flex:1;min-width:0;">
+                  <div class="small fw-700" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?= htmlspecialchars($mName) ?> <span class="tiny text-muted"><?= htmlspecialchars($mDose) ?></span></div>
+                  <div class="tiny text-muted"><?= !empty($mTime) ? date('g:i A', strtotime($mTime)) : '—' ?></div>
+                </div>
+                <?php if ($st === 'taken'): ?>
+                  <span class="badge" style="background:var(--bee-ll);color:var(--bee-d);font-size:0.6rem;flex-shrink:0;">Taken</span>
+                <?php elseif ($st === 'missed'): ?>
+                  <span class="badge badge-red" style="font-size:0.6rem;flex-shrink:0;">Missed</span>
+                <?php elseif ($isDue): ?>
+                  <span class="badge" style="background:var(--amber-l);color:var(--amber);font-size:0.6rem;flex-shrink:0;">Due Now</span>
+                <?php else: ?>
+                  <span class="badge badge-neutral" style="font-size:0.6rem;flex-shrink:0;">Pending</span>
+                <?php endif; ?>
+              </div>
+              <?php endforeach; ?>
+            </div>
+            <?php endif; ?>
+          </div>
+
+          <!-- RIGHT: Next Appointment + Emergency SOS -->
+          <div style="display:flex;flex-direction:column;gap:20px;">
+
+            <!-- Next Appointment -->
+            <div class="card">
+              <div class="card-header">
+                <span class="card-header-title">Next Appointment</span>
+                <a href="index.php?page=elder&tab=appointments" class="btn btn-ghost btn-sm">View all</a>
+              </div>
+              <div style="padding:12px 20px 16px;">
+                <?php if (!$nextAppt): ?>
+                <div style="padding:16px 0;text-align:center;">
+                  <svg class="icon icon-lg" style="color:var(--muted-2);margin-bottom:6px;"><use href="#icon-stethoscope"/></svg>
+                  <div class="small text-muted">No upcoming appointments.</div>
+                </div>
+                <?php else:
+                  $apptDt  = strtotime($nextAppt['apm_DateTime']);
+                  $aptDiff = (int)(($apptDt - strtotime('today')) / 86400);
+                  if (date('Y-m-d', $apptDt) === date('Y-m-d'))                                        { $urgColor = 'var(--red)';   $urgLabel = 'Today'; }
+                  elseif (date('Y-m-d', $apptDt) === date('Y-m-d', strtotime('tomorrow')))             { $urgColor = 'var(--amber)'; $urgLabel = 'Tomorrow'; }
+                  elseif ($aptDiff <= 7)                                                               { $urgColor = 'var(--bee-d)'; $urgLabel = "In {$aptDiff} days"; }
+                  else                                                                                 { $urgColor = 'var(--muted)'; $urgLabel = date('M j', $apptDt); }
+                ?>
+                <div style="display:flex;gap:14px;align-items:center;">
+                  <div style="background:var(--canvas-2);border:2px solid var(--rule);border-radius:12px;padding:8px 12px;text-align:center;min-width:54px;flex-shrink:0;">
+                    <div style="font-size:0.65rem;font-weight:800;text-transform:uppercase;color:var(--muted);letter-spacing:0.5px;"><?= date('M', $apptDt) ?></div>
+                    <div style="font-size:1.5rem;font-weight:900;color:var(--ink);line-height:1.1;font-family:'DM Mono',monospace;"><?= date('d', $apptDt) ?></div>
+                    <div style="font-size:0.6rem;font-weight:800;color:<?= $urgColor ?>;margin-top:2px;"><?= $urgLabel ?></div>
+                  </div>
+                  <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px;">
+                    <div class="small fw-800" style="color:var(--ink);"><?= htmlspecialchars($nextAppt['apm_DoctorName'] ?? '—') ?></div>
+                    <div class="tiny text-muted" style="display:flex;align-items:center;gap:4px;"><svg class="icon icon-sm"><use href="#icon-clock"/></svg> <?= date('g:i A', $apptDt) ?></div>
+                    <?php if (!empty($nextAppt['apm_Location'])): ?>
+                    <div class="tiny text-muted" style="display:flex;align-items:center;gap:4px;"><svg class="icon icon-sm"><use href="#icon-map-pin"/></svg> <?= htmlspecialchars($nextAppt['apm_Location']) ?></div>
+                    <?php endif; ?>
+                  </div>
+                </div>
                 <?php endif; ?>
               </div>
             </div>
-          </div>
-          <?php endforeach; ?>
-        </div>
-        <?php endif; ?>
-        <div style="font-family:'Nunito',sans-serif;font-size:1.2rem;font-weight:800;color:var(--ink);margin-bottom:14px;display:flex;align-items:center;gap:8px;">
-          <svg class="icon"><use href="#icon-pill"/></svg> Today's Medicine Quests
-          <span style="font-size:0.75rem;font-weight:700;color:var(--muted);background:var(--canvas-2);padding:4px 10px;border-radius:var(--r-pill);"><?= count($medicines) ?> Total</span>
-        </div>
-        <?php if (empty($medicines)): ?>
-          <div class="e-card e-card-p" style="text-align:center;padding:40px;">
-            <svg class="icon icon-xl" style="color:var(--muted);margin-bottom:12px;"><use href="#icon-pill"/></svg>
-            <div style="font-family:'Nunito';font-size:1rem;font-weight:700;color:var(--muted);">No medicines scheduled yet. Your caregiver will add them.</div>
-          </div>
-        <?php else: ?>
-        <div class="e-med-grid">
-          <?php
-          $logMap = [];
-          foreach ($today_logs as $l) { $logMap[$l['medicine_id']] = $l; }
-          foreach ($medicines as $m):
-            $mId   = $m['mdn_id'] ?? $m['id'] ?? 0;
-            $msId  = $m['ms_id'] ?? 0;
-            $mName = $m['mdn_Name'] ?? $m['name'] ?? '';
-            $mTime = $m['ms_ScheduledTime'] ?? $m['scheduled_time'] ?? '';
-            $log   = $logMap[$mId] ?? null;
-            $status = $log ? ($log['dl_Status'] ?? $log['status'] ?? 'pending') : 'pending';
-            $isDue = false;
-            if ($status === 'pending' && !empty($mTime) && strlen($mTime) >= 5) {
-                $schedMinutes = (int)substr($mTime, 0, 2) * 60 + (int)substr($mTime, 3, 2);
-                $nowMinutes   = (int)date('H') * 60 + (int)date('i');
-                $isDue = ($nowMinutes >= $schedMinutes - 15 && $nowMinutes <= $schedMinutes + 60);
-            }
-            $cardClass = $status === 'taken' ? 'done' : ($status === 'missed' ? 'later' : ($isDue ? 'due' : 'later'));
-          ?>
-          <div class="e-med-card <?= $cardClass ?>"
-               <?php if ($status !== 'taken'): ?> onclick="confirmTake(<?= $msId ?>, <?= $log ? ($log['id'] ?? 0) : 0 ?>, '<?= htmlspecialchars($mName) ?>')" <?php endif; ?> style="cursor:<?= $status !== 'taken' ? 'pointer' : 'default' ?>;">
-            <div class="e-med-card-badge <?= $cardClass ?>">
-              <?php if ($status === 'taken'): ?><svg class="icon icon-sm"><use href="#icon-check-circle"/></svg> Done
-              <?php elseif ($isDue): ?><svg class="icon icon-sm"><use href="#icon-zap"/></svg> TAP TO TAKE
-              <?php else: ?><svg class="icon icon-sm"><use href="#icon-clock"/></svg> <?= ucfirst($status) ?><?php endif; ?>
+
+            <!-- Low Stock -->
+            <div class="card">
+              <div class="card-header">
+                <span class="card-header-title">Low Stock</span>
+              </div>
+              <div style="padding:0 20px 8px;">
+                <?php if (empty($lowStock)): ?>
+                <div style="padding:16px 0;text-align:center;">
+                  <svg class="icon icon-lg" style="color:var(--brand);margin-bottom:6px;"><use href="#icon-check-circle"/></svg>
+                  <div class="small text-muted">All medicines are well stocked.</div>
+                </div>
+                <?php else: foreach ($lowStock as $med):
+                  $medPhoto = $med['mdn_PhotoURL'] ?? $med['photo_url'] ?? '';
+                  $medStock = (int)($med['mdn_StockCount'] ?? $med['stock'] ?? 0);
+                  $stockColor = $medStock <= 5 ? 'var(--red)' : 'var(--amber)';
+                  $stockBg    = $medStock <= 5 ? 'var(--red-l)' : 'var(--amber-l)';
+                ?>
+                <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1.5px solid var(--rule);">
+                  <?php if (!empty($medPhoto)): ?>
+                  <img src="<?= htmlspecialchars($medPhoto) ?>" style="width:34px;height:34px;border-radius:8px;object-fit:cover;border:1.5px solid var(--rule);flex-shrink:0;">
+                  <?php else: ?>
+                  <div style="width:34px;height:34px;border-radius:8px;background:var(--amber-l);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg class="icon icon-sm" style="color:var(--amber);"><use href="#icon-pill"/></svg></div>
+                  <?php endif; ?>
+                  <div style="flex:1;min-width:0;">
+                    <div class="small fw-700" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?= htmlspecialchars($med['mdn_Name'] ?? $med['name'] ?? '—') ?></div>
+                    <div class="tiny text-muted"><?= htmlspecialchars($med['mdn_Dosage'] ?? $med['dosage'] ?? '') ?></div>
+                  </div>
+                  <span class="badge" style="background:<?= $stockBg ?>;color:<?= $stockColor ?>;font-size:0.65rem;flex-shrink:0;"><?= $medStock ?> left</span>
+                </div>
+                <?php endforeach; endif; ?>
+              </div>
             </div>
-            <div class="e-med-card-icon" style="color:var(--brand)">
-              <?php if (!empty($m['photo_url'])): ?>
-                <img src="<?= htmlspecialchars($m['photo_url']) ?>" class="img-zoom" style="width:48px;height:48px;border-radius:12px;object-fit:cover;border:1.5px solid var(--rule);">
-              <?php else: ?>
-                <svg width="48" height="48"><use href="#icon-pill"/></svg>
-              <?php endif; ?>
-            </div>
-            <div class="e-med-card-name"><?= htmlspecialchars($mName) ?></div>
-            <div class="e-med-card-time"><svg class="icon icon-sm"><use href="#icon-clock"/></svg> <?= !empty($mTime) ? date('g:i A', strtotime($mTime)) : 'No time' ?></div>
-            <div class="e-med-card-reward">Reward: +10 <svg class="icon icon-sm"><use href="#icon-droplet"/></svg></div>
-          </div>
-          <?php endforeach; ?>
+
+          </div><!-- end right column -->
+        </div><!-- end 2-col grid -->
+
+        <!-- Emergency SOS — full-width banner, single instance -->
+        <div style="margin-top:24px;display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+          <div style="flex:1;height:2px;background:linear-gradient(90deg,var(--red-l),transparent);border-radius:2px;"></div>
+          <span style="font-size:0.72rem;font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:1px;white-space:nowrap;display:flex;align-items:center;gap:5px;">
+            <svg class="icon icon-sm" style="color:var(--red);width:13px;height:13px;"><use href="#icon-alert-triangle"/></svg>
+            Emergency
+          </span>
+          <div style="flex:1;height:2px;background:linear-gradient(90deg,transparent,var(--red-l));border-radius:2px;"></div>
         </div>
-        <?php endif; ?>
         <form method="POST" action="index.php?page=elder&action=sos" id="sosForm">
           <input type="hidden" name="lat" id="sosLat">
           <input type="hidden" name="lon" id="sosLon">
-          <button type="button" class="e-sos-btn" onclick="openSosModal()">
-            <svg class="icon icon-lg"><use href="#icon-alert-triangle"/></svg> Emergency SOS
+          <button type="button" onclick="openSosModal()"
+            style="width:100%;background:linear-gradient(135deg,var(--red) 0%,#b91c1c 100%);border:none;border-radius:var(--r-xl);padding:22px 28px;display:flex;align-items:center;gap:20px;box-shadow:0 8px 28px rgba(239,68,68,0.3);cursor:pointer;position:relative;overflow:hidden;transition:box-shadow 0.2s,transform 0.15s;text-align:left;"
+            onmouseenter="this.style.boxShadow='0 12px 36px rgba(239,68,68,0.45)';this.style.transform='translateY(-2px)'"
+            onmouseleave="this.style.boxShadow='0 8px 28px rgba(239,68,68,0.3)';this.style.transform='translateY(0)'">
+            <!-- Pulsing icon -->
+            <div style="flex-shrink:0;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,0.2);border:3px solid rgba(255,255,255,0.5);display:flex;align-items:center;justify-content:center;animation:sosBtnPulse 1.8s ease-in-out infinite;">
+              <svg class="icon" style="color:#fff;width:28px;height:28px;"><use href="#icon-alert-triangle"/></svg>
+            </div>
+            <!-- Text -->
+            <div style="flex:1;min-width:0;position:relative;z-index:1;">
+              <div style="font-size:1.15rem;font-weight:900;color:#fff;margin-bottom:3px;letter-spacing:-0.2px;">Emergency SOS</div>
+              <div style="font-size:0.8rem;color:rgba(255,255,255,0.75);font-weight:600;">Tap to alert all family members + capture GPS location</div>
+            </div>
+            <!-- Arrow -->
+            <div style="flex-shrink:0;position:relative;z-index:1;">
+              <svg class="icon" style="color:rgba(255,255,255,0.7);width:24px;height:24px;"><use href="#icon-chevron-right"/></svg>
+            </div>
+            <!-- Decorative circle -->
+            <div style="position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,0.06);pointer-events:none;"></div>
           </button>
         </form>
-        <div class="e-sos-note">Sends alert to all family members + captures your GPS location</div>
-        <form id="takeDoseForm" method="POST" action="index.php?page=elder&action=take_dose" style="display:none;">
-          <input type="hidden" name="log_id" id="takeDoseLogId">
-          <input type="hidden" name="ms_id" id="takeDoseMsId">
-        </form>
+
+        <style>
+        @keyframes sosBtnPulse {
+          0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0.4); }
+          50%       { box-shadow: 0 0 0 8px rgba(255,255,255,0); }
+        }
+        </style>
+
       </div>
     </div>
   </div>
 </div>
+
+<!-- Medicine Alarm Modal -->
 <div id="medAlarmModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);align-items:center;justify-content:center;">
   <div style="background:#fff;border-radius:24px;padding:36px 28px;max-width:360px;width:92%;box-shadow:0 24px 80px rgba(245,158,11,0.3);text-align:center;animation:slideUpFade 0.2s ease;border:3px solid var(--amber);">
     <div style="width:80px;height:80px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;animation:medPulse 0.8s ease-in-out infinite alternate;box-shadow:0 0 0 0 rgba(245,158,11,0.6);">
@@ -189,6 +259,8 @@
     <button onclick="promptMissDose()" style="width:100%;padding:12px;border-radius:14px;border:none;background:rgba(239,68,68,0.1);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.95rem;font-weight:700;color:var(--red);cursor:pointer;">I can't take it right now</button>
   </div>
 </div>
+
+<!-- Skip Reason Modal -->
 <div id="missReasonModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);align-items:center;justify-content:center;">
   <div style="background:#fff;border-radius:24px;padding:36px 28px;max-width:360px;width:92%;box-shadow:0 24px 80px rgba(0,0,0,0.3);text-align:center;animation:slideUpFade 0.2s ease;">
     <div style="font-size:1.4rem;font-weight:900;color:var(--ink);margin-bottom:12px;">Why are you skipping?</div>
@@ -206,6 +278,8 @@
     </div>
   </div>
 </div>
+
+<!-- Affirmation Modal -->
 <div id="affirmationModal" style="display:none;position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,0.6);backdrop-filter:blur(10px);align-items:center;justify-content:center;">
   <div style="background:#fff;border-radius:28px;padding:40px 28px;max-width:360px;width:92%;box-shadow:0 24px 80px rgba(245,158,11,0.35);text-align:center;animation:slideUpFade 0.3s ease;border:3px solid var(--bee);">
     <div style="font-size:3rem;margin-bottom:12px;animation:floatBobSlow 1.5s ease-in-out infinite alternate;">🌸</div>
@@ -215,6 +289,8 @@
     <button onclick="document.getElementById('affirmationModal').style.display='none'" style="width:100%;padding:14px;border-radius:14px;border:none;background:var(--brand);font-family:'Plus Jakarta Sans',sans-serif;font-size:1rem;font-weight:800;color:#fff;cursor:pointer;">Thank you! 🍯</button>
   </div>
 </div>
+
+<!-- Emergency SOS Modal -->
 <div id="sosModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);align-items:center;justify-content:center;">
   <div style="background:#fff;border-radius:24px;padding:36px 28px;max-width:360px;width:92%;box-shadow:0 24px 80px rgba(239,68,68,0.3);text-align:center;animation:slideUpFade 0.2s ease;border:3px solid var(--red);">
     <div id="sosPulse" style="width:80px;height:80px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;animation:sosPulse 0.8s ease-in-out infinite alternate;box-shadow:0 0 0 0 rgba(239,68,68,0.6);">
@@ -230,30 +306,16 @@
     <button onclick="cancelSos()" style="width:100%;padding:14px;border-radius:14px;border:2px solid var(--rule);background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.95rem;font-weight:700;color:var(--muted);cursor:pointer;">Stop Alarm</button>
   </div>
 </div>
+
 <style>
 @keyframes sosPulse { from { box-shadow: 0 0 0 0 rgba(239,68,68,0.7); } to { box-shadow: 0 0 0 20px rgba(239,68,68,0); } }
 @keyframes medPulse { from { box-shadow: 0 0 0 0 rgba(245,158,11,0.7); } to { box-shadow: 0 0 0 20px rgba(245,158,11,0); } }
 </style>
+
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
-<div id="logoutModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(26,18,8,0.45);backdrop-filter:blur(6px);align-items:center;justify-content:center;">
-  <div style="background:#fff;border-radius:20px;padding:32px 28px;max-width:360px;width:90%;box-shadow:0 20px 60px rgba(26,18,8,0.2);text-align:center;animation:slideUpFade 0.2s ease;">
-    <div style="width:56px;height:56px;border-radius:50%;background:var(--red-l);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;"><svg class="icon" style="color:var(--red);width:28px;height:28px;"><use href="#icon-logout"/></svg></div>
-    <div style="font-size:1.15rem;font-weight:800;color:var(--ink);margin-bottom:8px;">Log Out?</div>
-    <div style="font-size:0.88rem;color:var(--muted);margin-bottom:24px;">Are you sure you want to log out of WarmBee?</div>
-    <div style="display:flex;gap:10px;">
-      <button onclick="closeLogoutModal()" style="flex:1;padding:12px;border-radius:12px;border:2px solid var(--rule);background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:700;color:var(--muted);cursor:pointer;">No, Stay</button>
-      <a href="index.php?page=auth&action=logout" style="flex:1;padding:12px;border-radius:12px;border:none;background:var(--red);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:700;color:#fff;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;">Yes, Log Out</a>
-    </div>
-  </div>
-</div>
+<?php require __DIR__ . '/../partials/logout_modal.php'; ?>
 <script src="assets/js/app.js?v=<?= time() ?>"></script>
 <script>
-function toggleElderSidenav() { const n=document.getElementById('elderSidenav'),o=document.getElementById('elderSideOverlay'); if(window.innerWidth<=900){const op=!n.classList.contains('open');n.classList.toggle('open',op);if(o)o.classList.toggle('active',op);}else n.classList.toggle('collapsed'); }
-function closeElderSidenav() { document.getElementById('elderSidenav')?.classList.remove('open'); document.getElementById('elderSideOverlay')?.classList.remove('active'); }
-const flash = document.getElementById('serverFlash'); if(flash) showToast(flash.dataset.type,flash.dataset.msg);
-function showLogoutModal()  { document.getElementById('logoutModal').style.display='flex'; }
-function closeLogoutModal() { document.getElementById('logoutModal').style.display='none'; }
-document.getElementById('logoutModal').addEventListener('click',function(e){if(e.target===this)closeLogoutModal();});
 (function() {
   function updateGreeting() {
     const h = new Date().getHours();
@@ -268,6 +330,7 @@ document.getElementById('logoutModal').addEventListener('click',function(e){if(e
   updateGreeting();
   setInterval(updateGreeting, 60000);
 })();
+
 let sosAudio = null;
 function sendSosAlert(lat, lon) {
   document.getElementById('sosLat').value = lat ?? '';
@@ -277,7 +340,7 @@ function sendSosAlert(lat, lon) {
   data.append('ajax', '1');
   fetch(form.action, { method: 'POST', body: data })
     .then(res => res.json())
-    .then(res => { if (typeof showToast === 'function') showToast('error', 'Emergency SOS sent! Family alerted!'); })
+    .then(() => { if (typeof showToast === 'function') showToast('error', 'Emergency SOS sent! Family alerted!'); })
     .catch(() => {});
 }
 window.openSosModal = function() {
@@ -290,10 +353,9 @@ window.openSosModal = function() {
   if (locDisplay) locDisplay.textContent = '';
   if (sosAudio) { sosAudio.pause(); sosAudio.currentTime = 0; }
   sosAudio = new Audio('assets/sounds/SOS_sound.mp3');
-  sosAudio.loop = true;
-  sosAudio.volume = 0.8;
-  sosAudio.play().catch(err => { console.warn('Could not play SOS audio:', err); });
-  if (navigator.vibrate) { navigator.vibrate([500, 200, 500, 200, 500, 200, 500]); }
+  sosAudio.loop = true; sosAudio.volume = 0.8;
+  sosAudio.play().catch(() => {});
+  if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500, 200, 500]);
   let alertSent = false;
   if (navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(
@@ -301,13 +363,13 @@ window.openSosModal = function() {
         if (alertSent) return; alertSent = true;
         const lat = pos.coords.latitude.toFixed(6);
         const lon = pos.coords.longitude.toFixed(6);
-        if (locStat) { locStat.innerHTML = '<svg class="icon icon-sm" style="color:var(--green)"><use href="#icon-check-circle"/></svg> Location captured — family notified!'; }
+        if (locStat) locStat.innerHTML = '<svg class="icon icon-sm" style="color:var(--green)"><use href="#icon-check-circle"/></svg> Location captured — family notified!';
         if (locDisplay) locDisplay.textContent = lat + ', ' + lon;
         sendSosAlert(lat, lon);
       },
-      function(err) {
+      function() {
         if (alertSent) return; alertSent = true;
-        if (locStat) { locStat.innerHTML = '<svg class="icon icon-sm" style="color:var(--amber)"><use href="#icon-alert-triangle"/></svg> Location unavailable — alert sent anyway!'; }
+        if (locStat) locStat.innerHTML = '<svg class="icon icon-sm" style="color:var(--amber)"><use href="#icon-alert-triangle"/></svg> Location unavailable — alert sent anyway!';
         if (locDisplay) locDisplay.textContent = 'Enable location for better accuracy';
         sendSosAlert(null, null);
       },
@@ -322,174 +384,175 @@ window.openSosModal = function() {
       }
     }, 2500);
   } else {
-    if (locStat) { locStat.innerHTML = '<svg class="icon icon-sm" style="color:var(--amber)"><use href="#icon-alert-triangle"/></svg> GPS not supported — alert sent!'; }
+    if (locStat) locStat.innerHTML = '<svg class="icon icon-sm" style="color:var(--amber)"><use href="#icon-alert-triangle"/></svg> GPS not supported — alert sent!';
     sendSosAlert(null, null);
   }
 };
 window.cancelSos = function() {
   const sosModal = document.getElementById('sosModal');
   if (sosModal) sosModal.style.display = 'none';
-  try { if (sosAudio) { sosAudio.pause(); sosAudio.currentTime = 0; sosAudio = null; } } catch (e) { console.warn('Error stopping SOS audio:', e); }
+  try { if (sosAudio) { sosAudio.pause(); sosAudio.currentTime = 0; sosAudio = null; } } catch (e) {}
   if (navigator.vibrate) navigator.vibrate(0);
-  fetch('index.php?page=elder&action=cancel_sos', { method: 'POST' }).catch(err => console.warn('Error cancelling SOS:', err));
+  fetch('index.php?page=elder&action=cancel_sos', { method: 'POST' }).catch(() => {});
 };
+
 const medSchedule = [
 <?php
 foreach ($medicines as $m) {
-    $msId   = $m['ms_id'] ?? 0;
-    $mId    = $m['mdn_id'] ?? $m['id'] ?? 0;
-    $mName2 = $m['mdn_Name'] ?? $m['name'] ?? '';
-    $mTime  = $m['ms_ScheduledTime'] ?? $m['scheduled_time'] ?? '';
-    $log    = $logMap[$mId] ?? null;
-    $logStatus = $log ? ($log['dl_Status'] ?? $log['status'] ?? 'pending') : 'pending';
-    $logId     = $log ? ($log['dl_id'] ?? $log['id'] ?? 0) : 0;
-    if ($mTime) {
-        $snoozeUntil = $log['dl_SnoozeUntil'] ?? $log['snooze_until'] ?? '';
-        echo "{id: {$msId}, msId: {$msId}, logId: {$logId}, status: '{$logStatus}', snoozeUntil: '{$snoozeUntil}', name: '".addslashes($mName2)."', time: '{$mTime}'},\n";
+    $msId2     = $m['ms_id'] ?? 0;
+    $mId2      = $m['mdn_id'] ?? $m['id'] ?? 0;
+    $mName2    = $m['mdn_Name'] ?? $m['name'] ?? '';
+    $mTime2    = $m['ms_ScheduledTime'] ?? $m['scheduled_time'] ?? '';
+    $log2      = $logMap[$mId2] ?? null;
+    $logStatus = $log2 ? ($log2['dl_Status'] ?? $log2['status'] ?? 'pending') : 'pending';
+    $logId     = $log2 ? ($log2['dl_id'] ?? $log2['id'] ?? 0) : 0;
+    $snoozeUntil = $log2['dl_SnoozeUntil'] ?? $log2['snooze_until'] ?? '';
+    if ($mTime2) {
+        echo "{id:{$msId2},msId:{$msId2},logId:{$logId},status:'{$logStatus}',snoozeUntil:'{$snoozeUntil}',name:'".addslashes($mName2)."',time:'{$mTime2}'},\n";
     }
 }
 ?>
 ];
-let medAlarmAudio = null;
-let currentMedAlarmLogId = null;
-let currentMedAlarmMsId = null;
-let triggeredAlarms = new Set();
+
+let medAlarmAudio = null, currentMedAlarmLogId = null, currentMedAlarmMsId = null;
+const _storedAlarms = sessionStorage.getItem('triggeredAlarms');
+let triggeredAlarms = new Set(_storedAlarms ? JSON.parse(_storedAlarms) : []);
+function _saveTriggeredAlarms() { sessionStorage.setItem('triggeredAlarms', JSON.stringify([...triggeredAlarms])); }
+
 function checkMedAlarms() {
-    const now = new Date();
-    const nowMinutes = now.getHours() * 60 + now.getMinutes();
-    medSchedule.forEach(med => {
-        if (triggeredAlarms.has(med.id)) return;
-        let shouldTrigger = false;
-        if (med.status === 'snoozed' && med.snoozeUntil) {
-            const snoozeTime = new Date(med.snoozeUntil);
-            if (now >= snoozeTime) { shouldTrigger = true; }
-        } else if (med.status === 'pending') {
-            const timeStr = med.time.trim();
-            let schedMinutes = 0;
-            if (timeStr) {
-                const parts = timeStr.split(':');
-                if (parts.length >= 2) { schedMinutes = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10); }
-            }
-            const diff = nowMinutes - schedMinutes;
-            if (diff >= 0 && diff <= 60) { shouldTrigger = true; }
-        }
-        if (shouldTrigger) { triggerMedAlarm(med); }
-    });
+  const now = new Date(), nowMinutes = now.getHours() * 60 + now.getMinutes();
+  medSchedule.forEach(med => {
+    if (med.status === 'taken' || med.status === 'missed') return;
+    if (triggeredAlarms.has(med.id)) return;
+    let shouldTrigger = false;
+    if (med.status === 'snoozed' && med.snoozeUntil) {
+      if (now >= new Date(med.snoozeUntil)) shouldTrigger = true;
+    } else if (med.status === 'pending' && med.time) {
+      const parts = med.time.split(':');
+      if (parts.length >= 2) {
+        const schedMinutes = parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+        const diff = nowMinutes - schedMinutes;
+        if (diff >= 0 && diff <= 30) shouldTrigger = true;
+      }
+    }
+    if (shouldTrigger) triggerMedAlarm(med);
+  });
 }
+
 function triggerMedAlarm(med) {
-    triggeredAlarms.add(med.id);
-    currentMedAlarmLogId = med.logId;
-    currentMedAlarmMsId = med.msId;
-    const modal = document.getElementById('medAlarmModal');
-    const nameElement = document.getElementById('medAlarmName');
-    if (nameElement) nameElement.textContent = med.name || 'Medicine';
-    if (modal) { modal.style.display = 'flex'; setTimeout(() => { if (modal.style.display !== 'flex') { modal.style.display = 'flex'; } }, 100); }
-    if (medAlarmAudio) { medAlarmAudio.pause(); medAlarmAudio.currentTime = 0; }
-    medAlarmAudio = new Audio('assets/sounds/SOS_sound.mp3');
-    medAlarmAudio.volume = 0.6;
-    medAlarmAudio.loop = true;
-    medAlarmAudio.play().catch(err => { console.warn('Could not play medication alarm audio:', err); });
-    if (navigator.vibrate) { navigator.vibrate([200, 100, 200, 100, 200]); }
+  triggeredAlarms.add(med.id); _saveTriggeredAlarms();
+  currentMedAlarmLogId = med.logId; currentMedAlarmMsId = med.msId;
+  const modal = document.getElementById('medAlarmModal');
+  const nameEl = document.getElementById('medAlarmName');
+  if (nameEl) nameEl.textContent = med.name || 'Medicine';
+  if (modal) modal.style.display = 'flex';
+  if (medAlarmAudio) { medAlarmAudio.pause(); medAlarmAudio.currentTime = 0; }
+  medAlarmAudio = new Audio('assets/sounds/SOS_sound.mp3');
+  medAlarmAudio.volume = 0.6; medAlarmAudio.loop = true;
+  medAlarmAudio.play().catch(() => {});
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 200]);
 }
 function stopMedAudio() {
-    try { if (medAlarmAudio) { medAlarmAudio.pause(); medAlarmAudio.currentTime = 0; medAlarmAudio = null; } } catch (e) { console.warn('Error stopping medication audio:', e); }
-    if (navigator.vibrate) { navigator.vibrate(0); }
+  try { if (medAlarmAudio) { medAlarmAudio.pause(); medAlarmAudio.currentTime = 0; medAlarmAudio = null; } } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate(0);
 }
+
 window.confirmTake = function(msId, logId, name) {
-    currentMedAlarmMsId = msId;
-    currentMedAlarmLogId = logId;
-    const medModal = document.getElementById('medAlarmModal');
-    const nameElement = document.getElementById('medAlarmName');
-    if (nameElement) nameElement.textContent = name || 'Medicine';
-    if (medModal) { medModal.style.display = 'flex'; }
-    if (!medAlarmAudio) { medAlarmAudio = new Audio('assets/sounds/SOS_sound.mp3'); medAlarmAudio.volume = 0.6; medAlarmAudio.loop = true; }
-    medAlarmAudio.play().catch(err => { console.warn('Could not play medication alarm:', err); });
-    if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+  currentMedAlarmMsId = msId; currentMedAlarmLogId = logId;
+  const nameEl = document.getElementById('medAlarmName');
+  if (nameEl) nameEl.textContent = name || 'Medicine';
+  const modal = document.getElementById('medAlarmModal');
+  if (modal) modal.style.display = 'flex';
+  if (!medAlarmAudio) { medAlarmAudio = new Audio('assets/sounds/SOS_sound.mp3'); medAlarmAudio.volume = 0.6; medAlarmAudio.loop = true; }
+  medAlarmAudio.play().catch(() => {});
+  if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
 };
 window.takeMedAlarm = function() {
-    stopMedAudio();
-    const modal = document.getElementById('medAlarmModal');
-    if (modal) modal.style.display = 'none';
-    if (currentMedAlarmLogId !== null || currentMedAlarmMsId !== null) {
-        const formData = new FormData();
-        formData.append('log_id', currentMedAlarmLogId || 0);
-        formData.append('ms_id', currentMedAlarmMsId || 0);
-        formData.append('ajax', '1');
-        fetch('index.php?page=elder&action=take_dose', { method: 'POST', body: formData })
-        .then(res => res.json())
-        .then(data => {
-            if (data.success) {
-                medSchedule.forEach(med => { if (med.msId === currentMedAlarmMsId) med.status = 'taken'; });
-                if (typeof showToast === 'function') showToast('success', '✅ Medicine taken! +10 Honey Drops');
-                if (data.first_dose && data.affirmation) {
-                    const affModal = document.getElementById('affirmationModal');
-                    const bodyEl = document.getElementById('affirmationBody');
-                    const senderEl = document.getElementById('affirmationSender');
-                    if (bodyEl) bodyEl.textContent = '"' + data.affirmation.body + '"';
-                    if (senderEl) senderEl.textContent = '— ' + data.affirmation.sender;
-                    if (affModal) affModal.style.display = 'flex';
-                    document.querySelector('#affirmationModal button').addEventListener('click', () => window.location.reload(), { once: true });
-                } else { setTimeout(() => window.location.reload(), 1500); }
-            }
-        })
-        .catch(err => { console.error('Error taking dose:', err); if (modal) modal.style.display = 'none'; });
-    }
+  stopMedAudio();
+  const modal = document.getElementById('medAlarmModal');
+  if (modal) modal.style.display = 'none';
+  const formData = new FormData();
+  formData.append('log_id', currentMedAlarmLogId || 0);
+  formData.append('ms_id', currentMedAlarmMsId || 0);
+  formData.append('ajax', '1');
+  fetch('index.php?page=elder&action=take_dose', { method: 'POST', body: formData })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        medSchedule.forEach(med => { if (med.msId === currentMedAlarmMsId) med.status = 'taken'; });
+        triggeredAlarms.delete(currentMedAlarmMsId); _saveTriggeredAlarms();
+        if (typeof showToast === 'function') showToast('success', '✅ Medicine taken! Well done!');
+        if (data.first_dose && data.affirmation) {
+          const affModal = document.getElementById('affirmationModal');
+          const bodyEl   = document.getElementById('affirmationBody');
+          const senderEl = document.getElementById('affirmationSender');
+          if (bodyEl)   bodyEl.textContent   = '"' + data.affirmation.body + '"';
+          if (senderEl) senderEl.textContent = '— ' + data.affirmation.sender;
+          if (affModal) affModal.style.display = 'flex';
+          document.querySelector('#affirmationModal button').addEventListener('click', () => window.location.reload(), { once: true });
+        } else { setTimeout(() => window.location.reload(), 1500); }
+      }
+    }).catch(() => { if (modal) modal.style.display = 'none'; });
 };
 window.snoozeMedAlarm = function() {
-    stopMedAudio();
-    const modal = document.getElementById('medAlarmModal');
-    if (modal) modal.style.display = 'none';
-    if (currentMedAlarmLogId !== null || currentMedAlarmMsId !== null) {
-        const formData = new FormData();
-        formData.append('log_id', currentMedAlarmLogId || 0);
-        formData.append('ms_id', currentMedAlarmMsId || 0);
-        formData.append('ajax', '1');
-        fetch('index.php?page=elder&action=snooze_dose', { method: 'POST', body: formData })
-        .then(res => {
-            if (res.ok) {
-                medSchedule.forEach(med => { if (med.msId === currentMedAlarmMsId) { med.status = 'snoozed'; med.snoozeUntil = new Date(Date.now() + 5 * 60000).toISOString(); } });
-                if (typeof showToast === 'function') showToast('info', 'Alarm snoozed for 5 minutes.');
-                triggeredAlarms.delete(currentMedAlarmMsId);
-            }
-        })
-        .catch(err => { console.error('Error snoozing dose:', err); if (modal) modal.style.display = 'none'; });
-    }
+  stopMedAudio();
+  const modal = document.getElementById('medAlarmModal');
+  if (modal) modal.style.display = 'none';
+  const formData = new FormData();
+  formData.append('log_id', currentMedAlarmLogId || 0);
+  formData.append('ms_id', currentMedAlarmMsId || 0);
+  formData.append('ajax', '1');
+  fetch('index.php?page=elder&action=snooze_dose', { method: 'POST', body: formData })
+    .then(res => {
+      if (res.ok) {
+        medSchedule.forEach(med => { if (med.msId === currentMedAlarmMsId) { med.status = 'snoozed'; med.snoozeUntil = new Date(Date.now() + 5*60000).toISOString(); } });
+        if (typeof showToast === 'function') showToast('info', 'Alarm snoozed for 5 minutes.');
+        triggeredAlarms.delete(currentMedAlarmMsId); _saveTriggeredAlarms();
+      }
+    }).catch(() => {});
 };
 window.promptMissDose = function() {
-    stopMedAudio();
-    const medModal = document.getElementById('medAlarmModal');
-    const missModal = document.getElementById('missReasonModal');
-    if (medModal) medModal.style.display = 'none';
-    if (missModal) missModal.style.display = 'flex';
+  stopMedAudio();
+  document.getElementById('medAlarmModal').style.display  = 'none';
+  document.getElementById('missReasonModal').style.display = 'flex';
 };
 window.submitMissDose = function() {
-    const missModal = document.getElementById('missReasonModal');
-    if (currentMedAlarmLogId !== null || currentMedAlarmMsId !== null) {
-        const reasonSelect = document.getElementById('missReasonInput');
-        const reason = reasonSelect ? reasonSelect.value : '';
-        const formData = new FormData();
-        formData.append('log_id', currentMedAlarmLogId || 0);
-        formData.append('ms_id', currentMedAlarmMsId || 0);
-        formData.append('reason', reason);
-        formData.append('ajax', '1');
-        fetch('index.php?page=elder&action=miss_dose', { method: 'POST', body: formData })
-        .then(res => {
-            if (res.ok) {
-                medSchedule.forEach(med => { if (med.msId === currentMedAlarmMsId) { med.status = 'missed'; } });
-                if (missModal) missModal.style.display = 'none';
-                if (typeof showToast === 'function') showToast('error', 'Dose marked as missed.');
-                setTimeout(() => window.location.reload(), 1500);
-            }
-        })
-        .catch(err => { console.error('Error marking dose as missed:', err); if (missModal) missModal.style.display = 'none'; });
-    }
+  const missModal = document.getElementById('missReasonModal');
+  const reason    = document.getElementById('missReasonInput')?.value || '';
+  const formData  = new FormData();
+  formData.append('log_id', currentMedAlarmLogId || 0);
+  formData.append('ms_id',  currentMedAlarmMsId  || 0);
+  formData.append('reason', reason);
+  formData.append('ajax',   '1');
+  fetch('index.php?page=elder&action=miss_dose', { method: 'POST', body: formData })
+    .then(res => {
+      if (res.ok) {
+        medSchedule.forEach(med => { if (med.msId === currentMedAlarmMsId) med.status = 'missed'; });
+        triggeredAlarms.add(currentMedAlarmMsId); _saveTriggeredAlarms();
+        if (missModal) missModal.style.display = 'none';
+        if (typeof showToast === 'function') showToast('error', 'Dose marked as missed.');
+        setTimeout(() => window.location.reload(), 1500);
+      }
+    }).catch(() => { if (missModal) missModal.style.display = 'none'; });
 };
 window.cancelMissPrompt = function() {
-    const medModal = document.getElementById('medAlarmModal');
-    const missModal = document.getElementById('missReasonModal');
-    if (missModal) missModal.style.display = 'none';
-    if (medModal) medModal.style.display = 'flex';
-    if (medAlarmAudio) { medAlarmAudio.play().catch(err => { console.warn('Could not resume medication alarm:', err); }); }
+  document.getElementById('missReasonModal').style.display = 'none';
+  document.getElementById('medAlarmModal').style.display   = 'flex';
+  if (medAlarmAudio) medAlarmAudio.play().catch(() => {});
 };
-try { if (medSchedule && medSchedule.length > 0) { checkMedAlarms(); window._medAlarmInterval = setInterval(checkMedAlarms, 5000); } } catch (e) { console.warn('Error initializing medication alarms:', e); }
-</script></body></html>
+
+try {
+  if (medSchedule && medSchedule.length > 0) {
+    checkMedAlarms();
+    window._medAlarmInterval = setInterval(checkMedAlarms, 5000);
+  }
+} catch (e) {}
+
+// Clear triggered alarms at midnight
+(function() {
+  const now = new Date();
+  const msUntilMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5).getTime() - now.getTime();
+  setTimeout(() => { sessionStorage.removeItem('triggeredAlarms'); triggeredAlarms.clear(); }, msUntilMidnight);
+})();
+</script>
+</body></html>

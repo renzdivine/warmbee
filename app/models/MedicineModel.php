@@ -4,6 +4,16 @@ class MedicineModel {
     private PDO $db;
     public function __construct() {
         $this->db = Database::getInstance();
+        $this->migrate();
+    }
+    private function migrate(): void {
+        // Add mdn_Notes column if it doesn't exist
+        try {
+            $check = $this->db->query("SHOW COLUMNS FROM `tbl_medication` LIKE 'mdn_Notes'");
+            if ($check->rowCount() === 0) {
+                $this->db->exec("ALTER TABLE `tbl_medication` ADD COLUMN `mdn_Notes` VARCHAR(500) DEFAULT NULL");
+            }
+        } catch (\PDOException $e) {}
     }
     public function getAllByUser(int $userId): array {
         $stmt = $this->db->prepare(
@@ -29,24 +39,26 @@ class MedicineModel {
     public function create(array $d): int {
         $this->db->beginTransaction();
         $stmt = $this->db->prepare(
-            'INSERT INTO tbl_medication (user_id, mdn_Name, mdn_Dosage, mdn_StockCount, mdn_PhotoURL)
-             VALUES (:uid, :name, :dosage, :stock, :photo)'
+            'INSERT INTO tbl_medication (user_id, mdn_Name, mdn_Dosage, mdn_StockCount, mdn_PhotoURL, mdn_Notes)
+             VALUES (:uid, :name, :dosage, :stock, :photo, :notes)'
         );
         $stmt->execute([':uid' => $d['user_id'], ':name' => $d['name'],
-                         ':dosage' => $d['dosage'], ':stock' => $d['stock'] ?? 0,
-                         ':photo' => $d['photo_url'] ?? null]);
+                         ':dosage' => $d['dosage'] ?? '', ':stock' => $d['stock'] ?? 0,
+                         ':photo' => $d['photo_url'] ?? null,
+                         ':notes' => $d['notes'] ?? null]);
         $mdnId = (int) $this->db->lastInsertId();
         $stmt2 = $this->db->prepare(
-            'INSERT INTO tbl_medicationschedule (mdn_id, ms_ScheduledTime, ms_DaysOfWeek)
-             VALUES (?, ?, ?)'
+            'INSERT INTO tbl_medicationschedule (mdn_id, ms_ScheduledTime, ms_DaysOfWeek, ms_IsActive)
+             VALUES (?, ?, ?, ?)'
         );
-        $stmt2->execute([$mdnId, $d['scheduled_time'], $d['days_of_week'] ?? 'Mon,Tue,Wed,Thu,Fri,Sat,Sun']);
+        $stmt2->execute([$mdnId, $d['scheduled_time'], $d['days_of_week'] ?? 'Mon,Tue,Wed,Thu,Fri,Sat,Sun', $d['is_active'] ?? 1]);
         $this->db->commit();
         return $mdnId;
     }
     public function update(int $id, array $d): bool {
-        $updateFields = 'mdn_Name = :name, mdn_Dosage = :dosage, mdn_StockCount = :stock';
-        $params = [':name' => $d['name'], ':dosage' => $d['dosage'], ':stock' => $d['stock'], ':id' => $id];
+        $updateFields = 'mdn_Name = :name, mdn_Dosage = :dosage, mdn_StockCount = :stock, mdn_Notes = :notes';
+        $params = [':name' => $d['name'], ':dosage' => $d['dosage'] ?? '', ':stock' => $d['stock'],
+                   ':notes' => $d['notes'] ?? null, ':id' => $id];
         if (array_key_exists('photo_url', $d)) {
             $updateFields .= ', mdn_PhotoURL = :photo';
             $params[':photo'] = $d['photo_url'];

@@ -17,13 +17,12 @@ class AppointmentModel {
     }
     public function getUpcoming(int $userId): array {
         $now = date('Y-m-d H:i:s');
-        $nextWeek = date('Y-m-d H:i:s', strtotime('+7 days'));
         $stmt = $this->db->prepare(
             'SELECT * FROM tbl_appointment
-             WHERE user_id = ? AND apm_DateTime >= ? AND apm_DateTime <= ?
+             WHERE user_id = ? AND apm_DateTime >= ?
              ORDER BY apm_DateTime ASC'
         );
-        $stmt->execute([$userId, $now, $nextWeek]);
+        $stmt->execute([$userId, $now]);
         return $stmt->fetchAll();
     }
     public function getPast(int $userId): array {
@@ -41,6 +40,17 @@ class AppointmentModel {
             'SELECT * FROM tbl_appointment WHERE user_id = ? ORDER BY apm_DateTime DESC'
         );
         $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
+    public function getByMonth(int $userId, int $year, int $month): array {
+        $start = sprintf('%04d-%02d-01', $year, $month);
+        $end   = date('Y-m-t', mktime(0, 0, 0, $month, 1, $year));
+        $stmt  = $this->db->prepare(
+            'SELECT * FROM tbl_appointment
+             WHERE user_id = ? AND DATE(apm_DateTime) BETWEEN ? AND ?
+             ORDER BY apm_DateTime ASC'
+        );
+        $stmt->execute([$userId, $start, $end]);
         return $stmt->fetchAll();
     }
     public function findById(int $id): array|false {

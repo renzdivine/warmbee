@@ -1,17 +1,65 @@
-<?php $pageTitle = 'Alerts'; ?>
+<?php $pageTitle = 'Notifications'; ?>
 <?php require __DIR__ . '/../partials/head.php'; ?>
 <?php require __DIR__ . '/../partials/icons.php'; ?>
 <?php
-$activeTab   = 'alerts';
-$managerName = htmlspecialchars($manager['name'] ?? $_SESSION['user_name'] ?? 'Manager');
-$elderFull   = $elder ? trim(($elder['user_FirstName'] ?? '') . ' ' . ($elder['user_LastName'] ?? '')) : 'No Elder Linked';
-$elderName   = htmlspecialchars($elderFull);
-$missedAlerts = $missed_alerts ?? [];
-$sosAlerts    = $sos_alerts    ?? [];
+$activeTab    = 'alerts';
+$managerName  = htmlspecialchars($manager['name'] ?? $_SESSION['user_name'] ?? 'Manager');
+$elderFull    = $elder ? trim(($elder['user_FirstName'] ?? '') . ' ' . ($elder['user_LastName'] ?? '')) : 'No Elder Linked';
+$elderName    = htmlspecialchars($elderFull);
+$missedAlerts = $missed_alerts  ?? [];
+$sosAlerts    = $sos_alerts     ?? [];
+$lowStock     = $low_stock      ?? [];
+$upcomingAppts= $upcoming_appts ?? [];
+$takenToday   = $taken_today    ?? [];
+$twoFaEnabled = $twofa_enabled  ?? false;
 $totalCount   = count($missedAlerts) + count($sosAlerts);
 $unackedCount = count(array_filter($missedAlerts, fn($a) => !($a['mds_Acknowledged'] ?? false)));
+
+$allNotifs = [];
+
+// 2FA warning
+if (!$twoFaEnabled) {
+    $allNotifs[] = ['type'=>'security','timestamp'=>date('Y-m-d H:i:s'),'title'=>'Account Unprotected','body'=>'Login verification (2FA) is not enabled. Enable it to keep your account secure.','is_read'=>0,'id'=>0,'link'=>'index.php?page=manager&tab=profile','extra'=>''];
+}
+// SOS
+foreach ($sosAlerts as $s) {
+    $allNotifs[] = ['type'=>'sos','timestamp'=>$s['sos_TriggeredAt'],'title'=>'Emergency Alert','body'=>'Triggered '.date('M j, Y',strtotime($s['sos_TriggeredAt'])).' at '.date('g:i A',strtotime($s['sos_TriggeredAt'])),'is_read'=>1,'id'=>0,'link'=>null,
+        'extra'=>($s['sos_GpsLatitude']&&$s['sos_GpsLongitude'])?'<a href="https://maps.google.com/?q='.$s['sos_GpsLatitude'].','.$s['sos_GpsLongitude'].'" target="_blank" style="font-size:0.78rem;font-weight:700;color:var(--brand);display:inline-flex;align-items:center;gap:4px;text-decoration:none;margin-top:4px;"><svg class="icon icon-sm"><use href="#icon-map-pin"/></svg> View GPS Location</a>':''];
+}
+// Missed doses
+foreach ($missedAlerts as $a) {
+    $allNotifs[] = ['type'=>'missed','timestamp'=>$a['mds_AlertSentAt'],'title'=>'Missed Dose — '.htmlspecialchars($a['mdn_Name']??'Medicine'),'body'=>'Scheduled '.date('M j',strtotime($a['dl_ScheduledDate'])).' at '.(isset($a['ms_ScheduledTime'])?date('g:i A',strtotime($a['ms_ScheduledTime'])):'—'),'is_read'=>(int)($a['mds_Acknowledged']??0),'id'=>$a['mds_id']??0,'link'=>null,'extra'=>'','data'=>$a];
+}
+// Low stock
+foreach ($lowStock as $m) {
+    $allNotifs[] = ['type'=>'low_stock','timestamp'=>date('Y-m-d H:i:s'),'title'=>'Low Stock — '.htmlspecialchars($m['mdn_Name']??'Medicine'),'body'=>'Only '.(int)$m['mdn_StockCount'].' '.htmlspecialchars($m['mdn_Dosage']??'').' remaining.','is_read'=>1,'id'=>0,'link'=>'index.php?page=manager&tab=medicines','extra'=>''];
+}
+// Upcoming appointments (next 3 days)
+foreach ($upcomingAppts as $a) {
+    $dt = strtotime($a['apm_DateTime']);
+    $diffDays = (int)(($dt - strtotime('today')) / 86400);
+    if ($diffDays > 3) continue;
+    $when = $diffDays===0?'Today':($diffDays===1?'Tomorrow':'In '.$diffDays.' days');
+    $allNotifs[] = ['type'=>'appointment','timestamp'=>$a['apm_DateTime'],'title'=>'Appointment — '.htmlspecialchars($a['apm_DoctorName']),'body'=>$when.' · '.date('g:i A',$dt).($a['apm_Location']?' · '.htmlspecialchars($a['apm_Location']):''),'is_read'=>1,'id'=>0,'link'=>'index.php?page=manager&tab=appointments','extra'=>''];
+}
+// Medicines taken today
+foreach ($takenToday as $log) {
+    $allNotifs[] = ['type'=>'taken','timestamp'=>$log['dl_ActionTimestamp']??date('Y-m-d H:i:s'),'title'=>'Medicine Taken — '.htmlspecialchars($log['mdn_Name']??'Medicine'),'body'=>'Taken '.($log['dl_ActionTimestamp']?date('M j',strtotime($log['dl_ActionTimestamp'])).' at '.date('g:i A',strtotime($log['dl_ActionTimestamp'])):'today'),'is_read'=>1,'id'=>0,'link'=>null,'extra'=>''];
+}
+
+usort($allNotifs, function($x,$y){ if($x['is_read']!==$y['is_read']) return $x['is_read']-$y['is_read']; return strtotime($y['timestamp'])-strtotime($x['timestamp']); });
+
+// type → [icon, iconBg, iconColor, accentColor]
+$typeConfig = [
+    'security'    => ['icon'=>'icon-shield',         'iconBg'=>'#fef2f2', 'iconColor'=>'#dc2626', 'accent'=>'#dc2626'],
+    'sos'         => ['icon'=>'icon-alert-triangle',  'iconBg'=>'#fef2f2', 'iconColor'=>'#dc2626', 'accent'=>'#dc2626'],
+    'missed'      => ['icon'=>'icon-x-circle',        'iconBg'=>'#fef2f2', 'iconColor'=>'#ef4444', 'accent'=>'#ef4444'],
+    'low_stock'   => ['icon'=>'icon-alert-triangle',  'iconBg'=>'#fffbeb', 'iconColor'=>'#d97706', 'accent'=>'#f59e0b'],
+    'appointment' => ['icon'=>'icon-calendar',        'iconBg'=>'#eff6ff', 'iconColor'=>'#2563eb', 'accent'=>'#3b82f6'],
+    'taken'       => ['icon'=>'icon-check-circle',    'iconBg'=>'#f0fdf4', 'iconColor'=>'#16a34a', 'accent'=>'#22c55e'],
+];
 ?>
-<div id="managerApp" style="display:block;">
+<div id="managerApp" style="display:block;" data-twofa="<?= $twoFaEnabled ? '1' : '0' ?>">
   <?php include __DIR__ . '/nav.php'; ?>
   <div class="mgr-shell">
     <div class="mgr-side-overlay" id="mgrSideOverlay" onclick="closeMgrSidenav()"></div>
@@ -19,22 +67,19 @@ $unackedCount = count(array_filter($missedAlerts, fn($a) => !($a['mds_Acknowledg
     <div class="mgr-main">
       <?php if (!empty($flash)): ?><div id="serverFlash" data-type="<?= $flash['type'] ?>" data-msg="<?= htmlspecialchars($flash['msg']) ?>"></div><?php endif; ?>
       <div class="page active">
-        <div class="page-title-bar">
-          <div class="h2">Alerts</div>
-          <div class="small text-muted mt-6">Emergency SOS, Missed Doses &amp; Low Stock Notifications</div>
-        </div>
+        <div class="page-title-bar"><div class="h2">Notifications</div></div>
+
         <?php if (!$elder): ?>
           <div class="alert alert-warn mb-14">
             <svg class="icon icon-sm" style="flex-shrink:0;"><use href="#icon-alert-triangle"/></svg>
-            <div>No elder linked to your account. Link an elder first to view alerts.</div>
+            <div>No elder linked to your account. Link an elder first to view notifications.</div>
           </div>
         <?php else: ?>
+
         <div class="flex-between mb-14">
           <div style="display:flex;align-items:center;gap:10px;">
-            <div class="small text-muted"><?= $totalCount ?> alerts</div>
-            <?php if ($unackedCount > 0): ?>
-              <span class="badge badge-red"><?= $unackedCount ?> unacknowledged</span>
-            <?php endif; ?>
+            <div class="small text-muted"><?= count($allNotifs) ?> notification<?= count($allNotifs)!==1?'s':'' ?></div>
+            <?php if ($unackedCount > 0): ?><span class="badge badge-red"><?= $unackedCount ?> unread</span><?php endif; ?>
           </div>
           <div style="display:flex;gap:8px;align-items:center;">
             <?php if ($unackedCount > 0): ?>
@@ -45,7 +90,7 @@ $unackedCount = count(array_filter($missedAlerts, fn($a) => !($a['mds_Acknowledg
             <?php endif; ?>
             <?php if ($totalCount > 0): ?>
             <form method="POST" action="index.php?page=manager&tab=alerts" style="display:inline;"
-              onsubmit="event.preventDefault(); showConfirmModal('Clear All Alerts', 'This will permanently delete all alerts. This cannot be undone.', () => this.submit());">
+              onsubmit="event.preventDefault(); showConfirmModal('Clear All Notifications', 'This will permanently delete all notifications. This cannot be undone.', () => this.submit());">
               <input type="hidden" name="_action" value="delete_all">
               <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--red);border-color:var(--red-l);">
                 <svg class="icon icon-sm"><use href="#icon-trash"/></svg> Clear All
@@ -54,73 +99,62 @@ $unackedCount = count(array_filter($missedAlerts, fn($a) => !($a['mds_Acknowledg
             <?php endif; ?>
           </div>
         </div>
-        <?php if ($totalCount === 0): ?>
+
+        <?php if (empty($allNotifs)): ?>
           <div class="card card-p" style="text-align:center;padding:48px;">
             <svg class="icon icon-xl" style="color:var(--green);margin-bottom:12px;"><use href="#icon-check-circle"/></svg>
-            <div class="h3">All clear!</div>
-            <div class="small text-muted mt-6">No alerts for <?= $elderName ?> at this time.</div>
+            <div class="h3" style="margin-bottom:6px;">All clear</div>
+            <div class="small text-muted">No notifications for <?= $elderName ?> at this time.</div>
           </div>
         <?php else: ?>
-        <?php
-          $allAlerts = [];
-          foreach ($sosAlerts as $s) { $allAlerts[] = ['type' => 'sos', 'timestamp' => $s['sos_TriggeredAt'], 'data' => $s]; }
-          foreach ($missedAlerts as $a) { $allAlerts[] = ['type' => 'missed', 'timestamp' => $a['mds_AlertSentAt'], 'data' => $a]; }
-          usort($allAlerts, fn($x, $y) => strtotime($y['timestamp']) - strtotime($x['timestamp']));
-        ?>
-        <div style="display:flex;flex-direction:column;gap:12px;">
-          <?php foreach ($allAlerts as $item): ?>
-          <?php if ($item['type'] === 'sos'): $sos = $item['data']; ?>
-          <div style="display:flex;align-items:flex-start;gap:12px;padding:16px;background:var(--red-l);border:1.5px solid #FCA5A5;border-radius:var(--r-lg);">
-            <div style="width:40px;height:40px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-              <svg class="icon icon-sm" style="color:#fff"><use href="#icon-alert-triangle"/></svg>
-            </div>
-            <div style="flex:1;">
-              <div class="small fw-800" style="color:var(--red);">🚨 SOS Emergency Alert</div>
-              <div class="small text-muted mt-6">
-                Triggered: <?= date('M j, Y g:i A', strtotime($sos['sos_TriggeredAt'])) ?>
-                <?php if ($sos['sos_GpsLatitude'] && $sos['sos_GpsLongitude']): ?>
-                  · <a href="https://maps.google.com/?q=<?= $sos['sos_GpsLatitude'] ?>,<?= $sos['sos_GpsLongitude'] ?>" target="_blank" style="color:var(--blue);">View GPS Location</a>
+
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <?php foreach ($allNotifs as $n):
+            $cfg       = $typeConfig[$n['type']] ?? $typeConfig['appointment'];
+            $isRead    = (bool)$n['is_read'];
+            $iconBg    = $isRead ? 'var(--canvas-2)' : $cfg['iconBg'];
+            $iconColor = $isRead ? 'var(--muted-2)'  : $cfg['iconColor'];
+            $hasLink   = !empty($n['link']);
+            $tag       = $hasLink ? 'a' : 'div';
+            $tagAttr   = $hasLink ? 'href="'.htmlspecialchars($n['link']).'" style="text-decoration:none;display:block;"' : '';
+          ?>
+          <<?= $tag ?> <?= $tagAttr ?>>
+          <div style="background:#fff;border:1.5px solid var(--rule);border-radius:16px;overflow:hidden;<?= $isRead?'opacity:0.55;':'' ?><?= $hasLink?'transition:box-shadow 0.2s,transform 0.15s;cursor:pointer;':'box-shadow:var(--shadow-xs);' ?>"
+               <?= $hasLink?"onmouseenter=\"this.style.boxShadow='var(--shadow-sm)';this.style.transform='translateY(-1px)'\" onmouseleave=\"this.style.boxShadow='none';this.style.transform='translateY(0)'\"":'' ?>>
+            <div style="display:flex;align-items:flex-start;gap:14px;padding:16px 18px;">
+
+              <!-- Icon -->
+              <div style="width:40px;height:40px;border-radius:12px;background:<?= $iconBg ?>;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg class="icon icon-sm" style="color:<?= $iconColor ?>;"><use href="#<?= $cfg['icon'] ?>"/></svg>
+              </div>
+
+              <!-- Content -->
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px;">
+                  <span style="font-size:0.9rem;font-weight:800;color:<?= $isRead?'var(--muted)':'var(--ink)' ?>;"><?= $n['title'] ?></span>
+                  <?php if (!$isRead): ?><span class="badge badge-red" style="font-size:0.62rem;">New</span><?php endif; ?>
+                </div>
+                <div style="font-size:0.82rem;font-weight:600;color:var(--muted);line-height:1.5;"><?= $n['body'] ?></div>
+                <?php if (!empty($n['extra'])): ?><?= $n['extra'] ?><?php endif; ?>
+                <div style="font-size:0.72rem;color:var(--muted-2);margin-top:4px;"><?= !empty($n['timestamp'])?date('M j, g:i A',strtotime($n['timestamp'])):'' ?></div>
+              </div>
+
+              <!-- Right action -->
+              <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:6px;align-self:center;">
+                <?php if (!$isRead && $n['id']): ?>
+                <form method="POST" action="index.php?page=manager&tab=alerts" onclick="event.stopPropagation();">
+                  <input type="hidden" name="_action" value="ack">
+                  <input type="hidden" name="id" value="<?= $n['id'] ?>">
+                  <button type="submit" class="btn btn-ghost btn-sm" style="font-size:0.72rem;padding:4px 10px;white-space:nowrap;">Mark read</button>
+                </form>
+                <?php elseif ($hasLink): ?>
+                <svg class="icon icon-sm" style="color:var(--muted-2);display:block;"><use href="#icon-chevron-right"/></svg>
                 <?php endif; ?>
               </div>
-              <?php if (!empty($sos['sos_EmergencyServicesCalled'])): ?>
-                <div class="tiny mt-6"><span class="badge badge-red">Emergency services called</span></div>
-              <?php endif; ?>
+
             </div>
-            <span class="badge badge-neutral">Logged</span>
           </div>
-          <?php elseif ($item['type'] === 'missed'): $a = $item['data']; ?>
-          <div style="display:flex;align-items:flex-start;gap:12px;padding:16px;background:<?= $a['mds_Acknowledged'] ? 'var(--canvas)' : 'var(--red-l)' ?>;border:1.5px solid <?= $a['mds_Acknowledged'] ? 'var(--rule)' : '#FCA5A5' ?>;border-radius:var(--r-lg);opacity:<?= $a['mds_Acknowledged'] ? '0.7' : '1' ?>;">
-            <div style="width:40px;height:40px;border-radius:50%;background:<?= $a['mds_Acknowledged'] ? 'var(--muted-2)' : 'var(--red)' ?>;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-              <svg class="icon icon-sm" style="color:#fff"><use href="#icon-x-circle"/></svg>
-            </div>
-            <div style="flex:1;">
-              <div class="small fw-800" style="color:<?= $a['mds_Acknowledged'] ? 'var(--muted)' : 'var(--red)' ?>;">
-                Missed Dose — <?= htmlspecialchars($a['mdn_Name'] ?? 'Medicine') ?>
-              </div>
-              <div class="small text-muted mt-6">
-                Scheduled: <?= date('M j, Y', strtotime($a['dl_ScheduledDate'])) ?>
-                at <?= isset($a['ms_ScheduledTime']) ? date('g:i A', strtotime($a['ms_ScheduledTime'])) : '—' ?>
-                · Alert: <?= date('g:i A', strtotime($a['mds_AlertSentAt'])) ?>
-              </div>
-              <div class="tiny mt-6">
-                <?php if ($a['mds_Acknowledged']): ?>
-                  <span class="badge badge-neutral">Acknowledged</span>
-                <?php else: ?>
-                  <span class="badge badge-red">Unacknowledged</span>
-                <?php endif; ?>
-              </div>
-            </div>
-            <?php if (!$a['mds_Acknowledged']): ?>
-            <form method="POST" action="index.php?page=manager&tab=alerts">
-              <input type="hidden" name="_action" value="ack">
-              <input type="hidden" name="id" value="<?= $a['mds_id'] ?>">
-              <button type="submit" class="btn btn-sm" style="background:var(--red);color:#fff;">ACK</button>
-            </form>
-            <?php else: ?>
-              <span class="badge badge-neutral">Done</span>
-            <?php endif; ?>
-          </div>
-          <?php endif; ?>
+          </<?= $tag ?>>
           <?php endforeach; ?>
         </div>
         <?php endif; ?>
@@ -130,27 +164,10 @@ $unackedCount = count(array_filter($missedAlerts, fn($a) => !($a['mds_Acknowledg
   </div>
 </div>
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
-<div id="logoutModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(26,18,8,0.45);backdrop-filter:blur(6px);align-items:center;justify-content:center;">
-  <div style="background:#fff;border-radius:20px;padding:32px 28px;max-width:360px;width:90%;box-shadow:0 20px 60px rgba(26,18,8,0.2);text-align:center;animation:slideUpFade 0.2s ease;">
-    <div style="width:56px;height:56px;border-radius:50%;background:var(--red-l);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;"><svg class="icon" style="color:var(--red);width:28px;height:28px;"><use href="#icon-logout"/></svg></div>
-    <div style="font-size:1.15rem;font-weight:800;color:var(--ink);margin-bottom:8px;">Log Out?</div>
-    <div style="font-size:0.88rem;color:var(--muted);margin-bottom:24px;">Are you sure you want to log out of WarmBee?</div>
-    <div style="display:flex;gap:10px;">
-      <button onclick="closeLogoutModal()" style="flex:1;padding:12px;border-radius:12px;border:2px solid var(--rule);background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:700;color:var(--muted);cursor:pointer;">No, Stay</button>
-      <a href="index.php?page=auth&action=logout" style="flex:1;padding:12px;border-radius:12px;border:none;background:var(--red);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:700;color:#fff;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;">Yes, Log Out</a>
-    </div>
-  </div>
-</div>
+<?php require __DIR__ . '/../partials/logout_modal.php'; ?>
 <script src="assets/js/app.js?v=<?= time() ?>"></script>
 <script>
-function toggleMgrSidenav() {
-  const nav = document.getElementById('mgrSidenav'), overlay = document.getElementById('mgrSideOverlay');
-  if (window.innerWidth <= 900) { const o = !nav.classList.contains('open'); nav.classList.toggle('open', o); if(overlay) overlay.classList.toggle('active', o); }
-  else nav.classList.toggle('collapsed');
-}
-function closeMgrSidenav() { document.getElementById('mgrSidenav')?.classList.remove('open'); document.getElementById('mgrSideOverlay')?.classList.remove('active'); }
-const flash = document.getElementById('serverFlash'); if(flash) showToast(flash.dataset.type, flash.dataset.msg);
-function showLogoutModal()  { document.getElementById('logoutModal').style.display='flex'; }
-function closeLogoutModal() { document.getElementById('logoutModal').style.display='none'; }
-document.getElementById('logoutModal').addEventListener('click',function(e){if(e.target===this)closeLogoutModal();});
-</script></body></html>
+// Store 2FA status in localStorage so global_alerts.php can read it on any page
+localStorage.setItem('wb_2fa_unprotected', '<?= $twoFaEnabled ? '0' : '1' ?>');
+</script>
+</body></html>

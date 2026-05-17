@@ -55,6 +55,7 @@
 html {
     font-size: 16px;
     scroll-behavior: smooth;
+    overflow-x: hidden;
 }
 
 body {
@@ -64,6 +65,7 @@ body {
     -webkit-font-smoothing: antialiased;
     min-height: 100vh;
     overflow-x: hidden;
+    overflow-y: auto;
 }
 
 .svg-defs {
@@ -268,6 +270,7 @@ body {
 .btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
     padding: 9px 16px;
     border-radius: var(--r-md);
@@ -313,11 +316,17 @@ body {
 .form-label {
     display: block;
     font-size: 0.78rem;
-    font-weight: 700;
+    font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.6px;
-    color: var(--muted);
+    color: var(--ink-2);
     margin-bottom: 6px;
+}
+
+.req {
+    color: var(--red);
+    font-weight: 800;
+    margin-left: 3px;
 }
 
 .form-control {
@@ -374,7 +383,7 @@ input.form-control[type="datetime-local"]:hover {
 }
 
 textarea.form-control {
-    resize: vertical;
+    resize: none;
     min-height: 90px;
 }
 
@@ -439,7 +448,7 @@ table {
     width: 100%;
     border-collapse: collapse;
     background: var(--surface);
-    min-width: 700px;
+    min-width: 600px;
 }
 
 .days-badge {
@@ -464,7 +473,7 @@ thead th {
     text-transform: uppercase;
     letter-spacing: 0.6px;
     color: var(--muted);
-    text-align: left;
+    text-align: center;
 }
 
 tbody tr {
@@ -484,6 +493,8 @@ td {
     font-size: 0.85rem;
     font-weight: 600;
     color: var(--ink-3);
+    text-align: center;
+    vertical-align: middle;
 }
 
 .td-name {
@@ -751,28 +762,53 @@ td {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 20px 24px;
+    padding: 16px 20px;
+    background: var(--canvas-2);
     border-bottom: 1.5px solid var(--rule);
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
 }
 
 .modal-title {
-    font-size: 1rem;
-    font-weight: 800;
-    color: var(--ink);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink-3);
 }
 
 .modal-body {
     padding: 20px 24px;
     overflow-y: auto;
     flex: 1;
+    background: var(--surface);
+    /* Custom scrollbar */
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule-2) transparent;
+}
+
+.modal-body::-webkit-scrollbar {
+    width: 5px;
+}
+
+.modal-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.modal-body::-webkit-scrollbar-thumb {
+    background: var(--rule-2);
+    border-radius: 99px;
+}
+
+.modal-body::-webkit-scrollbar-thumb:hover {
+    background: var(--muted-2);
 }
 
 .modal-footer {
-    padding: 16px 24px;
+    padding: 14px 20px;
     border-top: 1.5px solid var(--rule);
+    background: var(--surface);
     display: flex;
     gap: 10px;
     justify-content: flex-end;
+    border-radius: 0 0 var(--r-xl) var(--r-xl);
 }
 
 .modal-close {
@@ -782,15 +818,23 @@ td {
     color: var(--muted);
     width: 32px;
     height: 32px;
-    border-radius: var(--r-md);
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.15s;
+    transition: background 0.15s, color 0.15s;
+    flex-shrink: 0;
+    padding: 0;
 }
 
 .modal-close:hover {
-    background: var(--canvas-2);
+    background: var(--red-l);
+    color: var(--red);
+}
+
+.modal-close .icon-sm {
+    width: 18px;
+    height: 18px;
 }
 
 #toast {
@@ -974,17 +1018,82 @@ td {
 
 
 
+/* Day Picker */
+.day-picker {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.day-btn {
+    flex: 1;
+    min-width: 36px;
+    padding: 7px 4px;
+    border-radius: 10px;
+    border: 1.5px solid var(--rule-2);
+    background: var(--canvas-2);
+    color: var(--muted);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: center;
+}
+
+.day-btn:hover {
+    border-color: var(--brand-l);
+    background: var(--brand-lll);
+    color: var(--brand-dd);
+}
+
+.day-btn.active {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+}
+
 /* Suppress transition on initial load to prevent flash */
 .no-transition, .no-transition * {
     transition: none !important;
 }
 
-/* Smooth page entry animation */
+/* Page entry animation removed */
 .elder-page.active, .page.active {
-    animation: pageEnter 0.0001s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 1;
 }
-@keyframes pageEnter {
-    from { opacity: 0; transform: translateY(10px); }
-    to   { opacity: 1; transform: translateY(0); }
+
+/* ── Global custom scrollbars ─────────────────────────────── */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule-2) transparent;
+}
+
+*::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: var(--rule-2);
+    border-radius: 99px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background: var(--muted-2);
+}
+
+*::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+*::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
 }
 

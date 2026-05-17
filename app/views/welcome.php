@@ -85,7 +85,7 @@
       <div class="wl-bento-col">
         <div class="wl-card wl-c-info" onclick="showAuth('login')">
           <h3 class="wl-c-title">Smart Scheduling Features</h3>
-          <p>Easily manage complex prescriptions, dosages, and daily routines. Our system adapts to your loved one's needs, sending gentle alerts and tracking adherence over time.</p>
+          <p>Easily manage complex prescriptions, dosages, and daily routines. Our system adapts to your loved one's needs, sending gentle reminders and tracking medicine intake over time.</p>
           <div class="wl-c-info-btns">
             <button class="wl-btn-outline"><svg class="icon icon-sm"><use href="#icon-search"/></svg> Details</button>
             <button class="wl-btn-green"><svg class="icon icon-sm"><use href="#icon-star"/></svg> Learn More</button>
@@ -93,7 +93,7 @@
         </div>
         <div class="wl-card wl-c-stats" onclick="showAuth('login')">
           <div class="wl-stats-head">
-            <h3 class="wl-c-title" style="margin:0;">Adherence Tracking</h3>
+            <h3 class="wl-c-title" style="margin:0;">Medicine Tracking</h3>
             <div class="wl-stats-toggle">
               <div class="wl-t-btn active">C</div>
               <div class="wl-t-btn">E</div>

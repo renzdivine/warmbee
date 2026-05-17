@@ -1,4 +1,4 @@
-<?php $pageTitle = 'Dose Log'; ?>
+<?php $pageTitle = 'Medicine Log'; ?>
 <?php require __DIR__ . '/../partials/head.php'; ?>
 <?php require __DIR__ . '/../partials/icons.php'; ?>
 <?php $activeTab = 'doselog'; $managerName = htmlspecialchars($manager['name'] ?? $_SESSION['user_name']); ?>
@@ -29,7 +29,7 @@
       <?php if (!empty($flash)): ?><div id="serverFlash" data-type="<?= $flash['type'] ?>" data-msg="<?= htmlspecialchars($flash['msg']) ?>"></div><?php endif; ?>
       <div class="page active">
         <?php if (!$elder): ?>
-          <div class="page-title-bar"><div class="h2">Dose Log</div></div>
+        <div class="page-title-bar"><div class="h2">Medicine History</div></div>
           <div class="alert alert-warn mb-14"><svg class="icon icon-sm" style="flex-shrink:0;"><use href="#icon-alert-triangle"/></svg><div>No elder linked. Link an elder to view their calendar.</div></div>
         <?php else: ?>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
@@ -38,8 +38,8 @@
         </div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;">
           <div style="background:var(--green-l);border:1.5px solid var(--green);border-radius:14px;padding:14px 10px;text-align:center;"><div style="font-size:1.8rem;font-weight:900;color:var(--green);line-height:1;"><?= $perfectDays ?></div><div style="font-size:0.72rem;font-weight:800;color:var(--green);margin-top:3px;">PERFECT DAYS</div></div>
-          <div style="background:rgba(245,158,11,0.1);border:1.5px solid var(--amber);border-radius:14px;padding:14px 10px;text-align:center;"><div style="font-size:1.8rem;font-weight:900;color:var(--amber);line-height:1;"><?= $adherencePct ?>%</div><div style="font-size:0.72rem;font-weight:800;color:var(--amber);margin-top:3px;">ADHERENCE</div></div>
-          <div style="background:rgba(239,68,68,0.08);border:1.5px solid var(--red);border-radius:14px;padding:14px 10px;text-align:center;"><div style="font-size:1.8rem;font-weight:900;color:var(--red);line-height:1;"><?= $totalMissed ?></div><div style="font-size:0.72rem;font-weight:800;color:var(--red);margin-top:3px;">MISSED DOSES</div></div>
+          <div style="background:rgba(245,158,11,0.1);border:1.5px solid var(--amber);border-radius:14px;padding:14px 10px;text-align:center;"><div style="font-size:1.8rem;font-weight:900;color:var(--amber);line-height:1;"><?= $adherencePct ?>%</div><div style="font-size:0.72rem;font-weight:800;color:var(--amber);margin-top:3px;">ON-TIME RATE</div></div>
+          <div style="background:rgba(239,68,68,0.08);border:1.5px solid var(--red);border-radius:14px;padding:14px 10px;text-align:center;"><div style="font-size:1.8rem;font-weight:900;color:var(--red);line-height:1;"><?= $totalMissed ?></div><div style="font-size:0.72rem;font-weight:800;color:var(--red);margin-top:3px;">MISSED</div></div>
         </div>
         <div style="display:flex;gap:14px;margin-bottom:16px;flex-wrap:wrap;align-items:center;">
           <div style="display:flex;align-items:center;gap:5px;font-family:'Nunito',sans-serif;font-size:0.8rem;font-weight:700;color:var(--muted);"><div style="width:10px;height:10px;border-radius:50%;background:var(--green);"></div> All Taken</div>
@@ -118,24 +118,8 @@
   </div>
 </div>
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
-<div id="logoutModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(26,18,8,0.45);backdrop-filter:blur(6px);align-items:center;justify-content:center;">
-  <div style="background:#fff;border-radius:20px;padding:32px 28px;max-width:360px;width:90%;box-shadow:0 20px 60px rgba(26,18,8,0.2);text-align:center;animation:slideUpFade 0.2s ease;">
-    <div style="width:56px;height:56px;border-radius:50%;background:var(--red-l);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;"><svg class="icon" style="color:var(--red);width:28px;height:28px;"><use href="#icon-logout"/></svg></div>
-    <div style="font-size:1.15rem;font-weight:800;color:var(--ink);margin-bottom:8px;">Log Out?</div>
-    <div style="font-size:0.88rem;color:var(--muted);margin-bottom:24px;">Are you sure you want to log out of WarmBee?</div>
-    <div style="display:flex;gap:10px;">
-      <button onclick="closeLogoutModal()" style="flex:1;padding:12px;border-radius:12px;border:2px solid var(--rule);background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:700;color:var(--muted);cursor:pointer;">No, Stay</button>
-      <a href="index.php?page=auth&action=logout" style="flex:1;padding:12px;border-radius:12px;border:none;background:var(--red);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:700;color:#fff;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;">Yes, Log Out</a>
-    </div>
-  </div>
-</div>
+<?php require __DIR__ . '/../partials/logout_modal.php'; ?>
 <script src="assets/js/app.js?v=<?= time() ?>"></script>
 <script>
-function toggleMgrSidenav() { const n=document.getElementById('mgrSidenav'),o=document.getElementById('mgrSideOverlay'); if(window.innerWidth<=900){const op=!n.classList.contains('open');n.classList.toggle('open',op);if(o)o.classList.toggle('active',op);}else n.classList.toggle('collapsed'); }
-function closeMgrSidenav() { document.getElementById('mgrSidenav')?.classList.remove('open'); document.getElementById('mgrSideOverlay')?.classList.remove('active'); }
-const flash = document.getElementById('serverFlash'); if(flash) showToast(flash.dataset.type,flash.dataset.msg);
-function showLogoutModal()  { document.getElementById('logoutModal').style.display='flex'; }
-function closeLogoutModal() { document.getElementById('logoutModal').style.display='none'; }
-document.getElementById('logoutModal').addEventListener('click',function(e){if(e.target===this)closeLogoutModal();});
 window.logsDataGlobal = <?= json_encode($dates ?? [], JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 </script></body></html>

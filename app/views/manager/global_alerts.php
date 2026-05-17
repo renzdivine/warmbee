@@ -39,11 +39,49 @@
       <button onclick="dismissMissedOverlay()" style="width:100%;padding:14px;border-radius:14px;background:var(--amber);color:#fff;font-weight:800;font-size:1.05rem;border:none;cursor:pointer;transition:transform 0.1s;" onmousedown="this.style.transform='scale(0.97)'" onmouseup="this.style.transform='scale(1)'">Acknowledge</button>
     </div>`;
   document.body.appendChild(missedOverlay);
-  const missedBadge = document.createElement('span');
-  missedBadge.id = 'missedDoseBadge';
-  missedBadge.style.cssText = 'display:none;background:#EF4444;color:#fff;border-radius:999px;font-size:0.65rem;font-weight:900;padding:1px 6px;margin-left:6px;';
-  const alertsLink = document.querySelector('a[href*="tab=alerts"]');
-  if (alertsLink) alertsLink.appendChild(missedBadge);
+  const missedBadge = document.getElementById('missedDoseBadge');
+  // Cache 2FA status in localStorage so it's consistent across all pages
+  let twoFaUnprotected = localStorage.getItem('wb_2fa_unprotected') === '1' ? 1 : 0;
+
+  // Show cached count immediately to prevent blink on page load
+  const cachedCount = parseInt(localStorage.getItem('wb_notif_count') || '0', 10);
+
+  function applyBadgeCount(count) {
+    const iconBadge  = document.getElementById('missedDoseBadge');
+    const labelBadge = document.getElementById('missedDoseBadgeLabel');
+    const isCollapsed = document.getElementById('mgrSidenav')?.classList.contains('collapsed');
+    if (count > 0) {
+      if (iconBadge)  { iconBadge.textContent  = count; iconBadge.style.display  = isCollapsed ? 'inline' : 'none'; }
+      if (labelBadge) { labelBadge.textContent = count; labelBadge.style.display = isCollapsed ? 'none'   : 'inline'; }
+    } else {
+      if (iconBadge)  iconBadge.style.display  = 'none';
+      if (labelBadge) labelBadge.style.display = 'none';
+    }
+  }
+
+  if (cachedCount > 0) applyBadgeCount(cachedCount);
+
+  // Re-apply when nav collapses/expands
+  const mgrSidenav = document.getElementById('mgrSidenav');
+  if (mgrSidenav) {
+    const navObserver = new MutationObserver(() => {
+      const stored = parseInt(localStorage.getItem('wb_notif_count') || '0', 10);
+      applyBadgeCount(stored);
+    });
+    navObserver.observe(mgrSidenav, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  // Update badge from total notif count API
+  async function updateNotifBadge() {
+    try {
+      const res = await fetch('index.php?page=api&action=notif_count');
+      if (!res.ok) return;
+      const data = await res.json();
+      const count = data.count || 0;
+      localStorage.setItem('wb_notif_count', String(count));
+      applyBadgeCount(count);
+    } catch (_) {}
+  }
   let sosAudio = null;
   let missedAudioCtx = null;
   function dismissSosOverlay() {
@@ -103,27 +141,27 @@
       const res = await fetch('index.php?page=api&action=missed_dose_check');
       if (!res.ok) return;
       const data = await res.json();
-      const count = data.count || 0;
-      if (count > 0) {
-        missedBadge.textContent = count;
-        missedBadge.style.display = 'inline';
-        if (data.latest && data.latest.id > lastSeenAlertId) {
-          document.getElementById('missedAlertElder').textContent = 'For: ' + (data.latest.elder || 'Elder');
-          document.getElementById('missedAlertMedicine').textContent = data.latest.medicine || 'Medicine';
-          document.getElementById('missedAlertTime').textContent = 'Scheduled for ' + (data.latest.time || '');
-          missedOverlay.style.display = 'flex';
-          playMissedBeep();
-          if (typeof showToast === 'function') { showToast('error', `Missed dose: ${data.latest.medicine} at ${data.latest.time}`); }
-          lastSeenAlertId = data.latest.id;
-          localStorage.setItem('wb_lastSeenAlertId', lastSeenAlertId);
-        }
-      } else { missedBadge.style.display = 'none'; }
+      // Update badge via dedicated count endpoint
+      updateNotifBadge();
+      // Show popup for new missed dose
+      if (data.latest && data.latest.id > lastSeenAlertId) {
+        document.getElementById('missedAlertElder').textContent = 'For: ' + (data.latest.elder || 'Elder');
+        document.getElementById('missedAlertMedicine').textContent = data.latest.medicine || 'Medicine';
+        document.getElementById('missedAlertTime').textContent = 'Scheduled for ' + (data.latest.time || '');
+        missedOverlay.style.display = 'flex';
+        playMissedBeep();
+        if (typeof showToast === 'function') { showToast('error', `Missed dose: ${data.latest.medicine} at ${data.latest.time}`); }
+        lastSeenAlertId = data.latest.id;
+        localStorage.setItem('wb_lastSeenAlertId', lastSeenAlertId);
+      }
     } catch (_) {}
   }
   checkSos();
   checkMissedDose();
+  updateNotifBadge();
   setInterval(checkSos, 3000);
   setInterval(checkMissedDose, 60000);
+  setInterval(updateNotifBadge, 60000);
 })();
 </script>
 <style>
