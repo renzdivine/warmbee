@@ -17,7 +17,6 @@ $elderName   = htmlspecialchars($elderFull);
       <div class="page active">
         <div class="page-title-bar">
           <div class="h2">Medicines</div>
-          <div class="small text-muted mt-6">Prescriptions &amp; Inventory for <?= $elderName ?></div>
         </div>
         <?php if (!$elder): ?>
           <div class="alert alert-warn mb-14">
@@ -26,7 +25,7 @@ $elderName   = htmlspecialchars($elderFull);
           </div>
         <?php else: ?>
         <div class="flex-between mb-14">
-          <div class="small text-muted"><?= count($medicines) ?> medicines registered</div>
+          <div class="small text-muted"><?= count($medicines) ?> Medicine<?= count($medicines) !== 1 ? 's' : '' ?></div>
           <button class="btn btn-brand" onclick="document.getElementById('addMedModal').classList.remove('hidden')"><svg class="icon icon-sm"><use href="#icon-plus"/></svg> Add Medicine</button>
         </div>
         <?php if (!empty($low_stock)): foreach ($low_stock as $ls): ?>
@@ -42,50 +41,107 @@ $elderName   = htmlspecialchars($elderFull);
             <div class="small text-muted mt-6">Add a medicine to get started tracking doses.</div>
           </div>
         <?php else: ?>
+        <?php $maxStock = max(1, max(array_column($medicines, 'mdn_StockCount') ?: [1])); ?>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Photo</th><th>Medicine</th><th>Scheduled Time</th><th>Days</th><th>Stock</th><th>Status</th><th>Actions</th></tr></thead>
-            <tbody>
-              <?php foreach ($medicines as $m): ?>
+            <thead>
               <tr>
-                <td>
-                  <?php if (!empty($m['mdn_PhotoURL'])): ?>
-                    <img src="<?= htmlspecialchars($m['mdn_PhotoURL']) ?>" class="img-zoom" style="width:40px;height:40px;border-radius:8px;object-fit:cover;border:1px solid var(--rule);">
-                  <?php else: ?>
-                    <div style="width:40px;height:40px;border-radius:8px;background:var(--canvas-2);display:flex;align-items:center;justify-content:center;color:var(--muted);border:1px solid var(--rule);"><svg class="icon icon-sm"><use href="#icon-pill"/></svg></div>
-                  <?php endif; ?>
+                <th style="text-align:left;padding-left:20px;">Medicine</th>
+                <th style="text-align:center;">Schedule</th>
+                <th style="text-align:center;">Days</th>
+                <th style="text-align:center;">Stock</th>
+                <th style="text-align:center;">Status</th>
+                <th style="text-align:center;width:160px;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <?php foreach ($medicines as $m):
+                $isActive  = (int)($m['ms_IsActive'] ?? 1);
+                $stock     = (int)$m['mdn_StockCount'];
+                $stockColor = $stock <= 10 ? 'var(--red)' : ($stock <= 15 ? 'var(--amber)' : 'var(--green)');
+                $stockBg    = $stock <= 10 ? 'var(--red-l)' : ($stock <= 15 ? 'var(--amber-l)' : 'var(--green-l)');
+                $rowOpacity = $isActive ? '1' : '0.45';
+                $days = array_map('trim', explode(',', $m['ms_DaysOfWeek'] ?? ''));
+                $allDays = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+              ?>
+              <tr style="opacity:<?= $rowOpacity ?>;">
+                <!-- Medicine: photo + name + dosage + notes merged -->
+                <td style="text-align:left;padding:14px 20px;">
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <?php if (!empty($m['mdn_PhotoURL'])): ?>
+                      <img src="<?= htmlspecialchars($m['mdn_PhotoURL']) ?>" class="img-zoom" style="width:44px;height:44px;border-radius:10px;object-fit:cover;border:1.5px solid var(--rule);flex-shrink:0;">
+                    <?php else: ?>
+                      <div style="width:44px;height:44px;border-radius:10px;background:var(--canvas-2);display:flex;align-items:center;justify-content:center;color:var(--muted);border:1.5px solid var(--rule);flex-shrink:0;">
+                        <svg class="icon icon-sm"><use href="#icon-pill"/></svg>
+                      </div>
+                    <?php endif; ?>
+                    <div>
+                      <div style="font-weight:800;color:var(--ink);font-size:0.9rem;"><?= htmlspecialchars($m['mdn_Name']) ?></div>
+                      <div style="font-size:0.75rem;color:var(--muted);font-weight:600;margin-top:1px;"><?= htmlspecialchars($m['mdn_Dosage']) ?></div>
+                      <?php if (!empty($m['mdn_Notes'])): ?>
+                      <div style="font-size:0.72rem;color:var(--muted-2);font-style:italic;margin-top:2px;"><?= htmlspecialchars($m['mdn_Notes']) ?></div>
+                      <?php endif; ?>
+                    </div>
+                  </div>
                 </td>
-                <td class="td-name"><div class="fw-800"><?= htmlspecialchars($m['mdn_Name']) ?></div><div class="tiny text-muted"><?= htmlspecialchars($m['mdn_Dosage']) ?></div></td>
-                <td class="mono" style="font-size:0.85rem;font-weight:700;color:var(--brand);"><?= $m['ms_ScheduledTime'] ? date('g:i A', strtotime($m['ms_ScheduledTime'])) : '—' ?></td>
-                <td><span class="days-badge"><?= htmlspecialchars($m['ms_DaysOfWeek'] ?? 'Daily') ?></span></td>
-                <td>
-                  <?php
-                    $stock = (int)$m['mdn_StockCount'];
-                    $stockPct = min(100, ($stock / 30) * 100);
-                    $stockColor = $stock <= 10 ? 'var(--red)' : ($stock <= 15 ? 'var(--amber)' : 'var(--brand)');
-                  ?>
-                  <div class="small fw-700" style="color:<?= $stockColor ?>"><?= $stock ?></div>
-                  <div class="stock-bar" style="width:70px;"><div class="stock-fill" style="width:<?= $stockPct ?>%;background:<?= $stockColor ?>;"></div></div>
+
+                <!-- Schedule time -->
+                <td style="font-family:'DM Mono',monospace;font-size:0.85rem;font-weight:700;color:var(--brand);">
+                  <?= $m['ms_ScheduledTime'] ? date('g:i A', strtotime($m['ms_ScheduledTime'])) : '—' ?>
                 </td>
+
+                <!-- Days: mini pill per day, active = filled -->
                 <td>
-                  <?php $isActive = ($m['ms_IsActive'] ?? 1); ?>
+                  <div style="display:flex;gap:3px;justify-content:center;flex-wrap:nowrap;">
+                    <?php foreach ($allDays as $d):
+                      $active = in_array($d, $days);
+                    ?>
+                    <span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:22px;border-radius:6px;font-size:0.62rem;font-weight:800;letter-spacing:0;
+                      background:<?= $active ? 'var(--brand)' : 'var(--canvas-2)' ?>;
+                      color:<?= $active ? '#fff' : 'var(--muted-2)' ?>;
+                      border:1.5px solid <?= $active ? 'var(--brand)' : 'var(--rule)' ?>;">
+                      <?= substr($d, 0, 1) ?>
+                    </span>
+                    <?php endforeach; ?>
+                  </div>
+                </td>
+
+                <!-- Stock: pill badge -->
+                <td>
+                  <span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:var(--r-pill);background:<?= $stockBg ?>;color:<?= $stockColor ?>;font-size:0.78rem;font-weight:800;border:1.5px solid <?= $stockColor ?>30;">
+                    <svg class="icon icon-sm" style="width:12px;height:12px;stroke-width:3;"><use href="#icon-pill"/></svg>
+                    <?= $stock ?>
+                  </span>
+                </td>
+
+                <!-- Status -->
+                <td>
                   <span class="badge <?= $isActive ? 'badge-brand' : 'badge-neutral' ?>"><?= $isActive ? 'Active' : 'Inactive' ?></span>
                 </td>
+
+                <!-- Actions -->
                 <td>
-                  <div class="flex-gap">
-                    <button class="btn btn-ghost btn-sm" onclick='openEditMedModal(<?= json_encode([
+                  <div style="display:flex;gap:6px;align-items:center;justify-content:center;white-space:nowrap;width:160px;">
+                    <button class="btn btn-icon-hover btn-sm" onclick='openEditMedModal(<?= json_encode([
                       "id"             => $m["mdn_id"],
                       "name"           => $m["mdn_Name"],
                       "dosage"         => $m["mdn_Dosage"],
                       "stock"          => $m["mdn_StockCount"],
-                      "scheduled_time" => $m["ms_ScheduledTime"] ?? "08:00",
+                      "scheduled_time" => $m["ms_ScheduledTime"] ?? "",
                       "ms_id"          => $m["ms_id"] ?? 0,
                       "days"           => $m["ms_DaysOfWeek"] ?? "Mon,Tue,Wed,Thu,Fri,Sat,Sun",
                       "is_active"      => $m["ms_IsActive"] ?? 1,
                       "photo"          => $m["mdn_PhotoURL"] ?? "",
-                    ], JSON_HEX_APOS) ?>)'><svg class="icon icon-sm"><use href="#icon-edit"/></svg> Edit</button>
+                      "notes"          => $m["mdn_Notes"] ?? "",
+                    ], JSON_HEX_APOS) ?>)'>
+                      <svg class="icon icon-sm"><use href="#icon-edit"/></svg><span>Edit</span>
+                    </button>
                     <form method="POST" action="index.php?page=manager&tab=medicines" style="display:inline;" onsubmit="event.preventDefault(); showConfirmModal('Remove Medicine', 'Delete this medicine and all its schedule/logs?', () => this.submit());">
-                      <input type="hidden" name="_action" value="delete"><input type="hidden" name="id" value="<?= $m['mdn_id'] ?>"><button type="submit" class="btn btn-sm" style="background:var(--red-l);color:var(--red);border:1.5px solid var(--red);"><svg class="icon icon-sm"><use href="#icon-trash"/></svg> Remove</button>
+                      <input type="hidden" name="_action" value="delete">
+                      <input type="hidden" name="id" value="<?= $m['mdn_id'] ?>">
+                      <button type="submit" class="btn btn-icon-hover btn-sm" style="--btn-bg:var(--red-l);--btn-color:var(--red);">
+                        <svg class="icon icon-sm"><use href="#icon-trash"/></svg><span>Remove</span>
+                      </button>
                     </form>
                   </div>
                 </td>
@@ -102,35 +158,83 @@ $elderName   = htmlspecialchars($elderFull);
 </div>
 <div class="overlay hidden" id="addMedModal">
   <div class="modal">
-    <div class="modal-header">
-      <span class="modal-title">Add Medicine</span>
-      <button class="modal-close" onclick="document.getElementById('addMedModal').classList.add('hidden')"><svg class="icon icon-sm"><use href="#icon-x-circle"/></svg></button>
-    </div>
-    <form method="POST" action="index.php?page=manager&tab=medicines" enctype="multipart/form-data" data-guard>
+    <form method="POST" action="index.php?page=manager&tab=medicines" enctype="multipart/form-data">
       <input type="hidden" name="_action" value="add">
+      <div class="modal-header">
+        <span class="modal-title">Add Medicine</span>
+        <button type="button" class="modal-close" onclick="document.getElementById('addMedModal').classList.add('hidden')"><svg class="icon icon-sm"><use href="#icon-x"/></svg></button>
+      </div>
       <div class="modal-body">
-        <div class="form-group"><label class="form-label">Medicine Name</label><input class="form-control" name="name" placeholder="e.g., Aspirin" required></div>
-        <div class="g2">
-          <div class="form-group"><label class="form-label">Dosage</label><input class="form-control" name="dosage" placeholder="e.g., 100mg" required></div>
-          <div class="form-group"><label class="form-label">Initial Stock</label><input class="form-control" type="number" name="stock" placeholder="30" min="0" required></div>
-        </div>
-        <div class="form-group"><label class="form-label">Medicine Photo</label>
-          <div style="display:flex;align-items:center;gap:12px;">
-            <img id="addMedPhotoPreview" src="" style="width:40px;height:40px;flex-shrink:0;border-radius:8px;object-fit:cover;display:none;border:1px solid var(--rule);">
-            <div id="addMedPhotoPlaceholder" style="width:40px;height:40px;flex-shrink:0;border-radius:8px;background:var(--canvas-2);display:flex;align-items:center;justify-content:center;color:var(--muted);border:1px solid var(--rule);"><svg class="icon icon-sm"><use href="#icon-pill"/></svg></div>
-            <input class="form-control" type="file" name="photo" accept="image/*" id="addMedPhotoInput" style="flex:1;">
+
+        <!-- Photo upload — centered, prominent -->
+        <div class="form-group" style="text-align:center;">
+          <label class="form-label">Photo</label>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+            <div style="position:relative;width:72px;height:72px;">
+              <img id="addMedPhotoPreview" src="" style="width:72px;height:72px;border-radius:14px;object-fit:cover;display:none;border:2px solid var(--brand-l);">
+              <div id="addMedPhotoPlaceholder" style="width:72px;height:72px;border-radius:14px;background:var(--canvas-2);display:flex;align-items:center;justify-content:center;color:var(--muted);border:2px dashed var(--rule-2);">
+                <svg class="icon icon-lg"><use href="#icon-pill"/></svg>
+              </div>
+            </div>
+            <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+              Choose Photo
+              <input type="file" name="photo" accept="image/*" id="addMedPhotoInput" style="display:none;">
+            </label>
           </div>
         </div>
-        <div class="g2" style="margin-bottom:0;">
-          <div class="form-group" style="margin-bottom:0;"><label class="form-label">Scheduled Time</label><input class="form-control" type="time" name="scheduled_time" value="08:00" required></div>
-          <div class="form-group" style="margin-bottom:0;"><label class="form-label">Days of Week</label>
-            <select class="form-control" name="days_of_week">
-              <option value="Mon,Tue,Wed,Thu,Fri,Sat,Sun">Daily (all 7 days)</option>
-              <option value="Mon,Tue,Wed,Thu,Fri">Weekdays only</option>
-              <option value="Sat,Sun">Weekends only</option>
+
+        <div style="height:1px;background:var(--rule);margin:4px 0 16px;"></div>
+
+        <!-- Name -->
+        <div class="form-group">
+          <label class="form-label">Medicine Name <span class="req">*</span></label>
+          <input class="form-control" name="name" placeholder="e.g., Aspirin" required>
+        </div>
+
+        <!-- Dosage + Stock -->
+        <div class="g2">
+          <div class="form-group">
+            <label class="form-label">Dosage <span class="req">*</span></label>
+            <input class="form-control" name="dosage" placeholder="e.g., 500mg" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Initial Stock <span class="req">*</span></label>
+            <input class="form-control" type="number" name="stock" placeholder="e.g., 30" min="0" required>
+          </div>
+        </div>
+
+        <!-- Time + Status -->
+        <div class="g2">
+          <div class="form-group">
+            <label class="form-label">Scheduled Time <span class="req">*</span></label>
+            <input class="form-control" type="time" name="scheduled_time" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select class="form-control" name="is_active">
+              <option value="1" selected>Active</option>
+              <option value="0">Inactive</option>
             </select>
           </div>
         </div>
+
+        <!-- Days -->
+        <div class="form-group">
+          <label class="form-label">Days of Week <span class="req">*</span></label>
+          <input type="hidden" name="days_of_week" id="addDaysValue" value="Mon,Tue,Wed,Thu,Fri,Sat,Sun">
+          <div class="day-picker" id="addDayPicker">
+            <?php foreach (['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] as $d): ?>
+            <button type="button" class="day-btn active" data-day="<?= $d ?>"><?= $d ?></button>
+            <?php endforeach; ?>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Notes</label>
+          <textarea class="form-control" name="notes" rows="3" placeholder="e.g., Take after meals, for blood pressure" style="min-height:80px;"></textarea>
+        </div>
+
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-ghost" onclick="document.getElementById('addMedModal').classList.add('hidden')">Cancel</button>
@@ -141,36 +245,85 @@ $elderName   = htmlspecialchars($elderFull);
 </div>
 <div class="overlay hidden" id="editMedModal">
   <div class="modal">
-    <div class="modal-header">
-      <span class="modal-title">Edit Medicine</span>
-      <button class="modal-close" onclick="document.getElementById('editMedModal').classList.add('hidden')"><svg class="icon icon-sm"><use href="#icon-x-circle"/></svg></button>
-    </div>
-    <form method="POST" action="index.php?page=manager&tab=medicines" enctype="multipart/form-data" data-guard>
-      <input type="hidden" name="_action" value="edit"><input type="hidden" name="id" id="editMedId"><input type="hidden" name="ms_id" id="editMedMsId">
+    <form method="POST" action="index.php?page=manager&tab=medicines" enctype="multipart/form-data">
+      <input type="hidden" name="_action" value="edit">
+      <input type="hidden" name="id" id="editMedId">
+      <input type="hidden" name="ms_id" id="editMedMsId">
+      <div class="modal-header">
+        <span class="modal-title">Edit Medicine</span>
+        <button type="button" class="modal-close" onclick="document.getElementById('editMedModal').classList.add('hidden')"><svg class="icon icon-sm"><use href="#icon-x"/></svg></button>
+      </div>
       <div class="modal-body">
-        <div class="form-group"><label class="form-label">Medicine Name</label><input class="form-control" name="name" id="editMedName" required></div>
-        <div class="g2">
-          <div class="form-group"><label class="form-label">Dosage</label><input class="form-control" name="dosage" id="editMedDosage" required></div>
-          <div class="form-group"><label class="form-label">Stock Remaining</label><input class="form-control" type="number" name="stock" id="editMedStock" min="0" required></div>
-        </div>
-        <div class="form-group"><label class="form-label">Update Photo</label>
-          <div style="display:flex;align-items:center;gap:12px;">
-            <img id="editMedPhotoPreview" src="" style="width:40px;height:40px;flex-shrink:0;border-radius:8px;object-fit:cover;display:none;border:1px solid var(--rule);">
-            <div id="editMedPhotoPlaceholder" style="width:40px;height:40px;flex-shrink:0;border-radius:8px;background:var(--canvas-2);display:flex;align-items:center;justify-content:center;color:var(--muted);border:1px solid var(--rule);"><svg class="icon icon-sm"><use href="#icon-pill"/></svg></div>
-            <input class="form-control" type="file" name="photo" accept="image/*" id="editMedPhotoInput" style="flex:1;">
+
+        <!-- Photo upload -->
+        <div class="form-group" style="text-align:center;">
+          <label class="form-label">Photo</label>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+            <div style="position:relative;width:72px;height:72px;">
+              <img id="editMedPhotoPreview" src="" style="width:72px;height:72px;border-radius:14px;object-fit:cover;display:none;border:2px solid var(--brand-l);">
+              <div id="editMedPhotoPlaceholder" style="width:72px;height:72px;border-radius:14px;background:var(--canvas-2);display:flex;align-items:center;justify-content:center;color:var(--muted);border:2px dashed var(--rule-2);">
+                <svg class="icon icon-lg"><use href="#icon-pill"/></svg>
+              </div>
+            </div>
+            <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+              Change Photo
+              <input type="file" name="photo" accept="image/*" id="editMedPhotoInput" style="display:none;">
+            </label>
           </div>
         </div>
+
+        <div style="height:1px;background:var(--rule);margin:4px 0 16px;"></div>
+
+        <!-- Name -->
+        <div class="form-group">
+          <label class="form-label">Medicine Name <span class="req">*</span></label>
+          <input class="form-control" name="name" id="editMedName" required>
+        </div>
+
+        <!-- Dosage + Stock -->
         <div class="g2">
-          <div class="form-group"><label class="form-label">Scheduled Time</label><input class="form-control" type="time" name="scheduled_time" id="editMedTime" required></div>
-          <div class="form-group"><label class="form-label">Days of Week</label>
-            <select class="form-control" name="days_of_week" id="editMedDays">
-              <option value="Mon,Tue,Wed,Thu,Fri,Sat,Sun">Daily (all 7 days)</option>
-              <option value="Mon,Tue,Wed,Thu,Fri">Weekdays only</option>
-              <option value="Sat,Sun">Weekends only</option>
+          <div class="form-group">
+            <label class="form-label">Dosage <span class="req">*</span></label>
+            <input class="form-control" name="dosage" id="editMedDosage" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Stock Remaining <span class="req">*</span></label>
+            <input class="form-control" type="number" name="stock" id="editMedStock" min="0" required>
+          </div>
+        </div>
+
+        <!-- Time + Status -->
+        <div class="g2">
+          <div class="form-group">
+            <label class="form-label">Scheduled Time <span class="req">*</span></label>
+            <input class="form-control" type="time" name="scheduled_time" id="editMedTime" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select class="form-control" name="is_active" id="editMedStatus">
+              <option value="1">Active</option>
+              <option value="0">Inactive</option>
             </select>
           </div>
         </div>
-        <div class="form-group" style="margin-bottom:0;"><label class="form-label">Status</label><select class="form-control" name="is_active" id="editMedStatus"><option value="1">Active</option><option value="0">Inactive</option></select></div>
+
+        <!-- Days -->
+        <div class="form-group">
+          <label class="form-label">Days of Week <span class="req">*</span></label>
+          <input type="hidden" name="days_of_week" id="editDaysValue">
+          <div class="day-picker" id="editDayPicker">
+            <?php foreach (['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] as $d): ?>
+            <button type="button" class="day-btn" data-day="<?= $d ?>"><?= $d ?></button>
+            <?php endforeach; ?>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Notes</label>
+          <textarea class="form-control" name="notes" id="editMedNotes" rows="3" placeholder="e.g., Take after meals, for blood pressure" style="min-height:80px;"></textarea>
+        </div>
+
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-ghost" onclick="document.getElementById('editMedModal').classList.add('hidden')">Cancel</button>
@@ -180,17 +333,7 @@ $elderName   = htmlspecialchars($elderFull);
   </div>
 </div>
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
-<div id="logoutModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(26,18,8,0.45);backdrop-filter:blur(6px);align-items:center;justify-content:center;">
-  <div style="background:#fff;border-radius:20px;padding:32px 28px;max-width:360px;width:90%;box-shadow:0 20px 60px rgba(26,18,8,0.2);text-align:center;animation:slideUpFade 0.2s ease;">
-    <div style="width:56px;height:56px;border-radius:50%;background:var(--red-l);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;"><svg class="icon" style="color:var(--red);width:28px;height:28px;"><use href="#icon-logout"/></svg></div>
-    <div style="font-size:1.15rem;font-weight:800;color:var(--ink);margin-bottom:8px;">Log Out?</div>
-    <div style="font-size:0.88rem;color:var(--muted);margin-bottom:24px;">Are you sure you want to log out of WarmBee?</div>
-    <div style="display:flex;gap:10px;">
-      <button onclick="closeLogoutModal()" style="flex:1;padding:12px;border-radius:12px;border:2px solid var(--rule);background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:700;color:var(--muted);cursor:pointer;">No, Stay</button>
-      <a href="index.php?page=auth&action=logout" style="flex:1;padding:12px;border-radius:12px;border:none;background:var(--red);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:700;color:#fff;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center;">Yes, Log Out</a>
-    </div>
-  </div>
-</div>
+<?php require __DIR__ . '/../partials/logout_modal.php'; ?>
 <script src="assets/js/app.js?v=<?= time() ?>"></script>
 <script>
 function openEditMedModal(m) {
@@ -201,15 +344,37 @@ function openEditMedModal(m) {
   document.getElementById('editMedStock').value   = m.stock;
   document.getElementById('editMedTime').value    = (m.scheduled_time || '08:00').substring(0,5);
   document.getElementById('editMedStatus').value  = m.is_active;
-  const daysEl = document.getElementById('editMedDays');
-  const days = m.days || 'Mon,Tue,Wed,Thu,Fri,Sat,Sun';
-  for (let opt of daysEl.options) { if (opt.value === days) { opt.selected = true; break; } }
+  document.getElementById('editMedNotes').value   = m.notes || '';
+  // Set day picker
+  const days = (m.days || 'Mon,Tue,Wed,Thu,Fri,Sat,Sun').split(',').map(d => d.trim());
+  document.querySelectorAll('#editDayPicker .day-btn').forEach(btn => {
+    btn.classList.toggle('active', days.includes(btn.dataset.day));
+  });
+  syncDayPicker('editDayPicker', 'editDaysValue');
   const photoPreview = document.getElementById('editMedPhotoPreview'), photoPlaceholder = document.getElementById('editMedPhotoPlaceholder'), photoInput = document.getElementById('editMedPhotoInput');
   if (photoInput) photoInput.value = '';
   if (m.photo) { photoPreview.src = m.photo; photoPreview.style.display = 'block'; photoPlaceholder.style.display = 'none'; }
   else { photoPreview.style.display = 'none'; photoPreview.src = ''; photoPlaceholder.style.display = 'flex'; }
   document.getElementById('editMedModal').classList.remove('hidden');
 }
+
+// Day picker logic
+function syncDayPicker(pickerId, hiddenId) {
+  const active = [...document.querySelectorAll('#' + pickerId + ' .day-btn.active')]
+    .map(b => b.dataset.day);
+  document.getElementById(hiddenId).value = active.join(',');
+}
+function initDayPicker(pickerId, hiddenId) {
+  document.querySelectorAll('#' + pickerId + ' .day-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      this.classList.toggle('active');
+      syncDayPicker(pickerId, hiddenId);
+    });
+  });
+  syncDayPicker(pickerId, hiddenId);
+}
+initDayPicker('addDayPicker', 'addDaysValue');
+initDayPicker('editDayPicker', 'editDaysValue');
 function setupInstantPreview(inputId, previewId, placeholderId) {
     const input = document.getElementById(inputId);
     if (!input) return;
@@ -224,14 +389,4 @@ function setupInstantPreview(inputId, previewId, placeholderId) {
 }
 setupInstantPreview('addMedPhotoInput', 'addMedPhotoPreview', 'addMedPhotoPlaceholder');
 setupInstantPreview('editMedPhotoInput', 'editMedPhotoPreview', 'editMedPhotoPlaceholder');
-function toggleMgrSidenav() {
-  const nav = document.getElementById('mgrSidenav'), overlay = document.getElementById('mgrSideOverlay');
-  if (window.innerWidth <= 900) { const o = !nav.classList.contains('open'); nav.classList.toggle('open', o); if(overlay) overlay.classList.toggle('active', o); }
-  else nav.classList.toggle('collapsed');
-}
-function closeMgrSidenav() { document.getElementById('mgrSidenav')?.classList.remove('open'); document.getElementById('mgrSideOverlay')?.classList.remove('active'); }
-const flash = document.getElementById('serverFlash'); if (flash) showToast(flash.dataset.type, flash.dataset.msg);
-function showLogoutModal()  { document.getElementById('logoutModal').style.display='flex'; }
-function closeLogoutModal() { document.getElementById('logoutModal').style.display='none'; }
-document.getElementById('logoutModal').addEventListener('click',function(e){if(e.target===this)closeLogoutModal();});
 </script></body></html>

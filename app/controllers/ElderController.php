@@ -6,6 +6,7 @@ require_once __DIR__ . '/../models/AppointmentModel.php';
 require_once __DIR__ . '/../models/AlertModel.php';
 require_once __DIR__ . '/../models/MessageModel.php';
 require_once __DIR__ . '/../models/EmergencyContactModel.php';
+require_once __DIR__ . '/../models/CoManagerModel.php';
 class ElderController {
     private int   $userId;
     private array $elder;
@@ -16,6 +17,7 @@ class ElderController {
     private AlertModel            $alerts;
     private MessageModel          $messages;
     private EmergencyContactModel $contacts;
+    private CoManagerModel        $managers;
     public function __construct() {
         $this->userId       = (int) ($_SESSION['user_id'] ?? 0);
         $this->users        = new UserModel();
@@ -25,6 +27,7 @@ class ElderController {
         $this->alerts       = new AlertModel();
         $this->messages     = new MessageModel();
         $this->contacts     = new EmergencyContactModel();
+        $this->managers     = new CoManagerModel();
         $raw = $this->userId ? $this->users->findById($this->userId) : false;
         if (!$raw) {
             session_destroy();
@@ -83,6 +86,7 @@ class ElderController {
             'adherence'     => $this->doseLogs->getAdherencePercent($this->userId),
             'streak'        => $this->calculateStreak(),
             'home_messages' => $homeMessages,
+            'low_stock'     => $this->medicines->getLowStock($this->userId),
             'upcoming_appointments' => $this->appointments->getUpcoming($this->userId),
             'tab'           => 'home',
         ];
@@ -137,6 +141,19 @@ class ElderController {
                 $firstDose = false;
                 if ($status !== 'taken') {
                     $this->doseLogs->markTaken($dlId);
+                    // Decrement stock by 1 for the medicine linked to this dose log
+                    $medRow = Database::getInstance()->prepare(
+                        'SELECT m.mdn_id, m.mdn_StockCount
+                         FROM tbl_doselog dl
+                         JOIN tbl_medicationschedule ms ON dl.ms_id = ms.ms_id
+                         JOIN tbl_medication m ON ms.mdn_id = m.mdn_id
+                         WHERE dl.dl_id = ? LIMIT 1'
+                    );
+                    $medRow->execute([$dlId]);
+                    $med = $medRow->fetch();
+                    if ($med && (int)$med['mdn_StockCount'] > 0) {
+                        $this->medicines->updateStock((int)$med['mdn_id'], (int)$med['mdn_StockCount'] - 1);
+                    }
                     $allTodayLogs = $this->doseLogs->getByUserAndDate($this->userId, date('Y-m-d'));
                     $takenCount = 0;
                     foreach ($allTodayLogs as $l) {
@@ -282,7 +299,9 @@ class ElderController {
                     'scheduled_time' => trim($_POST['scheduled_time'] ?? '08:00:00'),
                     'days_of_week'   => trim($_POST['days_of_week']   ?? 'Mon,Tue,Wed,Thu,Fri,Sat,Sun'),
                     'stock'          => (int) ($_POST['stock']        ?? 0),
-                    'photo_url'      => $photoUrl
+                    'photo_url'      => $photoUrl,
+                    'notes'          => trim($_POST['notes']          ?? ''),
+                    'is_active'      => (int) ($_POST['is_active']    ?? 1),
                 ]);
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Medicine added!'];
             }
@@ -295,6 +314,7 @@ class ElderController {
                     'stock'          => (int) ($_POST['stock']        ?? 0),
                     'is_active'      => (int) ($_POST['is_active']    ?? 1),
                     'ms_id'          => (int) ($_POST['ms_id']        ?? 0),
+                    'notes'          => trim($_POST['notes']          ?? ''),
                 ];
                 if ($photoUrl) $updateData['photo_url'] = $photoUrl;
                 $this->medicines->update((int) $_POST['id'], $updateData);
@@ -367,6 +387,28 @@ class ElderController {
         ];
         $this->render('elder/appointments', $data);
     }
+    public function calendar(): void {
+        $calMonth = isset($_GET['cal_m']) ? (int)$_GET['cal_m'] : (int)date('n');
+        $calYear  = isset($_GET['cal_y']) ? (int)$_GET['cal_y'] : (int)date('Y');
+        if ($calMonth < 1)  { $calMonth = 12; $calYear--; }
+        if ($calMonth > 12) { $calMonth = 1;  $calYear++; }
+        $daysInMonth = (int)date('t', mktime(0, 0, 0, $calMonth, 1, $calYear));
+        $dates = [];
+        for ($i = 1; $i <= $daysInMonth; $i++) {
+            $d = sprintf('%04d-%02d-%02d', $calYear, $calMonth, $i);
+            $dates[$d] = ['date' => $d, 'logs' => $this->doseLogs->getByUserAndDate($this->userId, $d)];
+        }
+        $appointments = $this->appointments->getByMonth($this->userId, $calYear, $calMonth);
+        $data = [
+            'elder'        => $this->elder,
+            'dates'        => $dates,
+            'appointments' => $appointments,
+            'cal_month'    => $calMonth,
+            'cal_year'     => $calYear,
+            'tab'          => 'calendar',
+        ];
+        $this->render('elder/calendar', $data);
+    }
     public function notifications(): void {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $action = $_POST['_action'] ?? '';
@@ -381,12 +423,19 @@ class ElderController {
             $this->redirectTab('notifications');
             return;
         }
+        // Today's taken doses for confirmation notifications
+        $todayLogs = $this->doseLogs->getByUserAndDate($this->userId, date('Y-m-d'));
+        $takenToday = array_filter($todayLogs, fn($l) => ($l['dl_Status'] ?? '') === 'taken');
         $data = [
-            'elder'         => $this->elder,
-            'missed_alerts' => $this->alerts->getMissedAlerts($this->userId),
-            'sos_alerts'    => $this->alerts->getSosAlerts($this->userId),
-            'unread'        => $this->alerts->countUnacknowledgedMissed($this->userId),
-            'tab'           => 'notifications',
+            'elder'          => $this->elder,
+            'missed_alerts'  => $this->alerts->getMissedAlerts($this->userId),
+            'sos_alerts'     => $this->alerts->getSosAlerts($this->userId),
+            'unread'         => $this->alerts->countUnacknowledgedMissed($this->userId),
+            'home_messages'  => $this->messages->getActiveForHome($this->userId),
+            'low_stock'      => $this->medicines->getLowStock($this->userId),
+            'upcoming_appts' => $this->appointments->getUpcoming($this->userId),
+            'taken_today'    => array_values($takenToday),
+            'tab'            => 'notifications',
         ];
         $this->render('elder/notification', $data);
     }
@@ -415,6 +464,11 @@ class ElderController {
                     } else { $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Failed to process image.']; }
                 }
             } elseif ($action === 'update_info') {
+                // Handle photo upload if included
+                if (isset($_FILES['profile_photo']) && $_FILES['profile_photo']['error'] === UPLOAD_ERR_OK) {
+                    $base64 = $this->resizeAndEncodeImage($_FILES['profile_photo']['tmp_name'], 400);
+                    if ($base64) $this->users->update($this->userId, ['photo_url' => $base64]);
+                }
                 $this->users->update($this->userId, [
                     'first_name' => trim($_POST['first_name'] ?? ''),
                     'last_name'  => trim($_POST['last_name']  ?? ''),
@@ -429,10 +483,11 @@ class ElderController {
             return;
         }
         $data = [
-            'elder'    => $this->normalizeElder($this->users->findById($this->userId) ?: []),
-            'messages' => $this->messages->getForUserToday($this->userId),
-            'contacts' => $this->contacts->getByUser($this->userId),
-            'tab'      => 'profile',
+            'elder'           => $this->normalizeElder($this->users->findById($this->userId) ?: []),
+            'messages'        => $this->messages->getForUserToday($this->userId),
+            'contacts'        => $this->contacts->getByUser($this->userId),
+            'linked_managers' => $this->managers->getLinkedManagers($this->userId),
+            'tab'             => 'profile',
         ];
         $this->render('elder/profile', $data);
     }

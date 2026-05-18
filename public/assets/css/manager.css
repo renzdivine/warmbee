@@ -1,12 +1,14 @@
 #managerApp {
     display: none;
     min-height: 100vh;
+    max-width: 100vw;
+    overflow-x: hidden;
 }
 
 .mgr-topnav {
     background: var(--surface);
     border-bottom: 2px solid var(--rule);
-    padding: 0 24px 0 0;
+    padding: 0;
     height: 64px;
     display: flex;
     align-items: center;
@@ -20,6 +22,7 @@
 .mgr-shell {
     display: flex;
     height: calc(100vh - 64px);
+    overflow: hidden;
 }
 
 .mgr-side-overlay {
@@ -33,6 +36,15 @@
 
 .mgr-side-overlay.active {
     display: block;
+}
+
+.mgr-sidenav,
+.mgr-sidenav * {
+    scrollbar-width: none;
+}
+.mgr-sidenav ::-webkit-scrollbar,
+.mgr-sidenav *::-webkit-scrollbar {
+    display: none;
 }
 
 .mgr-sidenav {
@@ -55,18 +67,29 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding-bottom: 8px;
+    overflow-x: hidden;
+    padding: 4px 0 8px;
+    max-width: 100%;
+    scrollbar-width: none;
+}
+
+.mgr-nav-items::-webkit-scrollbar {
+    display: none;
 }
 
 .mgr-sidenav-footer {
-    padding: 16px 0;
+    padding: 8px 0 16px;
     border-top: 2px solid var(--rule);
     flex-shrink: 0;
     background: #fff;
+    overflow: hidden;
+    /* Stays below scroll area, never moves */
+    position: relative;
+    z-index: 2;
 }
 
 .mgr-sidenav.collapsed {
-    width: 68px;
+    width: 76px;
 }
 
 .mgr-sidenav.collapsed .m-nav-label,
@@ -82,13 +105,8 @@
     max-width: 200px;
     overflow: hidden;
     white-space: nowrap;
-    transition: opacity 0.2s, max-width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.mgr-sidenav.collapsed .m-nav-item {
-    justify-content: center;
-    padding: 14px 0;
-    gap: 0;
+    flex-shrink: 1;
+    transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .m-nav-item {
@@ -98,24 +116,24 @@
     padding: 13px 14px;
     border-radius: var(--r-xl);
     cursor: pointer;
-    transition: background 0.2s ease, border-color 0.2s ease, padding 0.3s cubic-bezier(0.4, 0, 0.2, 1), gap 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.2s ease;
+    transition: background 0.2s ease, border-color 0.2s ease, padding 0.3s cubic-bezier(0.4, 0, 0.2, 1), gap 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     border: 2px solid transparent;
     background: transparent;
-    width: 100%;
+    width: calc(100% - 4px);
+    margin: 0 2px;
     text-align: left;
     font-family: 'Plus Jakarta Sans', sans-serif;
-    overflow: hidden;
+    overflow: visible;
+    position: relative;
 }
 
 .m-nav-item:hover {
     background: var(--brand-lll);
-    transform: translateX(2px);
 }
 
 .m-nav-item.active {
     background: linear-gradient(135deg, var(--brand-lll), #fff);
     border-color: var(--brand);
-    box-shadow: 0 2px 14px rgba(46, 154, 184, 0.18);
 }
 
 .m-nav-icon {
@@ -123,16 +141,12 @@
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    transition: color 0.3s, transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: color 0.3s;
     min-width: 22px;
 }
 
 .m-nav-item.active .m-nav-icon {
     color: var(--brand-dd);
-}
-
-.m-nav-item:hover .m-nav-icon {
-    transform: scale(1.1);
 }
 
 .m-nav-label {
@@ -144,7 +158,6 @@
 
 .m-nav-item.active .m-nav-label {
     color: var(--ink);
-    font-weight: 800;
 }
 
 .m-nav-badge {
@@ -163,14 +176,12 @@
 }
 
 .mgr-sidenav.collapsed .logout-btn {
-    justify-content: center !important;
-    padding: 14px 0 !important;
-    gap: 0 !important;
 }
 
 .mgr-main {
     flex: 1;
     overflow-y: auto;
+    overflow-x: hidden;
     padding: 28px 36px 48px;
 }
 
@@ -185,7 +196,6 @@
 
 .page {
     display: none;
-    animation: slideUpFade 0.2s ease;
 }
 
 .page.active {
@@ -305,35 +315,42 @@
   background: var(--btn-bg, var(--surface));
   color: var(--btn-color, var(--muted));
   cursor: pointer;
-  transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
-  overflow: hidden;
-  max-width: 38px;
   white-space: nowrap;
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 0.8rem;
   font-weight: 700;
+  overflow: hidden;
+  max-width: 36px;
   gap: 0;
+  transition: max-width 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+              padding   0.28s cubic-bezier(0.4, 0, 0.2, 1),
+              gap       0.28s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.2s ease,
+              color        0.2s ease,
+              box-shadow   0.2s ease;
 }
 
 .btn-icon-hover span {
-  opacity: 0;
+  display: inline-block;
+  overflow: hidden;
   max-width: 0;
-  transition: all 0.24s ease;
-  margin-left: 0;
+  opacity: 0;
+  transition: max-width 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity   0.2s ease;
 }
 
 .btn-icon-hover:hover {
   max-width: 140px;
   padding: 8px 14px;
-  gap: 8px;
+  gap: 6px;
   border-color: var(--btn-color, var(--brand));
   color: var(--btn-color, var(--brand));
   box-shadow: var(--shadow-sm);
 }
 
 .btn-icon-hover:hover span {
+  max-width: 80px;
   opacity: 1;
-  max-width: 100px;
 }
 
 .btn-icon-hover .icon {
@@ -344,16 +361,18 @@
 .mgr-nav-items { position: relative; }
 .mgr-nav-pill {
     position: absolute;
-    left: 8px;
-    right: 8px;
+    left: 2px;
+    width: calc(100% - 4px);
     border-radius: var(--r-xl);
     background: linear-gradient(135deg, var(--brand-lll), #fff);
-    border: 2px solid var(--brand);
-    box-shadow: 0 2px 14px rgba(46,154,184,0.18);
+    box-shadow: inset 0 0 0 2px var(--brand);
     pointer-events: none;
-    transition: top 0.28s cubic-bezier(0.4, 0, 0.2, 1), height 0.28s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.18s ease;
+    transition: top 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                height 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                border-radius 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     z-index: 0;
-    opacity: 0;
+    opacity: 1;
+    box-sizing: border-box;
 }
 .mgr-nav-pill.ready {
     opacity: 1;
@@ -366,4 +385,7 @@
     background: transparent !important;
     border-color: transparent !important;
     box-shadow: none !important;
+}
+.mgr-sidenav.collapsed .mgr-nav-pill {
+    border-radius: 50%;
 }

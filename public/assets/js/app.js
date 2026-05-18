@@ -73,38 +73,53 @@ function mgrNav(el, pageId) {
     var active = list.querySelector(itemSelector + '.active');
     if (!active) return;
 
-    var pill = document.createElement('div');
-    pill.className = pillClass;
-    pill.style.transition = 'none';
-
     var prevTop = sessionStorage.getItem(storageKey + '_top');
     var prevH   = sessionStorage.getItem(storageKey + '_h');
-    var hasSlide = prevTop !== null && prevTop !== String(active.offsetTop);
+    var activeTop = active.offsetTop;
+    var activeH   = active.offsetHeight;
+    // Compare numerically to avoid string/number mismatch
+    var hasSlide  = prevTop !== null && Math.round(parseFloat(prevTop)) !== Math.round(activeTop);
 
-    pill.style.top    = hasSlide ? prevTop + 'px' : active.offsetTop + 'px';
-    pill.style.height = hasSlide ? (prevH || active.offsetHeight) + 'px' : active.offsetHeight + 'px';
-    list.insertBefore(pill, list.firstChild);
+    var pill = document.createElement('div');
+    pill.className = pillClass + ' ready';
 
-    requestAnimationFrame(function() {
-      requestAnimationFrame(function() {
-        pill.style.transition = '';
-        pill.classList.add('ready');
-        if (hasSlide) {
-          pill.style.top    = active.offsetTop + 'px';
-          pill.style.height = active.offsetHeight + 'px';
-        }
-      });
-    });
+    if (hasSlide) {
+      var fromTop  = parseFloat(prevTop);
+      var fromH    = parseFloat(prevH || activeH);
+      var animName = pillClass.replace(/-/g,'_') + '_slide';
+      var styleEl  = document.createElement('style');
+      styleEl.textContent = '@keyframes ' + animName + ' {' +
+        'from { top:' + fromTop + 'px; height:' + fromH + 'px; }' +
+        'to   { top:' + activeTop + 'px; height:' + activeH + 'px; }' +
+      '}';
+      document.head.appendChild(styleEl);
+      pill.style.top    = activeTop + 'px';
+      pill.style.height = activeH + 'px';
+      pill.style.animation = animName + ' 0.4s cubic-bezier(0.4,0,0.2,1) both';
+      list.insertBefore(pill, list.firstChild);
+      setTimeout(function() {
+        pill.style.animation = '';
+        if (styleEl.parentNode) styleEl.parentNode.removeChild(styleEl);
+      }, 450);
+    } else {
+      pill.style.top    = activeTop + 'px';
+      pill.style.height = activeH + 'px';
+      list.insertBefore(pill, list.firstChild);
+    }
 
-    sessionStorage.setItem(storageKey + '_top', active.offsetTop);
-    sessionStorage.setItem(storageKey + '_h',   active.offsetHeight);
-
+    // Save position BEFORE navigation (on click)
     list.querySelectorAll(itemSelector).forEach(function(item) {
       item.addEventListener('click', function() {
         sessionStorage.setItem(storageKey + '_top', item.offsetTop);
         sessionStorage.setItem(storageKey + '_h',   item.offsetHeight);
       });
     });
+
+    // Also save current active position so first load after fresh start works
+    if (prevTop === null) {
+      sessionStorage.setItem(storageKey + '_top', activeTop);
+      sessionStorage.setItem(storageKey + '_h',   activeH);
+    }
   }
 
   function applyNavState() {
@@ -114,10 +129,15 @@ function mgrNav(el, pageId) {
       if (mgr && localStorage.getItem('mgrNavCollapsed') === '1') mgr.classList.add('collapsed');
       if (eld && localStorage.getItem('eldNavCollapsed') === '1') eld.classList.add('collapsed');
     }
+    // Remove pre-collapsed classes — real collapsed class is now applied
+    document.documentElement.classList.remove('mgr-pre-collapsed', 'eld-pre-collapsed');
     requestAnimationFrame(function() {
       requestAnimationFrame(function() {
-        var s = document.getElementById('nav-init');
-        if (s) s.remove();
+        // Remove both the JS-injected and head style tags to restore all transitions
+        var s1 = document.getElementById('nav-init');
+        var s2 = document.getElementById('nav-pre-style');
+        if (s1) s1.remove();
+        if (s2) s2.remove();
         initSlidingPill('.mgr-nav-items', '.m-nav-item', 'mgr-nav-pill', 'mgrPill');
         initSlidingPill('.elder-nav-items', '.e-nav-item', 'elder-nav-pill', 'eldPill');
       });
@@ -140,6 +160,7 @@ function toggleMgrSidenav() {
     nav.classList.toggle('open', open);
     if (overlay) overlay.classList.toggle('active', open);
   } else {
+    document.documentElement.classList.remove('mgr-pre-collapsed');
     const collapsed = nav.classList.toggle('collapsed');
     localStorage.setItem('mgrNavCollapsed', collapsed ? '1' : '0');
   }
@@ -161,6 +182,7 @@ function toggleElderSidenav() {
     nav.classList.toggle('open', open);
     if (overlay) overlay.classList.toggle('active', open);
   } else {
+    document.documentElement.classList.remove('eld-pre-collapsed');
     const collapsed = nav.classList.toggle('collapsed');
     localStorage.setItem('eldNavCollapsed', collapsed ? '1' : '0');
   }
@@ -338,10 +360,22 @@ function openModal(id)  { document.getElementById(id).classList.remove('hidden')
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
 document.addEventListener('DOMContentLoaded', () => {
+  // Close overlay on backdrop click
   document.querySelectorAll('.overlay').forEach(o => {
     o.addEventListener('click', function(e) {
       if (e.target === o) o.classList.add('hidden');
     });
+  });
+  // Close overlay when .modal-close button is clicked (for buttons without explicit onclick)
+  document.addEventListener('click', function(e) {
+    const closeBtn = e.target.closest('.modal-close');
+    if (!closeBtn) return;
+    // Only handle if no onclick already set
+    if (closeBtn.getAttribute('onclick')) return;
+    // Don't intercept form submit buttons (used as dismiss in notification pages)
+    if (closeBtn.type === 'submit') return;
+    const overlay = closeBtn.closest('.overlay');
+    if (overlay) overlay.classList.add('hidden');
   });
 });
 
@@ -413,23 +447,38 @@ function showConfirmModal(title, text, callback, isDestructive = true) {
     let modal = document.getElementById('globalConfirmModal');
     if (!modal) {
         const modalHtml = `
-          <div id="globalConfirmModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(26,18,8,0.45);backdrop-filter:blur(6px);align-items:center;justify-content:center;">
-            <div style="background:#fff;border-radius:20px;padding:32px 28px;max-width:360px;width:90%;box-shadow:0 20px 60px rgba(26,18,8,0.2);text-align:center;animation:slideUpFade 0.2s ease;">
-              <div id="confirmModalIconWrap" style="width:56px;height:56px;border-radius:50%;background:var(--red-l);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
-                <svg id="confirmModalIcon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></svg>
+          <div id="globalConfirmModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(15,25,35,0.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;">
+            <div style="background:#fff;border-radius:20px;max-width:380px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,0.2);animation:slideUpFade 0.2s ease;overflow:hidden;">
+              <!-- Header -->
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--canvas-2);border-bottom:1.5px solid var(--rule);">
+                <div id="confirmModalTitle" style="font-size:0.95rem;font-weight:700;color:var(--ink-3);">Are you sure?</div>
+                <button onclick="document.getElementById('globalConfirmModal').style.display='none'" style="background:transparent;border:none;cursor:pointer;color:var(--muted);width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;transition:background 0.15s,color 0.15s;" onmouseenter="this.style.background='var(--red-l)';this.style.color='var(--red)'" onmouseleave="this.style.background='transparent';this.style.color='var(--muted)'">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
               </div>
-              <div id="confirmModalTitle" style="font-size:1.15rem;font-weight:800;color:var(--ink);margin-bottom:8px;">Are you sure?</div>
-              <div id="confirmModalText" style="font-size:0.88rem;color:var(--muted);margin-bottom:24px;">This action cannot be undone.</div>
-              <div style="display:flex;gap:10px;">
-                <button onclick="document.getElementById('globalConfirmModal').style.display='none'" style="flex:1;padding:12px;border-radius:12px;border:2px solid var(--rule);background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:700;color:var(--muted);cursor:pointer;">Cancel</button>
-                <button id="confirmModalYes" style="flex:1;padding:12px;border-radius:12px;border:none;background:var(--red);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;font-weight:700;color:#fff;cursor:pointer;">Confirm</button>
+              <!-- Body -->
+              <div style="padding:20px 20px 8px;display:flex;align-items:flex-start;gap:14px;">
+                <div id="confirmModalIconWrap" style="width:48px;height:48px;border-radius:14px;background:var(--red-l);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                  <svg id="confirmModalIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                  </svg>
+                </div>
+                <div id="confirmModalText" style="font-size:0.9rem;color:var(--muted);font-weight:600;line-height:1.5;padding-top:4px;">This action cannot be undone.</div>
+              </div>
+              <!-- Footer -->
+              <div style="padding:14px 20px;border-top:1.5px solid var(--rule);display:flex;gap:10px;justify-content:flex-end;margin-top:12px;">
+                <button onclick="document.getElementById('globalConfirmModal').style.display='none'" style="padding:9px 18px;border-radius:10px;border:1.5px solid var(--rule-2);background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.85rem;font-weight:700;color:var(--muted);cursor:pointer;transition:background 0.15s;" onmouseenter="this.style.background='var(--canvas-2)'" onmouseleave="this.style.background='transparent'">Cancel</button>
+                <button id="confirmModalYes" style="padding:9px 18px;border-radius:10px;border:none;background:var(--red);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.85rem;font-weight:700;color:#fff;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background 0.15s;" onmouseenter="this.style.background='#dc2626'" onmouseleave="this.style.background='var(--red)'">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                  Delete
+                </button>
               </div>
             </div>
           </div>
         `;
         document.body.insertAdjacentHTML('beforeend', modalHtml);
         modal = document.getElementById('globalConfirmModal');
-        
+        modal.addEventListener('click', function(e) { if (e.target === modal) modal.style.display = 'none'; });
         document.getElementById('confirmModalYes').addEventListener('click', function() {
             modal.style.display = 'none';
             if (confirmCallback) confirmCallback();
@@ -440,12 +489,6 @@ function showConfirmModal(title, text, callback, isDestructive = true) {
     document.getElementById('confirmModalTitle').textContent = title;
     document.getElementById('confirmModalText').textContent = text;
     confirmCallback = callback;
-    
-    if (isDestructive) {
-        document.getElementById('confirmModalIconWrap').style.background = 'var(--red-l)';
-        document.getElementById('confirmModalIcon').setAttribute('stroke', 'var(--red)');
-        document.getElementById('confirmModalYes').style.background = 'var(--red)';
-    }
 }
 
 var confirmTake = function() {};
@@ -629,10 +672,6 @@ document.addEventListener('DOMContentLoaded', function() {
         link.addEventListener('click', function(e) {
           var href = this.getAttribute('href');
           if (!href || href.startsWith('#')) return;
-          e.preventDefault();
-          document.body.style.transition = 'opacity 0.15s ease';
-          document.body.style.opacity = '0';
-          setTimeout(function() { window.location.href = href; }, 150);
         });
       }
     });
@@ -772,3 +811,22 @@ function togglePasswordVisibility(btn) {
     markDirty: function() { formsDirty = true; }
   };
 })();
+
+function showLogoutModal() {
+  const modal = document.getElementById('logoutModal');
+  if (modal) modal.style.display = 'flex';
+}
+
+function closeLogoutModal() {
+  const modal = document.getElementById('logoutModal');
+  if (modal) modal.style.display = 'none';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  const modal = document.getElementById('logoutModal');
+  if (modal) {
+    modal.addEventListener('click', function(e) {
+      if (e.target === modal) closeLogoutModal();
+    });
+  }
+});

@@ -115,7 +115,9 @@ class ManagerController {
                     'scheduled_time' => trim($_POST['scheduled_time'] ?? '08:00:00'),
                     'days_of_week'   => trim($_POST['days_of_week']   ?? 'Mon,Tue,Wed,Thu,Fri,Sat,Sun'),
                     'stock'          => (int) ($_POST['stock']        ?? 0),
-                    'photo_url'      => $photoUrl
+                    'photo_url'      => $photoUrl,
+                    'notes'          => trim($_POST['notes']          ?? ''),
+                    'is_active'      => (int) ($_POST['is_active']    ?? 1),
                 ]);
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Medicine added!'];
             }
@@ -128,6 +130,7 @@ class ManagerController {
                     'stock'          => (int) ($_POST['stock']        ?? 0),
                     'is_active'      => (int) ($_POST['is_active']    ?? 1),
                     'ms_id'          => (int) ($_POST['ms_id']        ?? 0),
+                    'notes'          => trim($_POST['notes']          ?? ''),
                 ];
                 if ($photoUrl) { $updateData['photo_url'] = $photoUrl; }
                 $this->medicines->update((int) $_POST['id'], $updateData);
@@ -191,12 +194,22 @@ class ManagerController {
             $this->redirectTab('alerts');
             return;
         }
+        // Today's taken doses
+        $todayLogs  = $elderId ? $this->doseLogs->getByUserAndDate($elderId, date('Y-m-d')) : [];
+        $takenToday = array_values(array_filter($todayLogs, fn($l) => ($l['dl_Status'] ?? '') === 'taken'));
+        // 2FA status
+        $mgrRaw       = $this->cms->findById($this->cmId) ?: [];
+        $twoFaEnabled = !empty($mgrRaw['cm_2fa_enabled']);
         $data = [
             'manager'        => $this->manager,
             'elder'          => $this->elder,
             'all_elders'     => $this->allElders,
             'missed_alerts'  => $elderId ? $this->alerts->getMissedAlerts($elderId) : [],
             'sos_alerts'     => $elderId ? $this->alerts->getSosAlerts($elderId) : [],
+            'low_stock'      => $elderId ? $this->medicines->getLowStock($elderId) : [],
+            'upcoming_appts' => $elderId ? $this->appointments->getUpcoming($elderId) : [],
+            'taken_today'    => $takenToday,
+            'twofa_enabled'  => $twoFaEnabled,
             'tab'            => 'alerts',
         ];
         $this->render('manager/alerts', $data);
@@ -238,6 +251,33 @@ class ManagerController {
             'tab'        => 'appointments',
         ];
         $this->render('manager/appointments', $data);
+    }
+    public function calendar(): void {
+        $elderId = $this->elder['user_id'] ?? $this->elder['id'] ?? 0;
+        $calMonth = isset($_GET['cal_m']) ? (int)$_GET['cal_m'] : (int)date('n');
+        $calYear  = isset($_GET['cal_y']) ? (int)$_GET['cal_y'] : (int)date('Y');
+        if ($calMonth < 1)  { $calMonth = 12; $calYear--; }
+        if ($calMonth > 12) { $calMonth = 1;  $calYear++; }
+        $daysInMonth = (int)date('t', mktime(0, 0, 0, $calMonth, 1, $calYear));
+        $dates = [];
+        if ($elderId) {
+            for ($i = 1; $i <= $daysInMonth; $i++) {
+                $d = sprintf('%04d-%02d-%02d', $calYear, $calMonth, $i);
+                $dates[$d] = ['date' => $d, 'logs' => $this->doseLogs->getByUserAndDate($elderId, $d)];
+            }
+        }
+        $appointments = $elderId ? $this->appointments->getByMonth($elderId, $calYear, $calMonth) : [];
+        $data = [
+            'manager'      => $this->manager,
+            'elder'        => $this->elder,
+            'all_elders'   => $this->allElders,
+            'dates'        => $dates,
+            'appointments' => $appointments,
+            'cal_month'    => $calMonth,
+            'cal_year'     => $calYear,
+            'tab'          => 'calendar',
+        ];
+        $this->render('manager/calendar', $data);
     }
     public function messages(): void {
         $elderId = $this->elder['user_id'] ?? $this->elder['id'] ?? 0;
@@ -299,6 +339,24 @@ class ManagerController {
             if ($action === '2fa_disable') {
                 $this->cms->disable2fa($this->cmId); unset($_SESSION['2fa_setup_secret']);
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Two-factor authentication disabled.'];
+                $this->redirectTab('profile'); return;
+            }
+            if ($action === 'change_password') {
+                $mgrRaw  = $this->cms->findById($this->cmId) ?: [];
+                $current = trim($_POST['current_password'] ?? '');
+                $newPw   = trim($_POST['new_password']     ?? '');
+                $confirm = trim($_POST['confirm_password'] ?? '');
+                $hash    = $mgrRaw['cm_Password'] ?? $mgrRaw['password'] ?? '';
+                if (!password_verify($current, $hash)) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Current password is incorrect.'];
+                } elseif (strlen($newPw) < 8) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'New password must be at least 8 characters.'];
+                } elseif ($newPw !== $confirm) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Passwords do not match.'];
+                } else {
+                    $this->cms->updatePassword($this->cmId, password_hash($newPw, PASSWORD_DEFAULT));
+                    $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Password updated successfully.'];
+                }
                 $this->redirectTab('profile'); return;
             }
             $updateData = [ 'first_name' => trim($_POST['first_name'] ?? ''), 'last_name'  => trim($_POST['last_name']  ?? ''), 'email' => trim($_POST['email'] ?? ''), 'phone' => trim($_POST['phone'] ?? '') ];

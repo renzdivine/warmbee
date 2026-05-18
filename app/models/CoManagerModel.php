@@ -66,6 +66,16 @@ class CoManagerModel {
         $row = $stmt->fetch();
         return $row ? (int)$row['cm_id'] : false;
     }
+    public function getLinkedManagers(int $userId): array {
+        $stmt = $this->db->prepare(
+            'SELECT c.* FROM tbl_comanager c
+             JOIN tbl_eldercomanagerlink l ON c.cm_id = l.cm_id
+             WHERE l.user_id = ?
+             ORDER BY c.cm_id ASC'
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
     public function set2faSecret(int $id, string $secret): void {
         $this->db->prepare('UPDATE tbl_comanager SET cm_2fa_secret = ?, cm_2fa_enabled = 1 WHERE cm_id = ?')
                  ->execute([$secret, $id]);

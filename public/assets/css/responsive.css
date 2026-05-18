@@ -44,12 +44,13 @@
   .mgr-shell {
     height: auto;
     min-height: calc(100vh - 64px);
+    overflow-x: hidden;
   }
 
   /* ── Topnav ── */
   .elder-topnav,
   .mgr-topnav {
-    padding: 0 16px 0 0;
+    padding: 0;
   }
 
   .elder-time-text,
@@ -364,12 +365,13 @@
   .elder-topnav,
   .mgr-topnav {
     height: 56px;
-    padding: 0 12px 0 0;
+    padding: 0;
   }
 
   .elder-shell,
   .mgr-shell {
     min-height: calc(100vh - 56px);
+    overflow-x: hidden;
   }
 
   .elder-logo-sm,
@@ -722,6 +724,7 @@
   .elder-shell,
   .mgr-shell {
     min-height: calc(100vh - 52px);
+    overflow-x: hidden;
   }
 
   /* ── Calendar ── */
@@ -873,9 +876,8 @@
 }
 
 /* ── Prevent horizontal overflow ── */
-body {
+html, body {
   overflow-x: hidden;
-  max-width: 100vw;
 }
 
 /* ── Ensure images are responsive ── */
