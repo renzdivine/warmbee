@@ -5,19 +5,26 @@
   sosOverlay.id = 'sosOverlay';
   sosOverlay.style.cssText = 'display:none;position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,0.75);backdrop-filter:blur(8px);align-items:center;justify-content:center;';
   sosOverlay.innerHTML = `
-    <div style="background:#fff;border-radius:24px;padding:36px 28px;max-width:380px;width:92%;text-align:center;box-shadow:0 24px 80px rgba(239,68,68,0.4);border:3px solid #EF4444;animation:slideUpFade 0.2s ease;">
-      <div id="sosPulseRing" style="width:88px;height:88px;border-radius:50%;background:#EF4444;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;animation:sosPulse2 0.7s ease-in-out infinite alternate;box-shadow:0 0 0 0 rgba(239,68,68,0.5);">
-        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <div style="background:#fff;border-radius:24px;padding:28px;max-width:520px;width:95%;text-align:center;box-shadow:0 24px 80px rgba(239,68,68,0.4);border:3px solid #EF4444;animation:slideUpFade 0.2s ease;max-height:92vh;overflow-y:auto;">
+      <div id="sosPulseRing" style="width:72px;height:72px;border-radius:50%;background:#EF4444;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;animation:sosPulse2 0.7s ease-in-out infinite alternate;box-shadow:0 0 0 0 rgba(239,68,68,0.5);">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
           <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
         </svg>
       </div>
-      <div style="font-size:1.8rem;font-weight:900;color:#EF4444;margin-bottom:8px;letter-spacing:-0.5px;">⚠️ SOS ALERT!</div>
-      <div id="sosAlertName" style="font-size:1.1rem;font-weight:700;color:#1A1208;margin-bottom:4px;"></div>
-      <div id="sosAlertTime" style="font-size:0.85rem;color:#78716C;font-weight:600;margin-bottom:6px;"></div>
-      <div id="sosAlertGps"  style="font-size:0.8rem;color:#78716C;font-weight:600;margin-bottom:24px;"></div>
+      <div style="font-size:1.6rem;font-weight:900;color:#EF4444;margin-bottom:6px;letter-spacing:-0.5px;">⚠️ SOS ALERT!</div>
+      <div id="sosAlertName" style="font-size:1rem;font-weight:700;color:#1A1208;margin-bottom:2px;"></div>
+      <div id="sosAlertTime" style="font-size:0.82rem;color:#78716C;font-weight:600;margin-bottom:4px;"></div>
+      <div id="sosAlertGps"  style="font-size:0.78rem;color:#78716C;font-weight:600;margin-bottom:12px;"></div>
+
+      <!-- Leaflet Map -->
+      <div id="sosMapContainer" style="width:100%;height:260px;border-radius:14px;overflow:hidden;border:2px solid #fecaca;margin-bottom:14px;display:none;">
+        <div id="sosLeafletMap" style="width:100%;height:100%;"></div>
+      </div>
+      <div id="sosMapStatus" style="font-size:0.8rem;color:#78716C;margin-bottom:10px;display:none;"></div>
+      <div id="sosRouteInfo" style="display:none;background:#fff7ed;border:1.5px solid #fed7aa;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:0.85rem;font-weight:700;color:#9a3412;"></div>
+
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <a id="sosMapLink" href="#" target="_blank" style="flex:1;min-width:120px;padding:13px;border-radius:14px;background:#EF4444;color:#fff;font-weight:800;font-size:0.9rem;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;">📍 View on Map</a>
         <button onclick="dismissSosOverlay()" style="flex:1;min-width:120px;padding:13px;border-radius:14px;border:2px solid #E7E5E4;background:transparent;font-weight:700;font-size:0.9rem;color:#78716C;cursor:pointer;">Dismiss</button>
       </div>
     </div>`;
@@ -84,9 +91,138 @@
   }
   let sosAudio = null;
   let missedAudioCtx = null;
+  // ── Leaflet SOS Map ────────────────────────────────────────────────────────
+  let sosMap = null;
+  let sosElderMarker = null;
+  let sosMgrMarker = null;
+  let sosRouteLine = null;
+  const HONEY = '#D4A017'; // honey/amber theme color for the route line
+
+  function ensureLeafletLoaded(cb) {
+    if (window.L) { cb(); return; }
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    document.head.appendChild(link);
+    const script = document.createElement('script');
+    script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    script.onload = cb;
+    document.head.appendChild(script);
+  }
+
+  function initSosMap(elderLat, elderLon) {
+    const container = document.getElementById('sosMapContainer');
+    const status    = document.getElementById('sosMapStatus');
+    const routeInfo = document.getElementById('sosRouteInfo');
+    container.style.display = 'block';
+    status.style.display    = 'block';
+    status.textContent      = 'Loading map…';
+
+    ensureLeafletLoaded(function() {
+      // Destroy old map instance if it exists
+      if (sosMap) { sosMap.remove(); sosMap = null; sosElderMarker = null; sosMgrMarker = null; sosRouteLine = null; }
+
+      sosMap = L.map('sosLeafletMap').setView([elderLat, elderLon], 14);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+      }).addTo(sosMap);
+
+      // Elder marker (red)
+      const elderIcon = L.divIcon({
+        html: `<div style="width:36px;height:36px;border-radius:50%;background:#EF4444;border:3px solid #fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(239,68,68,0.6);">
+                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+               </div>`,
+        className: '',
+        iconSize: [36, 36],
+        iconAnchor: [18, 18]
+      });
+      sosElderMarker = L.marker([elderLat, elderLon], { icon: elderIcon })
+        .addTo(sosMap)
+        .bindPopup('<b>🚨 Elder Location</b>');
+
+      status.textContent = 'Getting your location…';
+
+      // Get manager's location
+      if (!navigator.geolocation) {
+        status.textContent = 'Geolocation not available. Showing elder location only.';
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        function(pos) {
+          const mgrLat = pos.coords.latitude;
+          const mgrLon = pos.coords.longitude;
+
+          // Manager marker (honey)
+          const mgrIcon = L.divIcon({
+            html: `<div style="width:36px;height:36px;border-radius:50%;background:${HONEY};border:3px solid #fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(212,160,23,0.6);">
+                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                   </div>`,
+            className: '',
+            iconSize: [36, 36],
+            iconAnchor: [18, 18]
+          });
+          sosMgrMarker = L.marker([mgrLat, mgrLon], { icon: mgrIcon })
+            .addTo(sosMap)
+            .bindPopup('<b>📍 Your Location</b>');
+
+          // Fit map to show both markers
+          sosMap.fitBounds([[elderLat, elderLon], [mgrLat, mgrLon]], { padding: [40, 40] });
+          status.textContent = 'Calculating route…';
+
+          // Fetch route from OSRM (Model logic from the module)
+          const url = `https://router.project-osrm.org/route/v1/driving/${mgrLon},${mgrLat};${elderLon},${elderLat}?overview=full&geometries=geojson`;
+          fetch(url)
+            .then(r => r.json())
+            .then(data => {
+              if (!data.routes || !data.routes[0]) {
+                // Fallback: draw straight line
+                sosRouteLine = L.polyline([[mgrLat, mgrLon], [elderLat, elderLon]], {
+                  color: HONEY, weight: 5, opacity: 0.9, dashArray: '8,6'
+                }).addTo(sosMap);
+                status.textContent = 'Route unavailable — showing direct line.';
+                return;
+              }
+              const route = data.routes[0];
+              // OSRM gives [lon, lat] — Leaflet needs [lat, lon] (from module)
+              const routeCoords = route.geometry.coordinates.map(c => [c[1], c[0]]);
+              const distKm      = (route.distance / 1000).toFixed(2);
+              const etaMin      = Math.ceil(route.duration / 60);
+
+              sosRouteLine = L.polyline(routeCoords, {
+                color: HONEY, weight: 5, opacity: 0.95
+              }).addTo(sosMap);
+
+              sosMap.fitBounds(sosRouteLine.getBounds(), { padding: [40, 40] });
+              status.style.display = 'none';
+              routeInfo.style.display = 'block';
+              routeInfo.innerHTML = `🛣️ <b>${distKm} km</b> away &nbsp;·&nbsp; ⏱️ ~<b>${etaMin} min</b> by road`;
+            })
+            .catch(() => {
+              // Fallback straight line
+              sosRouteLine = L.polyline([[mgrLat, mgrLon], [elderLat, elderLon]], {
+                color: HONEY, weight: 5, opacity: 0.9, dashArray: '8,6'
+              }).addTo(sosMap);
+              status.textContent = 'Route service unavailable — showing direct line.';
+            });
+        },
+        function() {
+          status.textContent = 'Location access denied. Showing elder location only.';
+          sosMap.setView([elderLat, elderLon], 15);
+        },
+        { timeout: 8000, enableHighAccuracy: true }
+      );
+    });
+  }
+  // ── End Leaflet SOS Map ────────────────────────────────────────────────────
+
   function dismissSosOverlay() {
     sosOverlay.style.display = 'none';
     if (sosAudio) { sosAudio.pause(); sosAudio.currentTime = 0; sosAudio = null; }
+    // Clean up map so it reinitialises fresh on next SOS
+    if (sosMap) { sosMap.remove(); sosMap = null; sosElderMarker = null; sosMgrMarker = null; sosRouteLine = null; }
+    document.getElementById('sosMapContainer').style.display = 'none';
+    document.getElementById('sosMapStatus').style.display    = 'none';
+    document.getElementById('sosRouteInfo').style.display    = 'none';
     fetch('index.php?page=api&action=sos_check&dismiss=1').catch(() => {});
   }
   window.dismissSosOverlay = dismissSosOverlay;
@@ -120,19 +256,29 @@
       const data = await res.json();
       if (data.cancelled) { dismissSosOverlay(); if (typeof showToast === 'function') { showToast('success', 'SOS cancelled by elder — alarm stopped.'); } return; }
       if (!data.sos) return;
+
+      // Only show the overlay once per SOS event (avoid re-initialising map on every poll)
+      const alreadyOpen = sosOverlay.style.display === 'flex';
+
       document.getElementById('sosAlertName').textContent = '🚨 ' + (data.name || 'Your Elder') + ' triggered an SOS!';
       document.getElementById('sosAlertTime').textContent = 'Triggered at ' + (data.time || '');
-      const lat = data.lat, lon = data.lon;
+      const lat = parseFloat(data.lat), lon = parseFloat(data.lon);
       if (lat && lon) {
-        document.getElementById('sosAlertGps').textContent = `GPS: ${parseFloat(lat).toFixed(5)}, ${parseFloat(lon).toFixed(5)}`;
-        document.getElementById('sosMapLink').href = `https://www.google.com/maps?q=${lat},${lon}`;
-        document.getElementById('sosMapLink').style.display = 'flex';
+        document.getElementById('sosAlertGps').textContent = `GPS: ${lat.toFixed(5)}, ${lon.toFixed(5)}`;
       } else {
         document.getElementById('sosAlertGps').textContent = 'GPS location unavailable';
-        document.getElementById('sosMapLink').style.display = 'none';
       }
+
       sosOverlay.style.display = 'flex';
       if (!sosAudio) { sosAudio = new Audio('assets/sounds/SOS_sound.mp3'); sosAudio.loop = true; sosAudio.play().catch(() => {}); }
+
+      // Initialise the Leaflet map only on first open (not on every 3-second poll)
+      if (!alreadyOpen && lat && lon) {
+        // Reset route info for new SOS
+        document.getElementById('sosRouteInfo').style.display = 'none';
+        document.getElementById('sosMapStatus').style.display = 'none';
+        initSosMap(lat, lon);
+      }
     } catch (err) { console.error('SOS Poll Error:', err); }
   }
   let lastSeenAlertId = parseInt(localStorage.getItem('wb_lastSeenAlertId') || '0', 10);

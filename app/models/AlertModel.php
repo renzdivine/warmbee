@@ -84,6 +84,12 @@ class AlertModel {
              ORDER BY sos_id DESC LIMIT 1'
         )->execute([$userId]);
     }
+
+    public function updateSosLocation(int $sosId, float $lat, float $lon): void {
+        $this->db->prepare(
+            'UPDATE tbl_sosalert SET sos_GpsLatitude = ?, sos_GpsLongitude = ? WHERE sos_id = ?'
+        )->execute([$lat, $lon, $sosId]);
+    }
     public function deleteAllByUser(int $userId): void {
         $this->db->prepare('DELETE FROM tbl_misseddosealert WHERE user_id = ?')->execute([$userId]);
         $this->db->prepare('DELETE FROM tbl_sosalert WHERE user_id = ?')->execute([$userId]);

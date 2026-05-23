@@ -347,46 +347,56 @@ window.openSosModal = function() {
   const sosModal = document.getElementById('sosModal');
   if (!sosModal) return;
   sosModal.style.display = 'flex';
-  const locStat = document.getElementById('sosLocationStatus');
+  const locStat    = document.getElementById('sosLocationStatus');
   const locDisplay = document.getElementById('sosLocationDisplay');
-  if (locStat) locStat.innerHTML = '<svg class="icon icon-sm"><use href="#icon-map-pin"/></svg> Getting your location...';
+  if (locStat)    locStat.innerHTML = '<svg class="icon icon-sm"><use href="#icon-map-pin"/></svg> Getting your location...';
   if (locDisplay) locDisplay.textContent = '';
   if (sosAudio) { sosAudio.pause(); sosAudio.currentTime = 0; }
   sosAudio = new Audio('assets/sounds/SOS_sound.mp3');
   sosAudio.loop = true; sosAudio.volume = 0.8;
   sosAudio.play().catch(() => {});
   if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500, 200, 500]);
-  let alertSent = false;
-  if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(
-      function(pos) {
-        if (alertSent) return; alertSent = true;
-        const lat = pos.coords.latitude.toFixed(6);
-        const lon = pos.coords.longitude.toFixed(6);
-        if (locStat) locStat.innerHTML = '<svg class="icon icon-sm" style="color:var(--green)"><use href="#icon-check-circle"/></svg> Location captured — family notified!';
-        if (locDisplay) locDisplay.textContent = lat + ', ' + lon;
-        sendSosAlert(lat, lon);
-      },
-      function() {
-        if (alertSent) return; alertSent = true;
-        if (locStat) locStat.innerHTML = '<svg class="icon icon-sm" style="color:var(--amber)"><use href="#icon-alert-triangle"/></svg> Location unavailable — alert sent anyway!';
-        if (locDisplay) locDisplay.textContent = 'Enable location for better accuracy';
-        sendSosAlert(null, null);
-      },
-      { timeout: 2500, enableHighAccuracy: true }
-    );
-    setTimeout(function() {
-      if (!alertSent) {
-        alertSent = true;
-        if (locStat) locStat.innerHTML = '<svg class="icon icon-sm" style="color:var(--amber)"><use href="#icon-alert-triangle"/></svg> Location timeout — alert sent anyway!';
-        if (locDisplay) locDisplay.textContent = 'Enable location for better accuracy';
-        sendSosAlert(null, null);
-      }
-    }, 2500);
-  } else {
-    if (locStat) locStat.innerHTML = '<svg class="icon icon-sm" style="color:var(--amber)"><use href="#icon-alert-triangle"/></svg> GPS not supported — alert sent!';
-    sendSosAlert(null, null);
+
+  // Check if location sharing is pre-enabled (from profile page toggle)
+  const locEnabled = localStorage.getItem('wb_loc_enabled') === '1';
+  const storedLat  = localStorage.getItem('wb_loc_lat');
+  const storedLon  = localStorage.getItem('wb_loc_lon');
+
+  if (locEnabled && storedLat && storedLon) {
+    // Use pre-stored location immediately
+    if (locStat)    locStat.innerHTML = '<svg class="icon icon-sm" style="color:var(--green)"><use href="#icon-check-circle"/></svg> Location captured — family notified!';
+    if (locDisplay) locDisplay.textContent = storedLat + ', ' + storedLon;
+    sendSosAlert(storedLat, storedLon);
+    return;
   }
+
+  // No pre-stored location — send SOS immediately without coords, then try to update with location
+  // Step 1: Send alert right away so family is notified instantly
+  sendSosAlert(null, null);
+  if (locStat) locStat.innerHTML = '<svg class="icon icon-sm" style="color:var(--amber)"><use href="#icon-alert-triangle"/></svg> Alert sent! Trying to get location...';
+
+  // Step 2: Try to get location and update the SOS record if successful
+  if (!navigator.geolocation) {
+    if (locStat) locStat.innerHTML = '<svg class="icon icon-sm" style="color:var(--amber)"><use href="#icon-alert-triangle"/></svg> GPS not supported on this device.';
+    if (locDisplay) locDisplay.textContent = 'Enable location sharing in Profile for better accuracy';
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    function(pos) {
+      const lat = pos.coords.latitude.toFixed(6);
+      const lon = pos.coords.longitude.toFixed(6);
+      if (locStat)    locStat.innerHTML = '<svg class="icon icon-sm" style="color:var(--green)"><use href="#icon-check-circle"/></svg> Location captured — updating family!';
+      if (locDisplay) locDisplay.textContent = lat + ', ' + lon;
+      // Update the SOS record with the now-available location
+      sendSosAlert(lat, lon);
+    },
+    function() {
+      if (locStat)    locStat.innerHTML = '<svg class="icon icon-sm" style="color:var(--amber)"><use href="#icon-alert-triangle"/></svg> Location unavailable. Enable location sharing in Profile.';
+      if (locDisplay) locDisplay.textContent = 'Go to Profile → Enable Location for GPS tracking';
+    },
+    { timeout: 8000, enableHighAccuracy: true, maximumAge: 0 }
+  );
 };
 window.cancelSos = function() {
   const sosModal = document.getElementById('sosModal');

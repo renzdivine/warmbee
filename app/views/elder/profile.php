@@ -16,11 +16,12 @@
           <!-- Avatar (clickable) -->
           <div style="flex-shrink:0;position:relative;cursor:pointer;" onclick="document.getElementById('editElderPersonalModal').classList.remove('hidden')" title="Click to edit profile">
             <?php if (!empty($elder['user_PhotoURL'])): ?>
-              <img src="<?= htmlspecialchars($elder['user_PhotoURL']) ?>" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,0.6);display:block;box-shadow:0 4px 16px rgba(0,0,0,0.2);">
+              <img id="elderHeaderAvatar" src="<?= htmlspecialchars($elder['user_PhotoURL']) ?>" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,0.6);display:block;box-shadow:0 4px 16px rgba(0,0,0,0.2);">
             <?php else: ?>
-              <div style="width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,0.2);border:3px solid rgba(255,255,255,0.5);display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:900;color:#fff;">
+              <div id="elderHeaderInitials" style="width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,0.2);border:3px solid rgba(255,255,255,0.5);display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:900;color:#fff;">
                 <?= strtoupper(substr($elder['first_name'] ?? 'E', 0, 1) . substr($elder['last_name'] ?? '', 0, 1)) ?>
               </div>
+              <img id="elderHeaderAvatar" src="" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,0.6);display:none;box-shadow:0 4px 16px rgba(0,0,0,0.2);">
             <?php endif; ?>
             <div style="position:absolute;bottom:0;right:0;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,0.9);border:2px solid rgba(255,255,255,0.6);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.15);">
               <svg class="icon icon-sm" style="color:var(--bee-d);width:13px;height:13px;"><use href="#icon-camera"/></svg>
@@ -113,11 +114,11 @@
                 <div style="width:34px;height:34px;border-radius:10px;background:var(--brand-ll);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg class="icon icon-sm" style="color:var(--brand);"><use href="#icon-link"/></svg></div>
                 <div><div style="font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:800;color:var(--ink);">My Connect Code</div><div class="tiny text-muted">Share with family to link accounts</div></div>
               </div>
-              <div style="display:flex;align-items:center;gap:16px;">
-                <div style="flex-shrink:0;padding:8px;background:#fff;border-radius:12px;border:1.5px solid var(--bee-l);box-shadow:0 2px 8px rgba(0,0,0,0.06);">
-                  <img src="index.php?page=api&action=qr&code=<?= urlencode($elder['pairing_code'] ?? '') ?>" alt="QR Code" style="width:100px;height:100px;border-radius:6px;display:block;">
+              <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+                <div style="padding:10px;background:#fff;border-radius:14px;border:1.5px solid var(--bee-l);box-shadow:0 2px 8px rgba(0,0,0,0.06);">
+                  <img src="index.php?page=api&action=qr&code=<?= urlencode($elder['pairing_code'] ?? '') ?>" alt="QR Code" style="width:160px;height:160px;border-radius:8px;display:block;">
                 </div>
-                <div style="flex:1;min-width:0;">
+                <div style="text-align:center;">
                   <div class="tiny text-muted fw-700" style="text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Your Code</div>
                   <div class="e-pair-code" id="pairCodeText" style="font-size:1.1rem;margin-bottom:10px;"><?= htmlspecialchars($elder['pairing_code'] ?? 'WB-??????') ?></div>
                   <button type="button" id="copyCodeBtn" onclick="copyPairCode()" title="Copy code"
@@ -129,6 +130,29 @@
                   </button>
                 </div>
               </div>
+            </div>
+
+            <!-- Location Sharing -->
+            <div class="e-card e-card-p" id="locationCard">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:14px;border-bottom:1.5px solid var(--rule);">
+                <div style="width:34px;height:34px;border-radius:10px;background:var(--brand-ll);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                  <svg class="icon icon-sm" style="color:var(--brand);"><use href="#icon-map-pin"/></svg>
+                </div>
+                <div style="flex:1;">
+                  <div style="font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:800;color:var(--ink);">Location Sharing</div>
+                  <div class="tiny text-muted">Used when you send an SOS alert</div>
+                </div>
+                <span id="locBadge" class="badge badge-neutral" style="font-size:0.65rem;flex-shrink:0;">Off</span>
+              </div>
+              <div id="locStatusBox" style="background:var(--canvas);border:1.5px solid var(--rule);border-radius:var(--r-lg);padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;">
+                <svg class="icon icon-sm" style="color:var(--muted-2);flex-shrink:0;"><use href="#icon-map-pin"/></svg>
+                <div class="tiny text-muted" id="locStatusText">Location sharing is off. Enable it so your family can see where you are during an emergency.</div>
+              </div>
+              <button type="button" id="locToggleBtn" onclick="toggleLocationSharing()"
+                style="width:100%;padding:10px;border-radius:10px;border:none;background:var(--brand);color:#fff;font-family:'Nunito',sans-serif;font-size:0.88rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:background 0.15s;">
+                <svg class="icon icon-sm"><use href="#icon-map-pin"/></svg>
+                <span id="locToggleLabel">Enable Location</span>
+              </button>
             </div>
 
             <!-- My Family -->
@@ -268,10 +292,16 @@ function previewElderPhoto(input) {
   if (!input.files || !input.files[0]) return;
   const reader = new FileReader();
   reader.onload = function(e) {
+    // Update modal preview
     const preview     = document.getElementById('elderPhotoPreview');
     const placeholder = document.getElementById('elderPhotoPlaceholder');
     if (preview)     { preview.src = e.target.result; preview.style.display = 'block'; }
     if (placeholder) placeholder.style.display = 'none';
+    // Update header avatar in real time
+    const headerAvatar   = document.getElementById('elderHeaderAvatar');
+    const headerInitials = document.getElementById('elderHeaderInitials');
+    if (headerAvatar)   { headerAvatar.src = e.target.result; headerAvatar.style.display = 'block'; }
+    if (headerInitials) headerInitials.style.display = 'none';
   };
   reader.readAsDataURL(input.files[0]);
 }
@@ -283,5 +313,101 @@ function toggleElderPw(id, btn) {
   input.type = isHidden ? 'text' : 'password';
   icon.setAttribute('href', isHidden ? '#icon-eye-off' : '#icon-eye');
 }
+
+// ── Location Sharing ──────────────────────────────────────────────────────
+let locWatchId = null;
+
+function applyLocUI(enabled, lat, lon) {
+  const badge      = document.getElementById('locBadge');
+  const statusBox  = document.getElementById('locStatusBox');
+  const statusText = document.getElementById('locStatusText');
+  const toggleBtn  = document.getElementById('locToggleBtn');
+  const toggleLbl  = document.getElementById('locToggleLabel');
+  if (!badge) return;
+
+  if (enabled && lat && lon) {
+    badge.textContent = 'On';
+    badge.className   = 'badge badge-brand';
+    badge.style.background = '#dcfce7';
+    badge.style.color      = '#16a34a';
+    badge.style.border     = '1.5px solid #bbf7d0';
+    statusBox.style.background   = '#f0fdf4';
+    statusBox.style.borderColor  = '#bbf7d0';
+    statusText.innerHTML = `<svg class="icon icon-sm" style="color:#16a34a;flex-shrink:0;"><use href="#icon-check-circle"/></svg>
+      <span style="color:#15803d;">Location active · <b>${parseFloat(lat).toFixed(4)}, ${parseFloat(lon).toFixed(4)}</b></span>`;
+    toggleBtn.style.background = '#dc2626';
+    toggleLbl.textContent = 'Disable Location';
+  } else if (enabled) {
+    badge.textContent = 'Getting…';
+    badge.className   = 'badge';
+    statusText.textContent = 'Acquiring your location…';
+    toggleBtn.style.background = '#dc2626';
+    toggleLbl.textContent = 'Disable Location';
+  } else {
+    badge.textContent = 'Off';
+    badge.className   = 'badge badge-neutral';
+    badge.style.background = '';
+    badge.style.color      = '';
+    badge.style.border     = '';
+    statusBox.style.background  = '';
+    statusBox.style.borderColor = '';
+    statusText.textContent = 'Location sharing is off. Enable it so your family can see where you are during an emergency.';
+    toggleBtn.style.background = 'var(--brand)';
+    toggleLbl.textContent = 'Enable Location';
+  }
+}
+
+function toggleLocationSharing() {
+  const enabled = localStorage.getItem('wb_loc_enabled') === '1';
+  if (enabled) {
+    // Disable
+    localStorage.setItem('wb_loc_enabled', '0');
+    localStorage.removeItem('wb_loc_lat');
+    localStorage.removeItem('wb_loc_lon');
+    if (locWatchId !== null) { navigator.geolocation.clearWatch(locWatchId); locWatchId = null; }
+    applyLocUI(false, null, null);
+    if (typeof showToast === 'function') showToast('info', 'Location sharing disabled.');
+  } else {
+    // Enable — request permission
+    if (!navigator.geolocation) {
+      if (typeof showToast === 'function') showToast('error', 'Geolocation is not supported by your browser.');
+      return;
+    }
+    localStorage.setItem('wb_loc_enabled', '1');
+    applyLocUI(true, null, null);
+    startLocationWatch();
+    if (typeof showToast === 'function') showToast('success', 'Location sharing enabled.');
+  }
+}
+
+function startLocationWatch() {
+  if (locWatchId !== null) return;
+  locWatchId = navigator.geolocation.watchPosition(
+    function(pos) {
+      const lat = pos.coords.latitude.toFixed(6);
+      const lon = pos.coords.longitude.toFixed(6);
+      localStorage.setItem('wb_loc_lat', lat);
+      localStorage.setItem('wb_loc_lon', lon);
+      applyLocUI(true, lat, lon);
+    },
+    function(err) {
+      localStorage.setItem('wb_loc_enabled', '0');
+      localStorage.removeItem('wb_loc_lat');
+      localStorage.removeItem('wb_loc_lon');
+      applyLocUI(false, null, null);
+      if (typeof showToast === 'function') showToast('error', 'Location access denied. Please allow location in your browser settings.');
+    },
+    { enableHighAccuracy: true, maximumAge: 30000, timeout: 10000 }
+  );
+}
+
+// Init on page load
+(function() {
+  const enabled = localStorage.getItem('wb_loc_enabled') === '1';
+  const lat     = localStorage.getItem('wb_loc_lat');
+  const lon     = localStorage.getItem('wb_loc_lon');
+  applyLocUI(enabled, lat, lon);
+  if (enabled) startLocationWatch();
+})();
 </script>
 </body></html>
