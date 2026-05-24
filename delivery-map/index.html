@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delivery Route Map</title>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+  <!-- App CSS -->
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <div id="app">
+    <div id="sidebar">
+      <h1>🛵 Delivery Route</h1>
+
+      <div id="controls">
+        <button id="btnSetFrom">📍 Set From Pin</button>
+        <button id="btnSetTo">🏁 Set To Pin</button>
+        <button id="btnRoute">🗺️ Calculate Route</button>
+      </div>
+
+      <p id="status">Click "Set From Pin" to begin.</p>
+      <div id="info"></div>
+    </div>
+
+    <div id="map"></div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- App scripts — order matters: model → view → controller -->
+  <script src="assets/js/model.js"></script>
+  <script src="assets/js/view.js"></script>
+  <script src="assets/js/controller.js"></script>
+
+</body>
+</html>

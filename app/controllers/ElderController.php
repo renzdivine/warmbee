@@ -255,7 +255,30 @@ class ElderController {
     public function sos(): void {
         $lat = $_POST['lat'] ?? null;
         $lon = $_POST['lon'] ?? null;
-        $this->alerts->createSos($this->userId, $lat ? (float)$lat : null, $lon ? (float)$lon : null);
+        $latVal = ($lat !== null && $lat !== '') ? (float)$lat : null;
+        $lonVal = ($lon !== null && $lon !== '') ? (float)$lon : null;
+
+        // If coords are provided, try to update the latest SOS record first
+        // (second call after location is obtained)
+        if ($latVal !== null && $lonVal !== null) {
+            $latest = $this->alerts->getLatestSos($this->userId);
+            if ($latest && empty($latest['sos_CancelledAt'])
+                && empty($latest['sos_GpsLatitude'])
+                && strtotime($latest['sos_TriggeredAt']) >= time() - 30
+            ) {
+                // Update existing SOS with location instead of creating a duplicate
+                $this->alerts->updateSosLocation((int)$latest['sos_id'], $latVal, $lonVal);
+                if (isset($_POST['ajax'])) {
+                    header('Content-Type: application/json');
+                    echo json_encode(['success' => true, 'updated' => true]);
+                    exit;
+                }
+                $this->redirectTab('home');
+                return;
+            }
+        }
+
+        $this->alerts->createSos($this->userId, $latVal, $lonVal);
         $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Emergency SOS sent! Family has been alerted!'];
         if (isset($_POST['ajax'])) {
             header('Content-Type: application/json');

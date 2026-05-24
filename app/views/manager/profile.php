@@ -16,11 +16,12 @@
           <!-- Avatar (clickable) -->
           <div style="position:relative;flex-shrink:0;cursor:pointer;" onclick="document.getElementById('editPersonalModal').classList.remove('hidden')" title="Click to edit profile">
             <?php if (!empty($manager['cm_PhotoURL'])): ?>
-              <img src="<?= htmlspecialchars($manager['cm_PhotoURL']) ?>" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,0.6);display:block;box-shadow:0 4px 16px rgba(0,0,0,0.2);">
+              <img id="mgrHeaderAvatar" src="<?= htmlspecialchars($manager['cm_PhotoURL']) ?>" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,0.6);display:block;box-shadow:0 4px 16px rgba(0,0,0,0.2);">
             <?php else: ?>
-              <div style="width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,0.2);border:3px solid rgba(255,255,255,0.5);display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:900;color:#fff;">
+              <div id="mgrHeaderInitials" style="width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,0.2);border:3px solid rgba(255,255,255,0.5);display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:900;color:#fff;">
                 <?= strtoupper(substr($manager['first_name'] ?? 'M', 0, 1) . substr($manager['last_name'] ?? '', 0, 1)) ?>
               </div>
+              <img id="mgrHeaderAvatar" src="" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,0.6);display:none;box-shadow:0 4px 16px rgba(0,0,0,0.2);">
             <?php endif; ?>
             <div style="position:absolute;bottom:0;right:0;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,0.9);border:2px solid rgba(255,255,255,0.6);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.15);">
               <svg class="icon icon-sm" style="color:var(--brand);width:13px;height:13px;"><use href="#icon-camera"/></svg>
@@ -37,7 +38,7 @@
             </div>
           </div>
           <button type="button" class="btn btn-sm" onclick="document.getElementById('editPersonalModal').classList.remove('hidden')"
-            style="background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.35);color:#fff;flex-shrink:0;font-size:0.8rem;font-weight:700;backdrop-filter:blur(4px);">
+            style="background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.35);color:#fff;flex-shrink:0;font-size:0.8rem;font-weight:700;backdrop-filter:blur(4px);position:relative;z-index:2;">
             <svg class="icon icon-sm"><use href="#icon-edit"/></svg> Edit Profile
           </button>
         </div>
@@ -193,14 +194,17 @@
       <div style="margin-top:10px;font-size:0.72rem;color:var(--muted);">Can't scan? Enter this key manually:</div>
       <div style="font-family:'DM Mono',monospace;font-size:0.78rem;font-weight:700;color:var(--ink);letter-spacing:2px;margin-top:4px;word-break:break-all;padding:0 8px;"><?= htmlspecialchars(chunk_split($setupSecret, 4, ' ')) ?></div>
     </div>
-    <form method="POST" action="index.php?page=manager&tab=profile">
+    <form method="POST" action="index.php?page=manager&tab=profile" id="twoFaConfirmForm">
       <input type="hidden" name="_action" value="2fa_confirm">
       <label class="form-label">Enter the 6-digit code to confirm</label>
       <input class="form-control" type="text" name="otp" id="twoFaOtpInput" placeholder="000000" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" required style="text-align:center;font-size:1.4rem;font-family:'DM Mono',monospace;letter-spacing:6px;font-weight:700;">
       <div style="display:flex;gap:10px;margin-top:16px;">
-        <form method="POST" action="index.php?page=manager&tab=profile" style="flex:1;margin:0;"><input type="hidden" name="_action" value="2fa_disable"><button type="submit" class="btn btn-ghost" style="width:100%;">Cancel</button></form>
+        <button type="button" class="btn btn-ghost" style="flex:1;" onclick="cancel2faSetup()">Cancel</button>
         <button type="submit" class="btn btn-brand" style="flex:2;">Confirm &amp; Turn On</button>
       </div>
+    </form>
+    <form method="POST" action="index.php?page=manager&tab=profile" id="twoFaCancelForm" style="display:none;">
+      <input type="hidden" name="_action" value="2fa_disable">
     </form>
     <?php else: ?>
     <div style="text-align:center;padding:8px 0 16px;"><div style="font-size:0.88rem;color:var(--muted);margin-bottom:16px;">Click below to generate your QR code.</div>
@@ -321,7 +325,24 @@ function scanFrame() {
   const ctx = c.getContext('2d'); ctx.drawImage(v, 0, 0, c.width, c.height);
   const img = ctx.getImageData(0, 0, c.width, c.height);
   const code = jsQR(img.data, img.width, img.height);
-  if (code && code.data.toUpperCase().startsWith('WB-')) { closeQrScanner(); lookupElder(code.data.toUpperCase()); }
+  if (!code || !code.data) return;
+  const raw = code.data.trim();
+  let pairingCode = null;
+  // Handle both formats:
+  // 1. Full URL: http://host/index.php?page=medical_id&code=WB-XXXXXX
+  // 2. Plain code: WB-XXXXXX
+  if (raw.toUpperCase().startsWith('WB-')) {
+    pairingCode = raw.toUpperCase();
+  } else {
+    try {
+      const url = new URL(raw);
+      const param = url.searchParams.get('code');
+      if (param && param.toUpperCase().startsWith('WB-')) {
+        pairingCode = param.toUpperCase();
+      }
+    } catch (_) {}
+  }
+  if (pairingCode) { closeQrScanner(); lookupElder(pairingCode); }
 }
 function closeQrScanner() {
   clearInterval(qrInterval);
@@ -360,6 +381,7 @@ document.getElementById('qrConfirmModal').addEventListener('click', function(e) 
 
 function open2faModal()  { document.getElementById('twoFaModal').style.display = 'flex'; }
 function close2faModal() { document.getElementById('twoFaModal').style.display = 'none'; }
+function cancel2faSetup() { document.getElementById('twoFaCancelForm').submit(); }
 document.getElementById('twoFaModal').addEventListener('click', function(e) { if (e.target === this) close2faModal(); });
 <?php if ($setupSecret && $qrDataUri): ?>document.addEventListener('DOMContentLoaded', open2faModal);<?php endif; ?>
 
@@ -378,10 +400,16 @@ function previewMgrPhoto(input) {
   if (!input.files || !input.files[0]) return;
   const reader = new FileReader();
   reader.onload = function(e) {
+    // Update modal preview
     const preview     = document.getElementById('mgrPhotoPreview');
     const placeholder = document.getElementById('mgrPhotoPlaceholder');
     if (preview)     { preview.src = e.target.result; preview.style.display = 'block'; }
     if (placeholder) placeholder.style.display = 'none';
+    // Update header avatar in real time
+    const headerAvatar   = document.getElementById('mgrHeaderAvatar');
+    const headerInitials = document.getElementById('mgrHeaderInitials');
+    if (headerAvatar)   { headerAvatar.src = e.target.result; headerAvatar.style.display = 'block'; }
+    if (headerInitials) headerInitials.style.display = 'none';
   };
   reader.readAsDataURL(input.files[0]);
 }
