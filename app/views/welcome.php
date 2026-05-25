@@ -127,12 +127,12 @@
           <h3 class="wl-c-title" style="margin-bottom:20px;">Active Patient Logs</h3>
           <div class="wl-l-item">
             <img src="assets/images/elder_photo_3.jpg" class="wl-l-av" alt="User">
-            <div class="wl-l-info"><div class="wl-l-name">Lola Rosa Dela Cruz</div><div class="wl-l-sub">Status: Morning meds taken ✓</div></div>
+            <div class="wl-l-info"><div class="wl-l-name">Lola Rosa Dela Cruz</div><div class="wl-l-sub">Status: Morning meds taken <svg class="icon icon-sm" style="color:var(--green);vertical-align:middle;margin-left:2px;"><use href="#icon-check"/></svg></div></div>
             <div class="wl-l-radio"></div>
           </div>
           <div class="wl-l-item active">
             <img src="assets/images/elder_photo_1.jpg" class="wl-l-av" alt="User">
-            <div class="wl-l-info"><div class="wl-l-name">Lolo Jose Macaraeg</div><div class="wl-l-sub">Alert: Metformin stock low ⚠</div></div>
+            <div class="wl-l-info"><div class="wl-l-name">Lolo Jose Macaraeg</div><div class="wl-l-sub">Alert: Metformin stock low <svg class="icon icon-sm" style="color:var(--red);vertical-align:middle;margin-left:2px;"><use href="#icon-alert-triangle"/></svg></div></div>
             <div class="wl-l-radio"></div>
           </div>
           <div class="wl-l-item">
