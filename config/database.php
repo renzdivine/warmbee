@@ -18,6 +18,7 @@ class Database {
                 PDO::ATTR_EMULATE_PREPARES   => false,
             ];
             self::$instance = new PDO($dsn, $db->username, $db->password, $opt);
+            self::$instance->exec("SET time_zone = '+08:00';");
         }
         return self::$instance;
     }

@@ -39,7 +39,7 @@
             </div>
             <div style="flex:1;">
               <div class="small fw-800"><?= htmlspecialchars($name) ?> <?= htmlspecialchars($dosage) ?></div>
-              <div class="tiny text-muted mt-6">Stock: <?= $stock ?> remaining<?= $isLow ? ' · ⚠ Low stock' : '' ?></div>
+              <div class="tiny text-muted mt-6">Stock: <?= $stock ?> remaining<?= $isLow ? ' · <svg class="icon icon-sm" style="color:var(--amber);margin-right:2px;vertical-align:-2px;"><use href="#icon-alert-triangle"/></svg>Low stock' : '' ?></div>
             </div>
             <?php if ($isLow): ?><span class="badge badge-amber">Stock Low</span><?php else: ?><span class="badge badge-brand">Active</span><?php endif; ?>
             <a href="index.php?page=manager&tab=medicines" class="btn btn-ghost btn-sm">Edit</a>

@@ -174,6 +174,7 @@
               <?php if (!$isRead && $n['id']): ?>
               <form method="POST" action="index.php?page=elder&tab=notifications" style="flex-shrink:0;align-self:center;">
                 <input type="hidden" name="alert_id" value="<?= $n['id'] ?>">
+                <input type="hidden" name="type" value="<?= htmlspecialchars($n['type']) ?>">
                 <button type="submit" class="btn btn-ghost btn-sm" style="font-size:0.72rem;padding:4px 10px;white-space:nowrap;">Mark read</button>
               </form>
               <?php endif; ?>

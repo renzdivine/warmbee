@@ -389,3 +389,185 @@
 .mgr-sidenav.collapsed .mgr-nav-pill {
     border-radius: 50%;
 }
+
+/* ── Elder Switcher ───────────────────────────────────────────── */
+.elder-switcher-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 5px 5px;
+  border-radius: 999px;
+  border: 1.5px solid var(--rule);
+  background: var(--surface);
+  cursor: pointer;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  position: relative;
+  white-space: nowrap;
+}
+.elder-switcher-btn:hover,
+.elder-switcher-btn.open {
+  border-color: var(--brand);
+  box-shadow: 0 2px 12px rgba(103, 190, 217, 0.18);
+  background: var(--brand-lll);
+}
+.elder-switcher-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--brand-l);
+  flex-shrink: 0;
+}
+.elder-switcher-avatar-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--brand-ll);
+  color: var(--brand-dd);
+}
+.elder-switcher-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink);
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.elder-switcher-chevron {
+  color: var(--muted);
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+.elder-switcher-btn.open .elder-switcher-chevron {
+  transform: rotate(180deg);
+}
+.elder-switcher-sos-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #EF4444;
+  border: 2px solid #fff;
+  animation: sosSwitcherPulse 1.2s infinite;
+}
+@keyframes sosSwitcherPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.6); }
+  50% { box-shadow: 0 0 0 5px rgba(239,68,68,0); }
+}
+
+/* Dropdown */
+.elder-switcher-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 260px;
+  max-width: calc(100vw - 32px);
+  background: #fff;
+  border: 1.5px solid var(--rule);
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(26, 18, 8, 0.14);
+  z-index: 200;
+  overflow: hidden;
+  animation: slideUpFade 0.15s ease;
+}
+.elder-switcher-dropdown-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px 10px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1.5px solid var(--rule);
+}
+.elder-switcher-count {
+  margin-left: auto;
+  background: var(--brand-ll);
+  color: var(--brand-dd);
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+.elder-switcher-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  text-decoration: none;
+  transition: background 0.15s;
+  cursor: pointer;
+  position: relative;
+}
+.elder-switcher-item:hover {
+  background: var(--canvas-2);
+}
+.elder-switcher-item.active {
+  background: var(--brand-lll);
+}
+.elder-switcher-item + .elder-switcher-item {
+  border-top: 1px solid var(--rule);
+}
+.elder-switcher-item-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--rule);
+  flex-shrink: 0;
+}
+.elder-switcher-item.active .elder-switcher-item-avatar {
+  border-color: var(--brand);
+}
+.elder-switcher-item-avatar-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--canvas-2);
+  color: var(--muted);
+}
+.elder-switcher-item-info {
+  flex: 1;
+  min-width: 0;
+}
+.elder-switcher-item-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.elder-switcher-item-badge {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--brand-dd);
+  margin-top: 1px;
+}
+.elder-switcher-item-sos {
+  font-size: 0.58rem;
+  font-weight: 900;
+  color: #fff;
+  background: #EF4444;
+  padding: 2px 6px;
+  border-radius: 999px;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+  animation: sosSwitcherPulse 1.2s infinite;
+}
+
+@media (max-width: 480px) {
+  .elder-switcher-name { display: none; }
+  .elder-switcher-btn { padding: 4px 8px 4px 4px; }
+  .elder-switcher-dropdown {
+    right: -16px;
+    width: 240px;
+    max-width: calc(100vw - 24px);
+  }
+}
+

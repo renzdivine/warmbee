@@ -42,6 +42,12 @@
               <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
                 <div style="display:flex;align-items:center;gap:6px;">
                   <span class="badge <?= $isRead ? 'badge-neutral' : 'badge-brand' ?>"><?= $isRead ? 'Read' : 'Unread' ?></span>
+                  <?php if ($isRead && !empty($msg['am_ReadAt'])): ?>
+                    <span style="font-size:0.75rem;color:var(--green);font-weight:700;display:inline-flex;align-items:center;gap:4px;">
+                      <svg class="icon" style="color:var(--green);width:14px;height:14px;"><use href="#icon-check-circle"/></svg>
+                      Read on <?= date('M j, g:i A', strtotime($msg['am_ReadAt'])) ?>
+                    </span>
+                  <?php endif; ?>
                   <?php if ($isExpired): ?>
                     <span class="badge badge-neutral" style="font-size:0.65rem;">Expired</span>
                   <?php elseif ($isUnlinked): ?>

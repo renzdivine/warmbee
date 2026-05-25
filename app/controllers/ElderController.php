@@ -38,8 +38,8 @@ class ElderController {
         $this->users->touchActivity($this->userId);
     }
     private function normalizeElder(array $raw): array {
-        $first = $raw['user_FirstName']  ?? $raw['first_name']  ?? '';
-        $last  = $raw['user_LastName']   ?? $raw['last_name']   ?? '';
+        $first = ucwords(strtolower(trim($raw['user_FirstName']  ?? $raw['first_name']  ?? '')));
+        $last  = ucwords(strtolower(trim($raw['user_LastName']   ?? $raw['last_name']   ?? '')));
         return array_merge($raw, [
             'id'           => $raw['user_id']        ?? $raw['id']          ?? 0,
             'name'         => trim($first . ' ' . $last),
@@ -97,7 +97,7 @@ class ElderController {
             return [
                 'id'             => $m['mdn_id'] ?? $m['id'] ?? 0,
                 'ms_id'          => $m['ms_id'] ?? 0,
-                'name'           => $m['mdn_Name'] ?? $m['name'] ?? '',
+                'name'           => ucwords(strtolower(trim($m['mdn_Name'] ?? $m['name'] ?? ''))),
                 'dosage'         => $m['mdn_Dosage'] ?? $m['dosage'] ?? '',
                 'photo_url'      => $m['mdn_PhotoURL'] ?? $m['photo_url'] ?? '',
                 'stock'          => $m['mdn_StockCount'] ?? $m['stock'] ?? 0,
@@ -315,10 +315,17 @@ class ElderController {
                 if (move_uploaded_file($_FILES['photo']['tmp_name'], $target)) { $photoUrl = 'assets/images/' . $filename; }
             }
             if ($action === 'add_med') {
+                $name   = ucwords(strtolower(trim($_POST['name'] ?? '')));
+                $dosage = trim($_POST['dosage'] ?? '');
+                if (empty($name) || empty($dosage)) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Medicine name and dosage are required.'];
+                    header('Location: index.php?page=elder&tab=schedules');
+                    exit;
+                }
                 $this->medicines->create([
                     'user_id'        => $this->userId,
-                    'name'           => trim($_POST['name']           ?? ''),
-                    'dosage'         => trim($_POST['dosage']         ?? ''),
+                    'name'           => $name,
+                    'dosage'         => $dosage,
                     'scheduled_time' => trim($_POST['scheduled_time'] ?? '08:00:00'),
                     'days_of_week'   => trim($_POST['days_of_week']   ?? 'Mon,Tue,Wed,Thu,Fri,Sat,Sun'),
                     'stock'          => (int) ($_POST['stock']        ?? 0),
@@ -329,9 +336,16 @@ class ElderController {
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Medicine added!'];
             }
             if ($action === 'edit_med') {
+                $name   = ucwords(strtolower(trim($_POST['name'] ?? '')));
+                $dosage = trim($_POST['dosage'] ?? '');
+                if (empty($name) || empty($dosage)) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Medicine name and dosage cannot be empty.'];
+                    header('Location: index.php?page=elder&tab=schedules');
+                    exit;
+                }
                 $updateData = [
-                    'name'           => trim($_POST['name']           ?? ''),
-                    'dosage'         => trim($_POST['dosage']         ?? ''),
+                    'name'           => $name,
+                    'dosage'         => $dosage,
                     'scheduled_time' => trim($_POST['scheduled_time'] ?? ''),
                     'days_of_week'   => trim($_POST['days_of_week']   ?? ''),
                     'stock'          => (int) ($_POST['stock']        ?? 0),
@@ -348,21 +362,37 @@ class ElderController {
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Medicine removed.'];
             }
             if ($action === 'add_apt') {
+                $docName  = ucwords(strtolower(trim($_POST['doctor_name'] ?? '')));
+                $location = trim($_POST['location'] ?? '');
+                $datetime = trim($_POST['datetime'] ?? '');
+                if (empty($docName) || empty($location) || empty($datetime)) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Doctor name, location, and date/time are required.'];
+                    header('Location: index.php?page=elder&tab=schedules');
+                    exit;
+                }
                 $this->appointments->create([
                     'user_id'     => $this->userId,
                     'cm_id'       => 0,
-                    'doctor_name' => trim($_POST['doctor_name'] ?? ''),
-                    'location'    => trim($_POST['location']    ?? ''),
-                    'datetime'    => trim($_POST['datetime']    ?? ''),
+                    'doctor_name' => $docName,
+                    'location'    => $location,
+                    'datetime'    => $datetime,
                     'notes'       => trim($_POST['notes']       ?? ''),
                 ]);
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment saved!'];
             }
             if ($action === 'edit_apt') {
+                $docName  = ucwords(strtolower(trim($_POST['doctor_name'] ?? '')));
+                $location = trim($_POST['location'] ?? '');
+                $datetime = trim($_POST['datetime'] ?? '');
+                if (empty($docName) || empty($location) || empty($datetime)) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Doctor name, location, and date/time cannot be empty.'];
+                    header('Location: index.php?page=elder&tab=schedules');
+                    exit;
+                }
                 $this->appointments->update((int) $_POST['id'], [
-                    'doctor_name' => trim($_POST['doctor_name'] ?? ''),
-                    'location'    => trim($_POST['location']    ?? ''),
-                    'datetime'    => trim($_POST['datetime']    ?? ''),
+                    'doctor_name' => $docName,
+                    'location'    => $location,
+                    'datetime'    => $datetime,
                     'notes'       => trim($_POST['notes']       ?? ''),
                 ]);
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment updated!'];
@@ -372,11 +402,23 @@ class ElderController {
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment removed.'];
             }
             if ($action === 'add_msg') {
-                $this->messages->send(0, $this->userId, trim($_POST['body'] ?? ''), trim($_POST['display_date'] ?? date('Y-m-d')));
+                $body = trim($_POST['body'] ?? '');
+                if (empty($body)) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Message content is required.'];
+                    header('Location: index.php?page=elder&tab=schedules');
+                    exit;
+                }
+                $this->messages->send(0, $this->userId, $body, trim($_POST['display_date'] ?? date('Y-m-d')));
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Message added!'];
             }
             if ($action === 'edit_msg') {
-                $this->messages->update((int) $_POST['id'], trim($_POST['body'] ?? ''));
+                $body = trim($_POST['body'] ?? '');
+                if (empty($body)) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Message content cannot be empty.'];
+                    header('Location: index.php?page=elder&tab=schedules');
+                    exit;
+                }
+                $this->messages->update((int) $_POST['id'], $body);
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Message updated!'];
             }
             if ($action === 'delete_msg') {
@@ -440,15 +482,23 @@ class ElderController {
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'All notifications cleared.'];
             } else {
                 $id = (int) ($_POST['alert_id'] ?? 0);
-                if ($id) $this->alerts->acknowledgeMissed($id);
-                else     $this->alerts->acknowledgeAllMissed($this->userId);
+                $type = $_POST['type'] ?? '';
+                if ($id) {
+                    if ($type === 'message') {
+                        $this->messages->markRead($id);
+                    } else {
+                        $this->alerts->acknowledgeMissed($id);
+                    }
+                } else {
+                    $this->alerts->acknowledgeAllMissed($this->userId);
+                    $this->messages->markAllRead($this->userId);
+                }
             }
             $this->redirectTab('notifications');
             return;
         }
-        // Today's taken doses for confirmation notifications
-        $todayLogs = $this->doseLogs->getByUserAndDate($this->userId, date('Y-m-d'));
-        $takenToday = array_filter($todayLogs, fn($l) => ($l['dl_Status'] ?? '') === 'taken');
+        // Taken doses for confirmation notifications (last 30 days)
+        $takenToday = $this->doseLogs->getTakenDoses($this->userId, 30);
         $data = [
             'elder'          => $this->elder,
             'missed_alerts'  => $this->alerts->getMissedAlerts($this->userId),
@@ -466,10 +516,18 @@ class ElderController {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $action = $_POST['_action'] ?? 'update';
             if ($action === 'add_contact') {
+                $name         = ucwords(strtolower(trim($_POST['ec_name'] ?? '')));
+                $relationship = ucwords(strtolower(trim($_POST['ec_relationship'] ?? '')));
+                $phone        = trim($_POST['ec_phone'] ?? '');
+                if (empty($name) || empty($relationship) || empty($phone)) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Contact name, relationship, and phone number are required.'];
+                    $this->redirectTab('profile');
+                    return;
+                }
                 $this->contacts->create($this->userId, [
-                    'name'         => trim($_POST['ec_name']         ?? ''),
-                    'relationship' => trim($_POST['ec_relationship'] ?? ''),
-                    'phone'        => trim($_POST['ec_phone']        ?? ''),
+                    'name'         => $name,
+                    'relationship' => $relationship,
+                    'phone'        => $phone,
                 ]);
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Emergency contact added!'];
             } elseif ($action === 'del_contact') {
@@ -487,19 +545,29 @@ class ElderController {
                     } else { $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Failed to process image.']; }
                 }
             } elseif ($action === 'update_info') {
+                $firstName = ucwords(strtolower(trim($_POST['first_name'] ?? '')));
+                $lastName  = ucwords(strtolower(trim($_POST['last_name']  ?? '')));
+                $phone     = trim($_POST['phone']      ?? '');
+                $bloodType = trim($_POST['blood_type'] ?? '');
+                $allergies = trim($_POST['allergies']  ?? '');
+                if (empty($firstName) || empty($lastName) || empty($phone)) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'First Name, Last Name, and Phone Number are required.'];
+                    $this->redirectTab('profile');
+                    return;
+                }
                 // Handle photo upload if included
                 if (isset($_FILES['profile_photo']) && $_FILES['profile_photo']['error'] === UPLOAD_ERR_OK) {
                     $base64 = $this->resizeAndEncodeImage($_FILES['profile_photo']['tmp_name'], 400);
                     if ($base64) $this->users->update($this->userId, ['photo_url' => $base64]);
                 }
                 $this->users->update($this->userId, [
-                    'first_name' => trim($_POST['first_name'] ?? ''),
-                    'last_name'  => trim($_POST['last_name']  ?? ''),
-                    'phone'      => trim($_POST['phone']      ?? ''),
-                    'blood_type' => trim($_POST['blood_type'] ?? ''),
-                    'allergies'  => trim($_POST['allergies']  ?? ''),
+                    'first_name' => $firstName,
+                    'last_name'  => $lastName,
+                    'phone'      => $phone,
+                    'blood_type' => $bloodType,
+                    'allergies'  => $allergies,
                 ]);
-                $_SESSION['user_name'] = trim($_POST['first_name'] . ' ' . $_POST['last_name']);
+                $_SESSION['user_name'] = trim($firstName . ' ' . $lastName);
                 $_SESSION['flash']     = ['type' => 'success', 'msg' => 'Profile updated!'];
             }
             $this->redirectTab('profile');

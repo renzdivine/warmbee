@@ -1,4 +1,5 @@
 <?php
+date_default_timezone_set('Asia/Manila');
 session_start();
 require_once __DIR__ . '/../config/Database.php';
 
@@ -26,7 +27,7 @@ $stmt = $db->prepare("
     LEFT JOIN tbl_doselog dl ON ms.ms_id = dl.ms_id AND dl.dl_ScheduledDate = CURDATE() AND dl.user_id = ?
     WHERE m.user_id = ? 
         AND ms.ms_IsActive = 1
-        AND FIND_IN_SET(DATE_FORMAT(NOW(), '%a'), REPLACE(ms.ms_DaysOfWeek, ',', ',')) > 0
+        AND (ms.ms_DaysOfWeek = 'Everyday' OR FIND_IN_SET(DATE_FORMAT(NOW(), '%a'), ms.ms_DaysOfWeek) > 0)
     ORDER BY ms.ms_ScheduledTime ASC
 ");
 $stmt->execute([$userId, $userId]);

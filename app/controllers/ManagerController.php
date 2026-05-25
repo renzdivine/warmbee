@@ -43,8 +43,8 @@ class ManagerController {
         }
     }
     private function normalizeManager(array $raw): array {
-        $first = $raw['cm_FirstName'] ?? '';
-        $last  = $raw['cm_LastName']  ?? '';
+        $first = ucwords(strtolower(trim($raw['cm_FirstName'] ?? '')));
+        $last  = ucwords(strtolower(trim($raw['cm_LastName']  ?? '')));
         return array_merge($raw, [
             'id'         => $raw['cm_id']          ?? $raw['id']         ?? 0,
             'first_name' => $first,
@@ -57,8 +57,8 @@ class ManagerController {
     }
     private function normalizeElderData(?array $raw): ?array {
         if (!$raw) return null;
-        $first = $raw['user_FirstName'] ?? $raw['first_name'] ?? '';
-        $last  = $raw['user_LastName']  ?? $raw['last_name']  ?? '';
+        $first = ucwords(strtolower(trim($raw['user_FirstName'] ?? $raw['first_name'] ?? '')));
+        $last  = ucwords(strtolower(trim($raw['user_LastName']  ?? $raw['last_name']  ?? '')));
         return array_merge($raw, [
             'id'           => $raw['user_id']         ?? $raw['id']          ?? 0,
             'name'         => trim($first . ' ' . $last),
@@ -108,10 +108,17 @@ class ManagerController {
                 if (move_uploaded_file($_FILES['photo']['tmp_name'], $target)) { $photoUrl = 'assets/images/' . $filename; }
             }
             if ($action === 'add' && $elderId) {
+                $name   = ucwords(strtolower(trim($_POST['name'] ?? '')));
+                $dosage = trim($_POST['dosage'] ?? '');
+                if (empty($name) || empty($dosage)) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Medicine name and dosage are required.'];
+                    $this->redirectTab('medicines');
+                    return;
+                }
                 $this->medicines->create([
                     'user_id'        => $elderId,
-                    'name'           => trim($_POST['name']           ?? ''),
-                    'dosage'         => trim($_POST['dosage']         ?? ''),
+                    'name'           => $name,
+                    'dosage'         => $dosage,
                     'scheduled_time' => trim($_POST['scheduled_time'] ?? '08:00:00'),
                     'days_of_week'   => trim($_POST['days_of_week']   ?? 'Mon,Tue,Wed,Thu,Fri,Sat,Sun'),
                     'stock'          => (int) ($_POST['stock']        ?? 0),
@@ -122,9 +129,16 @@ class ManagerController {
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Medicine added!'];
             }
             if ($action === 'edit') {
+                $name   = ucwords(strtolower(trim($_POST['name'] ?? '')));
+                $dosage = trim($_POST['dosage'] ?? '');
+                if (empty($name) || empty($dosage)) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Medicine name and dosage cannot be empty.'];
+                    $this->redirectTab('medicines');
+                    return;
+                }
                 $updateData = [
-                    'name'           => trim($_POST['name']           ?? ''),
-                    'dosage'         => trim($_POST['dosage']         ?? ''),
+                    'name'           => $name,
+                    'dosage'         => $dosage,
                     'scheduled_time' => trim($_POST['scheduled_time'] ?? ''),
                     'days_of_week'   => trim($_POST['days_of_week']   ?? ''),
                     'stock'          => (int) ($_POST['stock']        ?? 0),
@@ -194,9 +208,8 @@ class ManagerController {
             $this->redirectTab('alerts');
             return;
         }
-        // Today's taken doses
-        $todayLogs  = $elderId ? $this->doseLogs->getByUserAndDate($elderId, date('Y-m-d')) : [];
-        $takenToday = array_values(array_filter($todayLogs, fn($l) => ($l['dl_Status'] ?? '') === 'taken'));
+        // Taken doses (last 30 days)
+        $takenToday = $elderId ? $this->doseLogs->getTakenDoses($elderId, 30) : [];
         // 2FA status
         $mgrRaw       = $this->cms->findById($this->cmId) ?: [];
         $twoFaEnabled = !empty($mgrRaw['cm_2fa_enabled']);
@@ -219,21 +232,37 @@ class ManagerController {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $action = $_POST['_action'] ?? '';
             if ($action === 'add' && $elderId) {
+                $docName  = ucwords(strtolower(trim($_POST['doctor_name'] ?? '')));
+                $location = trim($_POST['location'] ?? '');
+                $datetime = trim($_POST['datetime'] ?? '');
+                if (empty($docName) || empty($location) || empty($datetime)) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Doctor name, location, and date/time are required.'];
+                    $this->redirectTab('appointments');
+                    return;
+                }
                 $this->appointments->create([
                     'user_id'     => $elderId,
                     'cm_id'       => $this->cmId,
-                    'doctor_name' => trim($_POST['doctor_name'] ?? ''),
-                    'location'    => trim($_POST['location']    ?? ''),
-                    'datetime'    => trim($_POST['datetime']    ?? ''),
+                    'doctor_name' => $docName,
+                    'location'    => $location,
+                    'datetime'    => $datetime,
                     'notes'       => trim($_POST['notes']       ?? ''),
                 ]);
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment saved!'];
             }
             if ($action === 'edit') {
+                $docName  = ucwords(strtolower(trim($_POST['doctor_name'] ?? '')));
+                $location = trim($_POST['location'] ?? '');
+                $datetime = trim($_POST['datetime'] ?? '');
+                if (empty($docName) || empty($location) || empty($datetime)) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Doctor name, location, and date/time cannot be empty.'];
+                    $this->redirectTab('appointments');
+                    return;
+                }
                 $this->appointments->update((int) $_POST['id'], [
-                    'doctor_name' => trim($_POST['doctor_name'] ?? ''),
-                    'location'    => trim($_POST['location']    ?? ''),
-                    'datetime'    => trim($_POST['datetime']    ?? ''),
+                    'doctor_name' => $docName,
+                    'location'    => $location,
+                    'datetime'    => $datetime,
                     'notes'       => trim($_POST['notes']       ?? ''),
                 ]);
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment updated!'];
@@ -287,7 +316,7 @@ class ManagerController {
             elseif ($action === 'delete') { $this->messages->delete((int)$_POST['id']); $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Message deleted.']; }
             else {
                 $body = trim($_POST['body'] ?? ''); $date = trim($_POST['display_date'] ?? date('Y-m-d'));
-                if ($body && $elderId) { $this->messages->send($this->cmId, $elderId, $body, $date); $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Message sent! 💌']; }
+                if ($body && $elderId) { $this->messages->send($this->cmId, $elderId, $body, $date); $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Message sent successfully!']; }
             }
             $this->redirectTab('messages');
             return;
@@ -308,7 +337,7 @@ class ManagerController {
                 $code  = strtoupper(trim($_POST['pairing_code'] ?? ''));
                 $elder = $this->users->findByPairingCode($code);
                 if (!$elder) { $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Pairing code not found. Ask your elder for their WB-XXXXXX code.']; }
-                else { $this->cms->linkElder($this->cmId, $elder['user_id']); $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Elder account linked successfully! 🎉']; }
+                else { $this->cms->linkElder($this->cmId, $elder['user_id']); $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Elder account linked successfully!']; }
                 $this->redirectTab('profile'); return;
             }
             if ($action === 'unlink_elder') {
@@ -333,7 +362,7 @@ class ManagerController {
                 $google2fa = new \PragmaRX\Google2FA\Google2FA();
                 if (!$google2fa->verifyKey($secret, $otp)) { $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Invalid code. Please scan the QR again and try.']; $this->redirectTab('profile'); return; }
                 $this->cms->set2faSecret($this->cmId, $secret); unset($_SESSION['2fa_setup_secret']);
-                $_SESSION['flash'] = ['type' => 'success', 'msg' => '2FA enabled successfully! 🔐'];
+                $_SESSION['flash'] = ['type' => 'success', 'msg' => '2FA enabled successfully!'];
                 $this->redirectTab('profile'); return;
             }
             if ($action === '2fa_disable') {
@@ -359,13 +388,27 @@ class ManagerController {
                 }
                 $this->redirectTab('profile'); return;
             }
-            $updateData = [ 'first_name' => trim($_POST['first_name'] ?? ''), 'last_name'  => trim($_POST['last_name']  ?? ''), 'email' => trim($_POST['email'] ?? ''), 'phone' => trim($_POST['phone'] ?? '') ];
+            $firstName = ucwords(strtolower(trim($_POST['first_name'] ?? '')));
+            $lastName  = ucwords(strtolower(trim($_POST['last_name']  ?? '')));
+            $email     = trim($_POST['email'] ?? '');
+            $phone     = trim($_POST['phone'] ?? '');
+            if (empty($firstName) || empty($lastName) || empty($email)) {
+                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'First Name, Last Name, and Email are required.'];
+                $this->redirectTab('profile');
+                return;
+            }
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Please enter a valid email address.'];
+                $this->redirectTab('profile');
+                return;
+            }
+            $updateData = [ 'first_name' => $firstName, 'last_name'  => $lastName, 'email' => $email, 'phone' => $phone ];
             if (isset($_FILES['profile_photo']) && $_FILES['profile_photo']['error'] === UPLOAD_ERR_OK) {
                 $base64 = $this->resizeAndEncodeImage($_FILES['profile_photo']['tmp_name'], 400);
                 if ($base64) $updateData['photo_url'] = $base64;
             }
             $this->cms->update($this->cmId, $updateData);
-            $_SESSION['user_name'] = trim(($_POST['first_name'] ?? '') . ' ' . ($_POST['last_name'] ?? ''));
+            $_SESSION['user_name'] = trim("{$firstName} {$lastName}");
             $_SESSION['flash']     = ['type' => 'success', 'msg' => 'Profile updated!'];
             $this->redirectTab('profile'); return;
         }

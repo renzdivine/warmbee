@@ -79,6 +79,19 @@ class DoseLogModel {
         if (!$row || $row['total'] == 0) return 0.0;
         return round(($row['taken'] / $row['total']) * 100, 1);
     }
+    public function getTakenDoses(int $userId, int $days = 30): array {
+        $stmt = $this->db->prepare(
+            'SELECT dl.*, m.mdn_id, m.mdn_Name, m.mdn_Dosage, ms.ms_ScheduledTime
+             FROM tbl_doselog dl
+             JOIN tbl_medicationschedule ms ON dl.ms_id = ms.ms_id
+             JOIN tbl_medication m ON ms.mdn_id = m.mdn_id
+             WHERE dl.user_id = ? AND dl.dl_Status = "taken"
+               AND dl.dl_ScheduledDate >= DATE_SUB(CURDATE(), INTERVAL ? DAY)
+             ORDER BY dl.dl_ScheduledDate DESC, ms.ms_ScheduledTime DESC'
+        );
+        $stmt->execute([$userId, $days]);
+        return $stmt->fetchAll();
+    }
     public function getMissedAlerts(int $userId): array {
         $stmt = $this->db->prepare(
             'SELECT a.*, dl.dl_ScheduledDate, m.mdn_Name
@@ -107,6 +120,9 @@ class DoseLogModel {
     }
     public function sweepOverdueDoses(int $minutesAllowed = 30): int {
         $todayDateStr = date('Y-m-d');
+        $count = 0;
+
+        // ── 1. Mark existing pending/snoozed doses that are overdue as missed ──
         $stmt = $this->db->prepare("
             SELECT dl.dl_id, dl.user_id 
             FROM tbl_doselog dl
@@ -126,12 +142,13 @@ class DoseLogModel {
         ");
         $stmt->execute([$todayDateStr, $todayDateStr, $minutesAllowed]);
         $overdue = $stmt->fetchAll();
-        $count = 0;
         foreach ($overdue as $row) {
             $this->markMissed((int)$row['dl_id']);
             $this->createMissedAlert((int)$row['dl_id'], (int)$row['user_id']);
             $count++;
         }
+
+        // ── 2. Create missing dose logs for today (schedule exists, no log yet) ──
         $stmt2 = $this->db->prepare("
             SELECT ms.ms_id, ms.ms_DaysOfWeek, m.user_id, ms.ms_ScheduledTime
             FROM tbl_medicationschedule ms
@@ -153,6 +170,85 @@ class DoseLogModel {
                 $count++;
             }
         }
+
+        // ── 3. Backfill past days where dose logs were never created ──
+        // Look back up to 90 days. For each active schedule, if no dose log
+        // exists for a past date that matched the schedule's days-of-week AND
+        // is on or after the medicine was added, create it as missed.
+        $lookbackDays = 90;
+        $stmtBackfill = $this->db->prepare("
+            SELECT ms.ms_id, ms.ms_DaysOfWeek, m.user_id, ms.ms_ScheduledTime,
+                   DATE(m.mdn_DateAdded) AS med_added_date
+            FROM tbl_medicationschedule ms
+            JOIN tbl_medication m ON ms.mdn_id = m.mdn_id
+            WHERE ms.ms_IsActive = 1
+        ");
+        $stmtBackfill->execute();
+        $schedules = $stmtBackfill->fetchAll();
+
+        // Pre-group schedules by ms_id to batch-check existing logs
+        $msIds = array_column($schedules, 'ms_id');
+        if (!empty($msIds)) {
+            $startDate = date('Y-m-d', strtotime("-{$lookbackDays} days"));
+            $yesterday = date('Y-m-d', strtotime('-1 day'));
+
+            // Fetch all existing dose logs in the lookback window for these schedules
+            $placeholders = implode(',', array_fill(0, count($msIds), '?'));
+            $stmtExisting = $this->db->prepare("
+                SELECT ms_id, dl_ScheduledDate
+                FROM tbl_doselog
+                WHERE ms_id IN ({$placeholders})
+                  AND dl_ScheduledDate >= ?
+                  AND dl_ScheduledDate <= ?
+            ");
+            $params = array_merge($msIds, [$startDate, $yesterday]);
+            $stmtExisting->execute($params);
+            $existingLogs = $stmtExisting->fetchAll();
+
+            // Build a set of "ms_id|date" for fast lookup
+            $existingSet = [];
+            foreach ($existingLogs as $log) {
+                $existingSet[$log['ms_id'] . '|' . $log['dl_ScheduledDate']] = true;
+            }
+
+            // Day name map
+            $dayMap = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+            foreach ($schedules as $sched) {
+                $msId     = (int)$sched['ms_id'];
+                $userId   = (int)$sched['user_id'];
+                $schedDays = array_map('trim', explode(',', $sched['ms_DaysOfWeek']));
+                $hasEveryday = in_array('Everyday', $schedDays);
+
+                // Don't backfill before the medicine was added
+                $medAddedDate = $sched['med_added_date'] ?? $startDate;
+                $floorDate = max($startDate, $medAddedDate);
+
+                // Walk each day from floorDate to yesterday
+                $current = new \DateTime($floorDate);
+                $end     = new \DateTime($yesterday);
+
+                while ($current <= $end) {
+                    $dateStr = $current->format('Y-m-d');
+                    $dayName = $current->format('D'); // Mon, Tue, ...
+
+                    // Check if this day matches the schedule
+                    if ($hasEveryday || in_array($dayName, $schedDays)) {
+                        $key = $msId . '|' . $dateStr;
+                        if (!isset($existingSet[$key])) {
+                            // No dose log exists — create it as missed
+                            $dlId = $this->create($userId, $msId, $dateStr);
+                            $this->markMissed($dlId);
+                            $this->createMissedAlert($dlId, $userId);
+                            $existingSet[$key] = true; // prevent duplicates
+                            $count++;
+                        }
+                    }
+                    $current->modify('+1 day');
+                }
+            }
+        }
+
         return $count;
     }
 }

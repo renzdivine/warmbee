@@ -282,11 +282,15 @@
 <!-- Affirmation Modal -->
 <div id="affirmationModal" style="display:none;position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,0.6);backdrop-filter:blur(10px);align-items:center;justify-content:center;">
   <div style="background:#fff;border-radius:28px;padding:40px 28px;max-width:360px;width:92%;box-shadow:0 24px 80px rgba(245,158,11,0.35);text-align:center;animation:slideUpFade 0.3s ease;border:3px solid var(--bee);">
-    <div style="font-size:3rem;margin-bottom:12px;animation:floatBobSlow 1.5s ease-in-out infinite alternate;">🌸</div>
-    <div style="font-family:'Nunito',sans-serif;font-size:1.35rem;font-weight:900;color:var(--brand);margin-bottom:6px;">A message for you! 💌</div>
+    <div style="margin-bottom:12px;display:flex;justify-content:center;">
+      <svg class="icon icon-xl" style="color:var(--brand);animation:floatBobSlow 1.5s ease-in-out infinite alternate;width:56px;height:56px;"><use href="#icon-flower"/></svg>
+    </div>
+    <div style="font-family:'Nunito',sans-serif;font-size:1.35rem;font-weight:900;color:var(--brand);margin-bottom:6px;display:flex;align-items:center;gap:6px;justify-content:center;">
+      <svg class="icon" style="color:var(--brand);"><use href="#icon-mail"/></svg> A message for you!
+    </div>
     <div id="affirmationBody" style="font-size:1.05rem;font-weight:700;color:var(--ink);margin:16px 0;line-height:1.6;font-style:italic;"></div>
     <div id="affirmationSender" style="font-size:0.85rem;font-weight:700;color:var(--brand);margin-bottom:24px;"></div>
-    <button onclick="document.getElementById('affirmationModal').style.display='none'" style="width:100%;padding:14px;border-radius:14px;border:none;background:var(--brand);font-family:'Plus Jakarta Sans',sans-serif;font-size:1rem;font-weight:800;color:#fff;cursor:pointer;">Thank you! 🍯</button>
+    <button onclick="document.getElementById('affirmationModal').style.display='none'" style="width:100%;padding:14px;border-radius:14px;border:none;background:var(--brand);font-family:'Plus Jakarta Sans',sans-serif;font-size:1rem;font-weight:800;color:#fff;cursor:pointer;">Thank you!</button>
   </div>
 </div>
 
@@ -491,7 +495,7 @@ window.takeMedAlarm = function() {
       if (data.success) {
         medSchedule.forEach(med => { if (med.msId === currentMedAlarmMsId) med.status = 'taken'; });
         triggeredAlarms.delete(currentMedAlarmMsId); _saveTriggeredAlarms();
-        if (typeof showToast === 'function') showToast('success', '✅ Medicine taken! Well done!');
+        if (typeof showToast === 'function') showToast('success', 'Medicine taken! Well done!');
         if (data.first_dose && data.affirmation) {
           const affModal = document.getElementById('affirmationModal');
           const bodyEl   = document.getElementById('affirmationBody');

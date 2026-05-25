@@ -192,7 +192,7 @@ $allergyList = array_filter(array_map('trim', explode(',', $elder['user_Allergie
 <?php if (!$elder): ?>
 
 <div class="hero">
-  <div class="hero-badge">⚕ WarmBee Medical ID</div>
+  <div class="hero-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" style="margin-right:4px;vertical-align:-1px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>WarmBee Medical ID</div>
   <div class="hero-title">Profile Not Found</div>
   <div class="hero-sub">Invalid or unregistered QR code</div>
 </div>
@@ -207,7 +207,7 @@ $allergyList = array_filter(array_map('trim', explode(',', $elder['user_Allergie
     <br><br>Please call emergency services directly.
   </div>
   <a href="tel:911" style="display:inline-flex;align-items:center;gap:8px;margin-top:24px;background:var(--red);color:#fff;border-radius:14px;padding:14px 28px;font-weight:900;font-size:1rem;text-decoration:none;">
-    📞 Call 911
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="margin-right:2px;vertical-align:-2px;"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 014.69 12 19.79 19.79 0 011.61 3.18 2 2 0 013.6 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L7.91 8.6a16 16 0 006 6l.96-.96a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg> Call 911
   </a>
 </div>
 
@@ -220,7 +220,7 @@ $allergyList = array_filter(array_map('trim', explode(',', $elder['user_Allergie
       <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
     </svg>
   </div>
-  <div class="hero-badge">⚕ WarmBee Medical ID</div>
+  <div class="hero-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" style="margin-right:4px;vertical-align:-1px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>WarmBee Medical ID</div>
   <div class="hero-title">First Responder Profile</div>
   <div class="hero-sub">Scan provided by WarmBee · Emergency use only</div>
 </div>
@@ -281,7 +281,7 @@ $allergyList = array_filter(array_map('trim', explode(',', $elder['user_Allergie
       </div>
     </div>
     <div style="padding:0 18px 6px;">
-      <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:10px;">⚠️ Known Allergies</div>
+      <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="vertical-align:-1px;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Known Allergies</div>
       <div class="allergy-wrap" style="padding:0 0 12px;">
         <?php if (!empty($allergyList)): foreach ($allergyList as $a): ?>
           <span class="allergy-pill">
