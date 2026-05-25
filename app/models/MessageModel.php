@@ -12,6 +12,10 @@ class MessageModel {
             if ($stmt->rowCount() === 0) {
                 $this->db->exec("ALTER TABLE `tbl_affirmationmessage` ADD COLUMN `apm_id` int(11) DEFAULT NULL");
             }
+            $stmt2 = $this->db->query("SHOW COLUMNS FROM `tbl_affirmationmessage` LIKE 'am_ReadAt'");
+            if ($stmt2->rowCount() === 0) {
+                $this->db->exec("ALTER TABLE `tbl_affirmationmessage` ADD COLUMN `am_ReadAt` datetime DEFAULT NULL");
+            }
         } catch (PDOException $e) {}
     }
     public function getForUser(int $userId): array {
@@ -108,8 +112,12 @@ class MessageModel {
         return (int) $this->db->lastInsertId();
     }
     public function markRead(int $id): bool {
-        $stmt = $this->db->prepare('UPDATE tbl_affirmationmessage SET am_IsRead = 1 WHERE am_id = ?');
+        $stmt = $this->db->prepare('UPDATE tbl_affirmationmessage SET am_IsRead = 1, am_ReadAt = NOW() WHERE am_id = ?');
         return $stmt->execute([$id]);
+    }
+    public function markAllRead(int $userId): bool {
+        $stmt = $this->db->prepare('UPDATE tbl_affirmationmessage SET am_IsRead = 1, am_ReadAt = NOW() WHERE user_id = ? AND am_IsRead = 0');
+        return $stmt->execute([$userId]);
     }
     public function update(int $id, string $body): bool {
         $stmt = $this->db->prepare('UPDATE tbl_affirmationmessage SET am_MessageContent = ? WHERE am_id = ?');
