@@ -12,8 +12,11 @@
           <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
         </svg>
       </div>
-      <div style="font-size:1.6rem;font-weight:900;color:#EF4444;margin-bottom:6px;letter-spacing:-0.5px;">⚠️ SOS ALERT!</div>
-      <div id="sosAlertName" style="font-size:1rem;font-weight:700;color:#1A1208;margin-bottom:2px;"></div>
+      <div style="font-size:1.6rem;font-weight:900;color:#EF4444;margin-bottom:6px;letter-spacing:-0.5px;display:flex;align-items:center;justify-content:center;gap:8px;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>SOS ALERT!</span>
+      </div>
+      <div id="sosAlertName" style="font-size:1.05rem;font-weight:800;color:#1A1208;margin-bottom:2px;"></div>
       <div id="sosAlertTime" style="font-size:0.82rem;color:#78716C;font-weight:600;margin-bottom:4px;"></div>
       <div id="sosAlertGps"  style="font-size:0.78rem;color:#78716C;font-weight:600;margin-bottom:12px;"></div>
 
@@ -138,7 +141,7 @@
       });
       sosElderMarker = L.marker([elderLat, elderLon], { icon: elderIcon })
         .addTo(sosMap)
-        .bindPopup('<b>🚨 Elder Location</b>');
+        .bindPopup('<div style="display:flex;align-items:center;gap:6px;color:#EF4444;font-weight:700;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Elder Location</div>');
 
       status.textContent = 'Getting your location…';
 
@@ -163,7 +166,7 @@
           });
           sosMgrMarker = L.marker([mgrLat, mgrLon], { icon: mgrIcon })
             .addTo(sosMap)
-            .bindPopup('<b>📍 Your Location</b>');
+            .bindPopup('<div style="display:flex;align-items:center;gap:6px;color:#D4A017;font-weight:700;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="10" r="3"/><path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z"/></svg> Your Location</div>');
 
           // Fit map to show both markers
           sosMap.fitBounds([[elderLat, elderLon], [mgrLat, mgrLon]], { padding: [40, 40] });
@@ -195,7 +198,15 @@
               sosMap.fitBounds(sosRouteLine.getBounds(), { padding: [40, 40] });
               status.style.display = 'none';
               routeInfo.style.display = 'block';
-              routeInfo.innerHTML = `🛣️ <b>${distKm} km</b> away &nbsp;·&nbsp; ⏱️ ~<b>${etaMin} min</b> by road`;
+              routeInfo.innerHTML = `
+                <div style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;margin-right:12px;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>
+                  <b>${distKm} km</b> away
+                </div>
+                <div style="display:inline-flex;align-items:center;gap:4px;vertical-align:middle;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  ~<b>${etaMin} min</b> by road
+                </div>`;
             })
             .catch(() => {
               // Fallback straight line
@@ -249,18 +260,96 @@
   }
   sosOverlay.addEventListener('click', function(e) { if (e.target === sosOverlay) dismissSosOverlay(); });
   missedOverlay.addEventListener('click', function(e) { if (e.target === missedOverlay) dismissMissedOverlay(); });
+
+  // ── Cross-Elder SOS Popup ───────────────────────────────────────────────
+  const crossSosOverlay = document.createElement('div');
+  crossSosOverlay.id = 'crossElderSosOverlay';
+  crossSosOverlay.style.cssText = 'display:none;position:fixed;inset:0;z-index:10002;background:rgba(0,0,0,0.7);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px;';
+  crossSosOverlay.innerHTML = `
+    <div style="background:#fff;border-radius:22px;padding:28px 24px;max-width:380px;width:95%;text-align:center;box-shadow:0 20px 60px rgba(239,68,68,0.35);border:3px solid #EF4444;animation:slideUpFade 0.2s ease;">
+      <div style="width:64px;height:64px;border-radius:50%;background:#EF4444;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;animation:sosPulse2 0.7s ease-in-out infinite alternate;">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </div>
+      <div style="font-size:1.3rem;font-weight:900;color:#EF4444;margin-bottom:6px;display:flex;align-items:center;justify-content:center;gap:6px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>SOS ALERT</span>
+      </div>
+      <div id="crossSosElderName" style="font-size:1.05rem;font-weight:800;color:#1A1208;margin-bottom:4px;"></div>
+      <div id="crossSosTime" style="font-size:0.85rem;color:#78716C;font-weight:600;margin-bottom:6px;"></div>
+      <div style="font-size:0.82rem;color:#78716C;margin-bottom:18px;">You are currently viewing a different elder.<br>Switch now to see full emergency details.</div>
+      <div style="display:flex;gap:10px;">
+        <button onclick="dismissCrossSos()" style="flex:1;padding:13px;border-radius:14px;border:2px solid #E7E5E4;background:transparent;font-weight:700;font-size:0.88rem;color:#78716C;cursor:pointer;">Dismiss</button>
+        <button id="crossSosSwitchBtn" onclick="switchToCrossSosElder()" style="flex:1.3;padding:13px;border-radius:14px;border:none;background:#EF4444;color:#fff;font-weight:800;font-size:0.88rem;cursor:pointer;transition:transform 0.1s;" onmousedown="this.style.transform='scale(0.97)'" onmouseup="this.style.transform='scale(1)'">Switch & View</button>
+      </div>
+    </div>`;
+  document.body.appendChild(crossSosOverlay);
+  crossSosOverlay.addEventListener('click', function(e) { if (e.target === crossSosOverlay) dismissCrossSos(); });
+
+  let crossSosElderId = 0;
+  let crossSosDismissedIds = {};
+  function dismissCrossSos() {
+    crossSosOverlay.style.display = 'none';
+    if (crossSosElderId) crossSosDismissedIds[crossSosElderId] = true;
+  }
+  window.dismissCrossSos = dismissCrossSos;
+  function switchToCrossSosElder() {
+    if (crossSosElderId) {
+      window.location.href = 'index.php?page=manager&elder_id=' + crossSosElderId;
+    }
+  }
+  window.switchToCrossSosElder = switchToCrossSosElder;
+
+  // Update SOS dots on the elder switcher
+  function updateSosDots(activeElderIds) {
+    const dots = document.querySelectorAll('[data-sos-elder]');
+    dots.forEach(dot => {
+      const eid = parseInt(dot.getAttribute('data-sos-elder'), 10);
+      dot.style.display = activeElderIds.includes(eid) ? 'inline-flex' : 'none';
+    });
+    // Main switcher SOS dot (show if any non-selected elder has SOS)
+    const mainDot = document.getElementById('elderSwitcherSosDot');
+    if (mainDot) {
+      const selectedId = parseInt(localStorage.getItem('wb_selected_elder') || '0', 10);
+      const hasOtherSos = activeElderIds.some(id => id !== selectedId);
+      mainDot.style.display = hasOtherSos ? 'block' : 'none';
+    }
+  }
+
   async function checkSos() {
     try {
       const res = await fetch('index.php?page=api&action=sos_check');
       if (!res.ok) return;
       const data = await res.json();
+
+      // Update SOS dots on switcher
+      if (data.all_active_sos) updateSosDots(data.all_active_sos);
+
       if (data.cancelled) { dismissSosOverlay(); if (typeof showToast === 'function') { showToast('success', 'SOS cancelled by elder — alarm stopped.'); } return; }
       if (!data.sos) return;
 
-      // Only show the overlay once per SOS event (avoid re-initialising map on every poll)
-      const alreadyOpen = sosOverlay.style.display === 'flex';
+      const sosElderId = data.elder_id || 0;
+      const selectedElderId = data.selected_elder_id || 0;
+      const isCrossElder = sosElderId > 0 && selectedElderId > 0 && sosElderId !== selectedElderId;
 
-      document.getElementById('sosAlertName').textContent = '🚨 ' + (data.name || 'Your Elder') + ' triggered an SOS!';
+      if (isCrossElder && !crossSosDismissedIds[sosElderId]) {
+        // Show cross-elder SOS popup
+        crossSosElderId = sosElderId;
+        document.getElementById('crossSosElderName').textContent = (data.name || 'Another Elder') + ' triggered an SOS!';
+        document.getElementById('crossSosTime').textContent = 'Triggered at ' + (data.time || '');
+        document.getElementById('crossSosSwitchBtn').textContent = 'Switch to ' + (data.name || 'Elder');
+        crossSosOverlay.style.display = 'flex';
+        if (!sosAudio) { sosAudio = new Audio('assets/sounds/SOS_sound.mp3'); sosAudio.loop = true; sosAudio.play().catch(() => {}); }
+        return;
+      }
+
+      if (isCrossElder) return; // Already dismissed this cross-elder SOS
+
+      // Normal SOS for selected elder
+      const alreadyOpen = sosOverlay.style.display === 'flex';
+      document.getElementById('sosAlertName').textContent = (data.name || 'Your Elder') + ' triggered an SOS!';
       document.getElementById('sosAlertTime').textContent = 'Triggered at ' + (data.time || '');
       const lat = parseFloat(data.lat), lon = parseFloat(data.lon);
       if (lat && lon) {
@@ -268,13 +357,9 @@
       } else {
         document.getElementById('sosAlertGps').textContent = 'GPS location unavailable';
       }
-
       sosOverlay.style.display = 'flex';
       if (!sosAudio) { sosAudio = new Audio('assets/sounds/SOS_sound.mp3'); sosAudio.loop = true; sosAudio.play().catch(() => {}); }
-
-      // Initialise the Leaflet map only on first open (not on every 3-second poll)
       if (!alreadyOpen && lat && lon) {
-        // Reset route info for new SOS
         document.getElementById('sosRouteInfo').style.display = 'none';
         document.getElementById('sosMapStatus').style.display = 'none';
         initSosMap(lat, lon);
@@ -287,9 +372,7 @@
       const res = await fetch('index.php?page=api&action=missed_dose_check');
       if (!res.ok) return;
       const data = await res.json();
-      // Update badge via dedicated count endpoint
       updateNotifBadge();
-      // Show popup for new missed dose
       if (data.latest && data.latest.id > lastSeenAlertId) {
         document.getElementById('missedAlertElder').textContent = 'For: ' + (data.latest.elder || 'Elder');
         document.getElementById('missedAlertMedicine').textContent = data.latest.medicine || 'Medicine';
