@@ -188,13 +188,21 @@ match ($page) {
                 echo json_encode(['sos' => false]); exit;
             }
 
+            $selectedElderId = (int) ($_SESSION['mgr_selected_elder_id'] ?? 0);
+            if (!$selectedElderId && !empty($elders)) { $selectedElderId = (int) $elders[0]['user_id']; }
+
             $allSos = [];
+            $allActiveSosElders = [];
             foreach ($elders as $elder) {
                 $elderId = (int) $elder['user_id'];
                 $latestSos = $alerts->getLatestSos($elderId);
                 if ($latestSos) {
                     $latestSos['elder_name'] = trim(($elder['user_FirstName'] ?? '') . ' ' . ($elder['user_LastName'] ?? ''));
+                    $latestSos['elder_id'] = $elderId;
                     $allSos[] = $latestSos;
+                    if (empty($latestSos['sos_CancelledAt'])) {
+                        $allActiveSosElders[] = $elderId;
+                    }
                 }
             }
             
@@ -208,7 +216,7 @@ match ($page) {
                 foreach ($allSos as $sos) {
                     if ((int)$sos['sos_id'] === $showingId && !empty($sos['sos_CancelledAt'])) {
                         unset($_SESSION['sos_showing_id']);
-                        echo json_encode(['sos' => false, 'cancelled' => true]); exit;
+                        echo json_encode(['sos' => false, 'cancelled' => true, 'all_active_sos' => $allActiveSosElders]); exit;
                     }
                 }
             }
@@ -225,10 +233,13 @@ match ($page) {
                     'time' => date('g:i A', strtotime($latest['sos_TriggeredAt'])),
                     'lat'  => $latest['sos_GpsLatitude'],
                     'lon'  => $latest['sos_GpsLongitude'],
+                    'elder_id' => (int) $latest['elder_id'],
+                    'selected_elder_id' => $selectedElderId,
+                    'all_active_sos' => $allActiveSosElders,
                 ]);
                 exit;
             }
-            echo json_encode(['sos' => false]);
+            echo json_encode(['sos' => false, 'all_active_sos' => $allActiveSosElders]);
             exit;
         }
         if ($action === 'recent_activity') {
