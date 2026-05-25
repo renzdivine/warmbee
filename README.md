@@ -1,56 +1,107 @@
-🐝 WarmBee
+# WarmBee
 
-Bridging distance with care — a dual-interface mobile health companion for elderly users and their remote family caregivers.
-<br>
-<br>
+A dual-interface mobile health companion developed using PHP and MySQL.  
+This system addresses the growing challenge of remote eldercare by pairing an elder-accessible interface with a caregiver dashboard — keeping families connected, informed, and prepared.
 
+---
 
-📖 Overview
-WarmBee is a mobile health companion application designed to address the growing challenge of remote eldercare. As elderly parents and adult children become increasingly separated by urbanization, labor migration, and overseas work, WarmBee bridges the gap by pairing an elder-accessible interface with a caregiver dashboard — keeping families connected, informed, and prepared.
-<br><br>
-<br>
+# Table of Contents
+- Installation
+- Usage
+- Features
+- Screenshots
+- Folder Structure
+- Developers
+- License
 
+---
 
-✨ Features
-<br>
-<br>
+# Installation
 
-👴 Elder Interface
-Large-button, accessibility-first UI with medication reminders and pill photo identification. Includes a color-coded dose consistency calendar, medication stock monitoring, one-tap emergency SOS with real-time GPS location sharing, and Daily Affirmations from family members each morning.
-<br>
-<br>
+## Requirements
+- XAMPP
+- PHP
+- MySQL
+- Web Browser
 
-👨‍👩‍👧 Caregiver Dashboard
-Remote medication schedule configuration with dose consistency monitoring and history. Supports appointment tracking, missed-dose and emergency alerts, a Daily Affirmations composer, and a real-time health activity feed.
-<br>
-<br>
+## Steps to Run
 
-🔗 Account Linking
-Accounts are connected via a simple 8-digit code, with support for multiple co-managers per elder account. <br>
-<br>
+1. Download or clone the repository.
+2. Copy the project folder into the `htdocs` folder and name it `BSIT2A_WarmBee`.
+3. Start Apache and MySQL in XAMPP.
+4. Open phpMyAdmin.
+5. Create a database named:
 
+```plaintext
+warmbee_db
+```
 
-🎯 Problem It Solves
-Elderly individuals are particularly vulnerable to medication inconsistency due to age-related memory decline. Existing apps fail to simultaneously serve elder accessibility needs and structured remote caregiving. WarmBee addresses both in a single, unified system.<br>
-<br>
+6. Open your browser and type this URL to automatically populate the database tables with demo data:
 
+```plaintext
+http://localhost/BSIT2A_WarmBee/public/seed_demo.php
+```
 
-💛 Daily Affirmations
-Co-managers can compose personal messages that are displayed to the elder each morning — sustaining emotional connection and psychological wellbeing across any distance.<br>
-<br>
+7. Open your browser and type:
 
+```plaintext
+http://localhost/BSIT2A_WarmBee
+```
 
-🆘 Emergency Preparedness
-A one-tap SOS button immediately alerts all linked co-managers with the elder's live GPS location, enabling rapid response regardless of physical distance.
-<br>
-<br>
+---
 
-👥 Team
-BSIT 2A
-<br>
+# Usage
 
-HAYAG, ELISHA JESSEL P.
-<br>
-BAÑARES, IA KASSANDRA P.
-<br>
-DELA CRUZ, JHON ERICH
+## How to Use
+
+1. Login using a manager account to view the Caregiver Dashboard.
+2. Navigate using the menu to manage medication schedules, appointments, and view dose logs.
+3. Login using an elder account pairing code and PIN in a separate browser or incognito window.
+4. From the elder interface, take scheduled medications and use the SOS button for emergencies.
+5. Logout after using the system.
+
+---
+
+# Features
+- Dual-Interface System (Elder and Manager)
+- Large-Button, Accessibility-First Elder UI
+- Medication Reminders and Pill Photo Identification
+- Color-Coded Dose Consistency Calendar
+- Real-Time Emergency SOS with GPS Location
+- Daily Affirmation Messages
+- Account Linking via 8-Digit Pairing Code
+- Dose Consistency Monitoring and History
+- Full PHP Backend with MySQL Database Integration
+  
+
+# Folder Structure
+
+```plaintext
+BSIT2A_WarmBee/
+│── app/
+│   │── controllers/
+│   │── models/
+│   └── views/
+│── config/
+│   └── Database.php
+│── public/
+│   │── assets/
+│   └── seed_demo.php
+│── .htaccess
+│── index.php
+│── README.md
+```
+
+---
+
+# Developers
+- HAYAG, ELISHA JESSEL P.
+- BAÑARES, IA KASSANDRA P.
+- DELA CRUZ, JHON ERICH
+- Group: git -p
+
+---
+
+# License
+
+This project is for educational purposes only.
