@@ -174,25 +174,25 @@ function showDayDetails(dateKey) {
     const taken  = uniqueLogs.filter(l => l.dl_Status === 'taken').length;
     const missed = uniqueLogs.filter(l => l.dl_Status === 'missed').length;
     let summaryColor = '#6b7280', summaryBg = '#f3f4f6', summaryText = 'No data';
-    if (taken === total && total > 0) { summaryColor='var(--green)'; summaryBg='var(--green-l)'; summaryText = '🌟 Perfect day!'; }
+    if (taken === total && total > 0) { summaryColor='var(--green)'; summaryBg='var(--green-l)'; summaryText = '<span style="display:inline-flex;align-items:center;gap:6px;justify-content:center;"><svg class="icon icon-sm" style="color:var(--green);"><use href="#icon-star"/></svg> Perfect day!</span>'; }
     else if (missed === total && total > 0) { summaryColor='var(--red)';   summaryBg='rgba(239,68,68,0.1)'; summaryText = 'All doses missed'; }
     else if (total > 0) { summaryColor='var(--amber)'; summaryBg='rgba(245,158,11,0.1)'; summaryText = `${taken} of ${total} taken`; }
     container.innerHTML += `<div style="background:${summaryBg};border-radius:12px;padding:12px 16px;font-weight:800;color:${summaryColor};font-family:'Nunito',sans-serif;text-align:center;font-size:1rem;">${summaryText}</div>`;
     uniqueLogs.sort((a,b) => (a.ms_ScheduledTime || '').localeCompare(b.ms_ScheduledTime || '')).forEach(log => {
         const status = log.dl_Status || 'pending';
-        let color='#6b7280', bg='#f3f4f6', icon='⏰';
-        if (status==='taken') { color='var(--green)'; bg='var(--green-l)'; icon='✅'; }
-        if (status==='missed') { color='var(--red)'; bg='rgba(239,68,68,0.1)'; icon='❌'; }
-        if (status==='snoozed') { color='var(--amber)'; bg='rgba(245,158,11,0.1)'; icon='😴'; }
+        let color='#6b7280', bg='#f3f4f6', iconHtml='<svg class="icon" style="color:#6b7280;"><use href="#icon-clock"/></svg>';
+        if (status==='taken') { color='var(--green)'; bg='var(--green-l)'; iconHtml='<svg class="icon" style="color:var(--green);"><use href="#icon-check-circle"/></svg>'; }
+        if (status==='missed') { color='var(--red)'; bg='rgba(239,68,68,0.1)'; iconHtml='<svg class="icon" style="color:var(--red);"><use href="#icon-x-circle"/></svg>'; }
+        if (status==='snoozed') { color='var(--amber)'; bg='rgba(245,158,11,0.1)'; iconHtml='<svg class="icon" style="color:var(--amber);"><use href="#icon-clock"/></svg>'; }
         const time = log.ms_ScheduledTime ? log.ms_ScheduledTime.substring(0,5) : '';
         const timeFmt = time ? (() => { const [h,m]=time.split(':'); const n=parseInt(h); return `${n>12?n-12:n||12}:${m} ${n>=12?'PM':'AM'}`; })() : '';
         let html = `
           <div style="background:${bg};border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;">
-            <div style="font-size:1.4rem;line-height:1;">${icon}</div>
+            <div style="display:flex;align-items:center;justify-content:center;flex-shrink:0;">${iconHtml}</div>
             <div style="flex:1;">
               <div style="font-weight:800;color:var(--ink);font-family:'Nunito',sans-serif;">${log.mdn_Name || 'Medicine'}</div>
               ${log.mdn_Dosage ? `<div style="font-size:0.78rem;font-weight:600;color:var(--muted);margin-top:1px;">${log.mdn_Dosage}</div>` : ''}
-              ${timeFmt ? `<div style="font-size:0.78rem;font-weight:700;color:${color};margin-top:2px;">⏱ Scheduled ${timeFmt}</div>` : ''}
+              ${timeFmt ? `<div style="font-size:0.78rem;font-weight:700;color:${color};margin-top:2px;display:flex;align-items:center;gap:4px;"><svg class="icon icon-sm" style="color:${color};"><use href="#icon-clock"/></svg> Scheduled ${timeFmt}</div>` : ''}
               ${log.dl_MissReason ? `<div style="font-size:0.78rem;font-weight:600;color:var(--red);margin-top:4px;padding:4px 8px;background:rgba(239,68,68,0.08);border-radius:6px;">Reason: ${log.dl_MissReason}</div>` : ''}
             </div>
             <div style="font-size:0.78rem;font-weight:800;color:${color};text-transform:uppercase;letter-spacing:0.5px;">${status}</div>
