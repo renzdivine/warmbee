@@ -19,10 +19,10 @@ class Database {
             $this->host,
             $this->username,
             $this->password,
-            $this->database
+            $this->dbname
         );
     }
-    
+
     private function __construct() {}
     public static function getInstance(): PDO {
         if (self::$instance === null) {
