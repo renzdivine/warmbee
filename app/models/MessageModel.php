@@ -22,7 +22,7 @@ class MessageModel {
         $stmt = $this->db->prepare(
             'SELECT a.*, CONCAT(c.cm_FirstName, \' \', c.cm_LastName) AS sender_name
              FROM tbl_affirmationmessage a
-             LEFT JOIN tbl_comanager c ON a.cm_id = c.cm_id
+             LEFT JOIN tbl_caregiver c ON a.cm_id = c.cm_id
              WHERE a.user_id = ?
              ORDER BY a.am_DateAdded DESC'
         );
@@ -34,7 +34,7 @@ class MessageModel {
             'SELECT a.*, CONCAT(c.cm_FirstName, \' \', c.cm_LastName) AS sender_name,
                     apt.apm_DateTime as appointment_time
              FROM tbl_affirmationmessage a
-             LEFT JOIN tbl_comanager c ON a.cm_id = c.cm_id
+             LEFT JOIN tbl_caregiver c ON a.cm_id = c.cm_id
              LEFT JOIN tbl_appointment apt ON a.apm_id = apt.apm_id
              WHERE a.user_id = ? 
                AND (
@@ -52,7 +52,7 @@ class MessageModel {
         $stmt = $this->db->prepare(
             'SELECT a.*, CONCAT(c.cm_FirstName, \' \', c.cm_LastName) AS sender_name
              FROM tbl_affirmationmessage a
-             LEFT JOIN tbl_comanager c ON a.cm_id = c.cm_id
+             LEFT JOIN tbl_caregiver c ON a.cm_id = c.cm_id
              WHERE a.user_id = ? AND a.am_DisplayDate = ?
              ORDER BY a.am_DateAdded DESC'
         );
@@ -63,7 +63,7 @@ class MessageModel {
         $stmt = $this->db->prepare(
             'SELECT a.*, CONCAT(c.cm_FirstName, \' \', c.cm_LastName) AS sender_name
              FROM tbl_affirmationmessage a
-             LEFT JOIN tbl_comanager c ON a.cm_id = c.cm_id
+             LEFT JOIN tbl_caregiver c ON a.cm_id = c.cm_id
              WHERE a.user_id = ? AND a.am_DisplayDate = ?
              ORDER BY a.am_DateAdded DESC'
         );
@@ -74,7 +74,7 @@ class MessageModel {
         $stmt = $this->db->prepare(
             'SELECT a.*, CONCAT(c.cm_FirstName, \' \', c.cm_LastName) AS sender_name
              FROM tbl_affirmationmessage a
-             LEFT JOIN tbl_comanager c ON a.cm_id = c.cm_id
+             LEFT JOIN tbl_caregiver c ON a.cm_id = c.cm_id
              WHERE a.user_id = ? AND a.am_DisplayDate = ?
              ORDER BY a.am_DateAdded DESC LIMIT 1'
         );

@@ -36,18 +36,12 @@
                   $displayDate = $msg['am_DisplayDate'] ?? $msg['display_date'] ?? $today;
                   $isUnlinked = ($linkedElderUserId === null || $msgUserId != $linkedElderUserId);
                   $isExpired  = ($displayDate < $today);
-                  $isDimmed   = $isUnlinked || $isExpired;
+                  $isDimmed   = $isUnlinked || $isExpired || $isRead;
             ?>
             <div style="padding:16px 20px;<?= $i < count($messages)-1 ? 'border-bottom:1.5px solid var(--rule);' : '' ?><?= (!$isDimmed && $i === 0) ? 'background:var(--brand-lll);border-left:3px solid var(--brand);' : '' ?><?= $isDimmed ? 'opacity:0.4;filter:grayscale(1);' : '' ?>">
               <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
                 <div style="display:flex;align-items:center;gap:6px;">
                   <span class="badge <?= $isRead ? 'badge-neutral' : 'badge-brand' ?>"><?= $isRead ? 'Read' : 'Unread' ?></span>
-                  <?php if ($isRead && !empty($msg['am_ReadAt'])): ?>
-                    <span style="font-size:0.75rem;color:var(--green);font-weight:700;display:inline-flex;align-items:center;gap:4px;">
-                      <svg class="icon" style="color:var(--green);width:14px;height:14px;"><use href="#icon-check-circle"/></svg>
-                      Read on <?= date('M j, g:i A', strtotime($msg['am_ReadAt'])) ?>
-                    </span>
-                  <?php endif; ?>
                   <?php if ($isExpired): ?>
                     <span class="badge badge-neutral" style="font-size:0.65rem;">Expired</span>
                   <?php elseif ($isUnlinked): ?>
@@ -103,7 +97,7 @@
 </div>
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
 <?php require __DIR__ . '/../partials/logout_modal.php'; ?>
-<script src="assets/js/app.js?v=<?= time() ?>"></script>
+<script src="assets/js/app.js?v=<?= APP_VER ?>"></script>
 <script>
 function openEditMsgModal(m) {
   document.getElementById('editMsgId').value = m.id;

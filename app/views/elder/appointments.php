@@ -12,7 +12,7 @@
       <div class="elder-page active">
 
         <div class="page-title-bar">
-          <div class="h2" style="display:flex;align-items:center;gap:8px;"><svg class="icon icon-lg"><use href="#icon-stethoscope"/></svg> Appointments</div>
+          <div class="h2">Appointments</div>
         </div>
 
         <?php if (empty($upcoming)): ?>
@@ -130,5 +130,5 @@
 </div>
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
 <?php require __DIR__ . '/../partials/logout_modal.php'; ?>
-<script src="assets/js/app.js?v=<?= time() ?>"></script>
+<script src="assets/js/app.js?v=<?= APP_VER ?>"></script>
 </body></html>

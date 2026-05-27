@@ -18,8 +18,6 @@ $prevM = $calMonth - 1; $prevY = $calYear;
 $nextM = $calMonth + 1; $nextY = $calYear;
 if ($prevM < 1)  { $prevM = 12; $prevY--; }
 if ($nextM > 12) { $nextM = 1;  $nextY++; }
-
-// Build per-day dose status
 $dayData = [];
 foreach ($dates as $d => $day) {
     $dm = (int)date('n', strtotime($d));
@@ -38,8 +36,6 @@ foreach ($dates as $d => $day) {
     $status = ($taken === $total && $total > 0) ? 'green' : ($missed > 0 && $taken === 0 ? 'red' : 'amber');
     $dayData[$dd] = ['status' => $status, 'logs' => array_values($unique)];
 }
-
-// Build per-day appointment data
 $apptByDay = [];
 foreach ($appointments as $a) {
     $dt = $a['apm_DateTime'] ?? '';
@@ -51,8 +47,6 @@ foreach ($appointments as $a) {
     if (!isset($apptByDay[$ad])) $apptByDay[$ad] = [];
     $apptByDay[$ad][] = $a;
 }
-
-// Summary stats
 $totalTaken = 0; $totalMissed = 0; $perfectDays = 0;
 foreach ($dayData as $dd => $d) {
     if ($d['status'] === 'none') continue;
@@ -92,21 +86,16 @@ $adherencePct = ($totalTaken + $totalMissed) > 0
         <?php else: ?>
 
           <!-- Page header -->
-          <div style="margin-bottom:16px;">
-            <div style="font-family:'Nunito',sans-serif;font-size:1.4rem;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:8px;">
-              <svg class="icon icon-lg" style="color:var(--brand);"><use href="#icon-calendar"/></svg>
-              Calendar
-            </div>
-          </div>
+          <div class="page-title-bar"><div class="h2">Calendar</div></div>
 
           <!-- Month summary strip -->
-          <?php /* stats moved into calendar header */ ?>
+          <?php  ?>
 
           <!-- Calendar card � new UI style -->
-          <div style="background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,0.08);border:1.5px solid var(--rule);margin-bottom:16px;">
+          <div style="background:var(--surface);border-radius:18px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,0.08);border:1.5px solid var(--rule);margin-bottom:16px;">
 
             <!-- Teal gradient header -->
-            <div style="background:linear-gradient(135deg,#1a8a8a 0%,#0e6b7a 100%);color:#fff;">
+            <div style="background:linear-gradient(135deg,#2E9AB8 0%,#1F7A94 100%);color:#fff;">
               <!-- Nav row -->
               <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 24px 12px;">
                 <a href="index.php?page=manager&tab=calendar&cal_m=<?= $prevM ?>&cal_y=<?= $prevY ?>"
@@ -139,51 +128,43 @@ $adherencePct = ($totalTaken + $totalMissed) > 0
             </div>
 
             <!-- Day-of-week headers -->
-            <div style="display:grid;grid-template-columns:repeat(7,1fr);background:#f8fafb;border-bottom:1.5px solid var(--rule);">
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);background:var(--canvas-2);border-bottom:1.5px solid var(--rule);">
               <?php foreach (['SUN','MON','TUE','WED','THU','FRI','SAT'] as $dh): ?>
-                <div style="padding:10px 0;text-align:center;font-family:'Nunito',sans-serif;font-size:0.72rem;font-weight:800;color:#6b7280;letter-spacing:0.5px;"><?= $dh ?></div>
+                <div style="padding:10px 0;text-align:center;font-family:'Nunito',sans-serif;font-size:0.72rem;font-weight:800;color:var(--muted);letter-spacing:0.5px;"><?= $dh ?></div>
               <?php endforeach; ?>
             </div>
 
             <!-- Day cells grid -->
-            <div style="display:grid;grid-template-columns:repeat(7,1fr);background:#fff;">
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);background:var(--surface);">
               <?php
-              // blank cells before first day
               for ($i = 0; $i < $firstDow; $i++):
               ?>
-                <div style="min-height:72px;border-right:1px solid #f0f2f4;border-bottom:1px solid #f0f2f4;"></div>
+                <div style="min-height:72px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);"></div>
               <?php endfor; ?>
 
               <?php for ($day = 1; $day <= $daysInMonth; $day++):
-                $col      = ($firstDow + $day - 1) % 7; // 0=Sun � 6=Sat
+                $col      = ($firstDow + $day - 1) % 7;
                 $isToday  = ($day === (int)date('j') && $calMonth === (int)date('n') && $calYear === (int)date('Y'));
                 $isFuture = mktime(0,0,0,$calMonth,$day,$calYear) > mktime(0,0,0,(int)date('n'),(int)date('j'),(int)date('Y'));
                 $ds       = $dayData[$day] ?? ['status' => 'none', 'logs' => []];
                 $hasAppt  = isset($apptByDay[$day]);
                 $clickable = (!$isFuture && ($ds['status'] !== 'none' || $hasAppt)) || $hasAppt;
-
-                // Cell background & number style
-                $cellBg    = '#fff';
                 $numBg     = 'transparent';
-                $numColor  = $isFuture ? '#c0c8d0' : '#1a2332';
+                $numColor  = $isFuture ? 'var(--muted-2)' : 'var(--ink)';
                 $numBorder = 'none';
                 $numRadius = '8px';
 
                 if ($isToday) {
-                    $numBg     = 'rgba(26,138,138,0.1)';
-                    $numColor  = '#0e6b7a';
-                    $numBorder = '2px solid #1a8a8a';
+                    $numBg     = 'var(--brand-lll)';
+                    $numColor  = 'var(--brand-dd)';
+                    $numBorder = '2px solid var(--brand)';
                     $numRadius = '10px';
                 }
-
-                // Dots
                 $dots = '';
                 if (!$isFuture && $ds['status'] === 'green') $dots .= '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin:0 2px;"></span>';
                 if (!$isFuture && $ds['status'] === 'amber') $dots .= '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--amber);margin:0 2px;"></span>';
                 if (!$isFuture && $ds['status'] === 'red')   $dots .= '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin:0 2px;"></span>';
                 if ($hasAppt)                                 $dots .= '<span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#3b82f6;margin:0 2px;"></span>';
-
-                // Checkmark for all-taken day
                 $check = '';
                 if (!$isFuture && $ds['status'] === 'green') {
                     $check = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;bottom:6px;right:6px;"><polyline points="20 6 9 17 4 12"/></svg>';
@@ -191,10 +172,10 @@ $adherencePct = ($totalTaken + $totalMissed) > 0
 
                 $onclick = $clickable ? "onclick=\"openDay({$day})\"" : '';
                 $cursor  = $clickable ? 'cursor:pointer;' : 'cursor:not-allowed;';
-                $hover   = $clickable ? "onmouseenter=\"this.style.background='#f0fafa'\" onmouseleave=\"this.style.background='#fff'\"" : '';
+                $hover   = $clickable ? "onmouseenter=\"this.style.background='var(--canvas-2)'\" onmouseleave=\"this.style.background='var(--surface)'\"" : '';
               ?>
               <div <?= $onclick ?> <?= $hover ?>
-                   style="min-height:72px;border-right:1px solid #f0f2f4;border-bottom:1px solid #f0f2f4;padding:8px 6px 6px 8px;position:relative;background:<?= $cellBg ?>;<?= $cursor ?>transition:background 0.15s;">
+                   style="min-height:72px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:8px 6px 6px 8px;position:relative;background:var(--surface);<?= $cursor ?>transition:background 0.15s;">
                 <!-- Day number -->
                 <div style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:<?= $numRadius ?>;background:<?= $numBg ?>;border:<?= $numBorder ?>;font-family:'Nunito',sans-serif;font-weight:800;font-size:1rem;color:<?= $numColor ?>;">
                   <?= $day ?>
@@ -210,12 +191,11 @@ $adherencePct = ($totalTaken + $totalMissed) > 0
               <?php endfor; ?>
 
               <?php
-              // fill remaining cells in last row
               $totalCells = $firstDow + $daysInMonth;
               $remainder  = $totalCells % 7;
               if ($remainder > 0) {
                   for ($i = 0; $i < (7 - $remainder); $i++) {
-                      echo '<div style="min-height:72px;border-right:1px solid #f0f2f4;border-bottom:1px solid #f0f2f4;background:#fafbfc;"></div>';
+                      echo '<div style="min-height:72px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--canvas);"></div>';
                   }
               }
               ?>
@@ -251,7 +231,7 @@ $adherencePct = ($totalTaken + $totalMissed) > 0
 <div id="dayModal"
      style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(15,25,35,0.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;"
      onclick="if(event.target===this)this.style.display='none'">
-  <div style="background:#fff;border-radius:20px;width:100%;max-width:480px;max-height:calc(100vh - 40px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,0.25);animation:slideUpFade 0.2s ease;overflow:hidden;">
+  <div style="background:var(--surface);border-radius:20px;width:100%;max-width:480px;max-height:calc(100vh - 40px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,0.25);animation:slideUpFade 0.2s ease;overflow:hidden;">
     <!-- Header -->
     <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--canvas-2);border-bottom:1.5px solid var(--rule);flex-shrink:0;">
       <div>
@@ -276,7 +256,7 @@ $adherencePct = ($totalTaken + $totalMissed) > 0
 
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
 <?php require __DIR__ . '/../partials/logout_modal.php'; ?>
-<script src="assets/js/app.js?v=<?= time() ?>"></script>
+<script src="assets/js/app.js?v=<?= APP_VER ?>"></script>
 <script>
 const CAL_LOGS  = <?= json_encode($dayData,   JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 const CAL_APPTS = <?= json_encode($apptByDay, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
@@ -300,22 +280,16 @@ function openDay(day) {
 
   const logs  = CAL_LOGS[day]  || { status: 'none', logs: [] };
   const appts = CAL_APPTS[day] || [];
-
-  // -- Medicine section --------------------------------------
   if (logs.status !== 'none' && logs.logs.length > 0) {
     const total  = logs.logs.length;
     const taken  = logs.logs.filter(l => l.dl_Status === 'taken').length;
     const missed = logs.logs.filter(l => l.dl_Status === 'missed').length;
-
-    // Summary banner
     let sc = '#6b7280', sb = '#f3f4f6', st = 'No data';
     if (taken === total && total > 0)       { sc = '#16a34a'; sb = '#f0fdf4'; st = 'All medicines taken'; }
     else if (missed === total && total > 0) { sc = '#dc2626'; sb = '#fef2f2'; st = 'All doses missed'; }
     else if (total > 0)                     { sc = '#d97706'; sb = '#fffbf0'; st = taken + ' of ' + total + ' medicines taken'; }
 
     body.innerHTML += `<div style="background:${sb};border-radius:10px;padding:10px 14px;font-weight:800;color:${sc};font-family:'Nunito',sans-serif;text-align:center;font-size:0.9rem;margin-bottom:4px;">${st}</div>`;
-
-    // Ticket-style medicine cards
     [...logs.logs]
       .sort((a, b) => (a.ms_ScheduledTime || '').localeCompare(b.ms_ScheduledTime || ''))
       .forEach(l => {
@@ -343,8 +317,6 @@ function openDay(day) {
           </div>`;
       });
   }
-
-  // -- Appointments section ----------------------------------
   if (appts.length > 0) {
     if (logs.status !== 'none' && logs.logs.length > 0) {
       body.innerHTML += `<div style="height:2px;background:#e2e8f0;border-radius:2px;margin:12px 0;"></div>`;

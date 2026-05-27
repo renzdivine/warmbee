@@ -7,7 +7,6 @@ class MedicineModel {
         $this->migrate();
     }
     private function migrate(): void {
-        // Add mdn_Notes column if it doesn't exist
         try {
             $check = $this->db->query("SHOW COLUMNS FROM `tbl_medication` LIKE 'mdn_Notes'");
             if ($check->rowCount() === 0) {
@@ -77,6 +76,36 @@ class MedicineModel {
             );
             $stmt2->execute([':time' => $d['scheduled_time'], ':days' => $d['days_of_week'],
                               ':active' => $d['is_active'] ?? 1, ':msid' => $d['ms_id']]);
+            $todayStr  = date('D');
+            $todayDate = date('Y-m-d');
+            $newDays   = array_map('trim', explode(',', $d['days_of_week'] ?? ''));
+            $isActive  = (int)($d['is_active'] ?? 1);
+            $todayInSchedule = in_array($todayStr, $newDays) || in_array('Everyday', $newDays);
+
+            if (!$todayInSchedule || !$isActive) {
+                $stmtDel = $this->db->prepare(
+                    "DELETE FROM tbl_doselog
+                     WHERE ms_id = ? AND dl_ScheduledDate = ? AND dl_Status IN ('pending', 'snoozed')"
+                );
+                $stmtDel->execute([(int)$d['ms_id'], $todayDate]);
+            }
+            if ($todayInSchedule && $isActive) {
+                $stmtCheck = $this->db->prepare(
+                    'SELECT dl_id FROM tbl_doselog WHERE ms_id = ? AND dl_ScheduledDate = ? LIMIT 1'
+                );
+                $stmtCheck->execute([(int)$d['ms_id'], $todayDate]);
+                if (!$stmtCheck->fetch()) {
+                    $stmtUser = $this->db->prepare('SELECT user_id FROM tbl_medication WHERE mdn_id = ? LIMIT 1');
+                    $stmtUser->execute([$id]);
+                    $medRow = $stmtUser->fetch();
+                    if ($medRow) {
+                        $stmtCreate = $this->db->prepare(
+                            'INSERT INTO tbl_doselog (ms_id, user_id, dl_ScheduledDate, dl_Status) VALUES (?, ?, ?, "pending")'
+                        );
+                        $stmtCreate->execute([(int)$d['ms_id'], (int)$medRow['user_id'], $todayDate]);
+                    }
+                }
+            }
         }
         return $ok;
     }

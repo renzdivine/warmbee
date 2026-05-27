@@ -1,7 +1,7 @@
 #elderApp {
     display: none;
-    min-height: 100vh;
-    overflow-x: hidden;
+    height: 100vh;
+    overflow: hidden;
     background: var(--canvas);
 }
 
@@ -12,7 +12,7 @@
     height: 64px;
     display: flex;
     align-items: center;
-    gap: 0;
+    gap: 8px;
     box-shadow: var(--shadow-sm);
     position: sticky;
     top: 0;
@@ -80,11 +80,11 @@
 .elder-sidenav {
     width: 230px;
     flex-shrink: 0;
-    background: #fff;
+    background: var(--surface);
     border-right: 2px solid var(--rule);
     display: flex;
     flex-direction: column;
-    padding: 20px 12px 0;
+    padding: 12px 12px 0;
     height: 100%;
     overflow: hidden;
     transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -93,7 +93,7 @@
 .elder-nav-items {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
     flex: 1;
     min-height: 0;
     overflow-y: auto;
@@ -108,10 +108,10 @@
 }
 
 .elder-sidenav-footer {
-    padding: 8px 0 16px;
+    padding: 8px 0 12px;
     border-top: 2px solid var(--bee-ll);
     flex-shrink: 0;
-    background: #fff;
+    background: var(--surface);
     overflow: hidden;
     position: relative;
     z-index: 2;
@@ -134,6 +134,7 @@
     max-width: 200px;
     overflow: hidden;
     white-space: nowrap;
+    flex-shrink: 1;
     transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -141,7 +142,7 @@
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 13px 14px;
+    padding: 11px 14px;
     border-radius: var(--r-xl);
     cursor: pointer;
     transition: background 0.2s ease, border-color 0.2s ease, padding 0.3s cubic-bezier(0.4, 0, 0.2, 1), gap 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -150,9 +151,10 @@
     width: calc(100% - 4px);
     margin: 0 2px;
     text-align: left;
-    font-family: 'Nunito', sans-serif;
-    font-weight: 700;
-    overflow: hidden;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    overflow: visible;
+    position: relative;
+    min-height: 42px;
 }
 
 .e-nav-item:hover {
@@ -192,17 +194,10 @@
     flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 32px 36px;
+    padding: 28px 36px 48px;
 }
 
-.elder-main::-webkit-scrollbar {
-    width: 5px;
-}
 
-.elder-main::-webkit-scrollbar-thumb {
-    background: var(--bee-l);
-    border-radius: 5px;
-}
 
 .elder-page {
     display: none;
@@ -210,6 +205,12 @@
 
 .elder-page.active {
     display: block;
+    animation: pageSlideUp 0.4s ease both;
+}
+
+@keyframes pageSlideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 .elder-sidenav.collapsed .logout-btn {
@@ -809,7 +810,7 @@
 
     .elder-sidenav.collapsed .e-nav-item {
         justify-content: flex-start;
-        padding: 13px 14px;
+        padding: 11px 14px;
         gap: 14px;
     }
 
@@ -826,7 +827,7 @@
     }
 }
 
-/* Sliding pill indicator */
+
 .elder-nav-items { position: relative; }
 .elder-nav-pill {
     position: absolute;

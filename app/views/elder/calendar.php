@@ -71,10 +71,10 @@ foreach ($dayData as $dd => $d) {
         <div class="page-title-bar"><div class="h2">Calendar</div></div>
 
         <!-- Calendar card — same UI as manager -->
-        <div style="background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,0.08);border:1.5px solid var(--rule);margin-bottom:16px;">
+        <div style="background:var(--surface);border-radius:18px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,0.08);border:1.5px solid var(--rule);margin-bottom:16px;">
 
-          <!-- Teal gradient header -->
-          <div style="background:linear-gradient(135deg,#1a8a8a 0%,#0e6b7a 100%);color:#fff;">
+          <!-- Amber gradient header -->
+          <div style="background:linear-gradient(135deg,#D4A017 0%,#B8860B 100%);color:#fff;">
             <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 24px 12px;">
               <a href="index.php?page=elder&tab=calendar&cal_m=<?= $prevM ?>&cal_y=<?= $prevY ?>"
                  style="color:#fff;text-decoration:none;padding:7px 18px;border-radius:20px;background:rgba(255,255,255,0.18);border:1.5px solid rgba(255,255,255,0.3);font-weight:700;font-size:0.85rem;transition:background 0.2s;"
@@ -106,16 +106,16 @@ foreach ($dayData as $dd => $d) {
           </div>
 
           <!-- Day-of-week headers -->
-          <div style="display:grid;grid-template-columns:repeat(7,1fr);background:#f8fafb;border-bottom:1.5px solid var(--rule);">
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);background:var(--canvas-2);border-bottom:1.5px solid var(--rule);">
             <?php foreach (['SUN','MON','TUE','WED','THU','FRI','SAT'] as $dh): ?>
-              <div style="padding:10px 0;text-align:center;font-size:0.72rem;font-weight:800;color:#6b7280;letter-spacing:0.5px;"><?= $dh ?></div>
+              <div style="padding:10px 0;text-align:center;font-size:0.72rem;font-weight:800;color:var(--muted);letter-spacing:0.5px;"><?= $dh ?></div>
             <?php endforeach; ?>
           </div>
 
           <!-- Day cells grid -->
-          <div style="display:grid;grid-template-columns:repeat(7,1fr);background:#fff;">
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);background:var(--surface);">
             <?php for ($i = 0; $i < $firstDow; $i++): ?>
-              <div style="min-height:72px;border-right:1px solid #f0f2f4;border-bottom:1px solid #f0f2f4;"></div>
+              <div style="min-height:72px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);"></div>
             <?php endfor; ?>
 
             <?php for ($day = 1; $day <= $daysInMonth; $day++):
@@ -126,12 +126,12 @@ foreach ($dayData as $dd => $d) {
               $clickable = (!$isFuture && ($ds['status'] !== 'none' || $hasAppt)) || $hasAppt;
 
               $numBg     = 'transparent';
-              $numColor  = $isFuture ? '#c0c8d0' : '#1a2332';
+              $numColor  = $isFuture ? 'var(--muted-2)' : 'var(--ink)';
               $numBorder = 'none';
               $numRadius = '8px';
 
               if ($isToday) {
-                  $numBg     = 'rgba(212,160,23,0.12)';
+                  $numBg     = 'var(--bee-lll)';
                   $numColor  = 'var(--bee-d)';
                   $numBorder = '2px solid var(--bee)';
                   $numRadius = '10px';
@@ -141,7 +141,7 @@ foreach ($dayData as $dd => $d) {
               if (!$isFuture && $ds['status'] === 'green') $dots .= '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin:0 2px;"></span>';
               if (!$isFuture && $ds['status'] === 'amber') $dots .= '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--amber);margin:0 2px;"></span>';
               if (!$isFuture && $ds['status'] === 'red')   $dots .= '<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin:0 2px;"></span>';
-              if ($hasAppt)                                 $dots .= '<span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:#3b82f6;margin:0 2px;"></span>';
+              if ($hasAppt)                                 $dots .= '<span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--blue);margin:0 2px;"></span>';
 
               $check = '';
               if (!$isFuture && $ds['status'] === 'green') {
@@ -150,10 +150,10 @@ foreach ($dayData as $dd => $d) {
 
               $onclick = $clickable ? "onclick=\"openDay({$day})\"" : '';
               $cursor  = $clickable ? 'cursor:pointer;' : 'cursor:not-allowed;';
-              $hover   = $clickable ? "onmouseenter=\"this.style.background='#f0fafa'\" onmouseleave=\"this.style.background='#fff'\"" : '';
+              $hover   = $clickable ? "onmouseenter=\"this.style.background='var(--canvas-2)'\" onmouseleave=\"this.style.background='var(--surface)'\"" : '';
             ?>
             <div <?= $onclick ?> <?= $hover ?>
-                 style="min-height:72px;border-right:1px solid #f0f2f4;border-bottom:1px solid #f0f2f4;padding:8px 6px 6px 8px;position:relative;background:#fff;<?= $cursor ?>transition:background 0.15s;">
+                 style="min-height:72px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:8px 6px 6px 8px;position:relative;background:var(--surface);<?= $cursor ?>transition:background 0.15s;">
               <div style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:<?= $numRadius ?>;background:<?= $numBg ?>;border:<?= $numBorder ?>;font-weight:800;font-size:1rem;color:<?= $numColor ?>;">
                 <?= $day ?>
               </div>
@@ -171,7 +171,7 @@ foreach ($dayData as $dd => $d) {
             $remainder  = $totalCells % 7;
             if ($remainder > 0) {
                 for ($i = 0; $i < (7 - $remainder); $i++) {
-                    echo '<div style="min-height:72px;border-right:1px solid #f0f2f4;border-bottom:1px solid #f0f2f4;background:#fafbfc;"></div>';
+                    echo '<div style="min-height:72px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--canvas);"></div>';
                 }
             }
             ?>
@@ -206,7 +206,7 @@ foreach ($dayData as $dd => $d) {
 <div id="dayModal"
      style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(15,25,35,0.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;"
      onclick="if(event.target===this)this.style.display='none'">
-  <div style="background:#fff;border-radius:20px;width:100%;max-width:480px;max-height:calc(100vh - 40px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,0.25);animation:slideUpFade 0.2s ease;overflow:hidden;">
+  <div style="background:var(--surface);border-radius:20px;width:100%;max-width:480px;max-height:calc(100vh - 40px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,0.25);animation:slideUpFade 0.2s ease;overflow:hidden;">
     <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--canvas-2);border-bottom:1.5px solid var(--rule);flex-shrink:0;">
       <div>
         <div id="dayModalDayName" style="font-size:0.65rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--muted);"></div>
@@ -222,7 +222,7 @@ foreach ($dayData as $dd => $d) {
 
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
 <?php require __DIR__ . '/../partials/logout_modal.php'; ?>
-<script src="assets/js/app.js?v=<?= time() ?>"></script>
+<script src="assets/js/app.js?v=<?= APP_VER ?>"></script>
 <script>
 const CAL_LOGS  = <?= json_encode($dayData,   JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 const CAL_APPTS = <?= json_encode($apptByDay, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;

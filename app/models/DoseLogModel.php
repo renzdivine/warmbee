@@ -121,8 +121,6 @@ class DoseLogModel {
     public function sweepOverdueDoses(int $minutesAllowed = 30): int {
         $todayDateStr = date('Y-m-d');
         $count = 0;
-
-        // ── 1. Mark existing pending/snoozed doses that are overdue as missed ──
         $stmt = $this->db->prepare("
             SELECT dl.dl_id, dl.user_id 
             FROM tbl_doselog dl
@@ -147,8 +145,6 @@ class DoseLogModel {
             $this->createMissedAlert((int)$row['dl_id'], (int)$row['user_id']);
             $count++;
         }
-
-        // ── 2. Create missing dose logs for today (schedule exists, no log yet) ──
         $stmt2 = $this->db->prepare("
             SELECT ms.ms_id, ms.ms_DaysOfWeek, m.user_id, ms.ms_ScheduledTime
             FROM tbl_medicationschedule ms
@@ -170,11 +166,6 @@ class DoseLogModel {
                 $count++;
             }
         }
-
-        // ── 3. Backfill past days where dose logs were never created ──
-        // Look back up to 90 days. For each active schedule, if no dose log
-        // exists for a past date that matched the schedule's days-of-week AND
-        // is on or after the medicine was added, create it as missed.
         $lookbackDays = 90;
         $stmtBackfill = $this->db->prepare("
             SELECT ms.ms_id, ms.ms_DaysOfWeek, m.user_id, ms.ms_ScheduledTime,
@@ -185,14 +176,10 @@ class DoseLogModel {
         ");
         $stmtBackfill->execute();
         $schedules = $stmtBackfill->fetchAll();
-
-        // Pre-group schedules by ms_id to batch-check existing logs
         $msIds = array_column($schedules, 'ms_id');
         if (!empty($msIds)) {
             $startDate = date('Y-m-d', strtotime("-{$lookbackDays} days"));
             $yesterday = date('Y-m-d', strtotime('-1 day'));
-
-            // Fetch all existing dose logs in the lookback window for these schedules
             $placeholders = implode(',', array_fill(0, count($msIds), '?'));
             $stmtExisting = $this->db->prepare("
                 SELECT ms_id, dl_ScheduledDate
@@ -204,14 +191,10 @@ class DoseLogModel {
             $params = array_merge($msIds, [$startDate, $yesterday]);
             $stmtExisting->execute($params);
             $existingLogs = $stmtExisting->fetchAll();
-
-            // Build a set of "ms_id|date" for fast lookup
             $existingSet = [];
             foreach ($existingLogs as $log) {
                 $existingSet[$log['ms_id'] . '|' . $log['dl_ScheduledDate']] = true;
             }
-
-            // Day name map
             $dayMap = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
             foreach ($schedules as $sched) {
@@ -219,28 +202,22 @@ class DoseLogModel {
                 $userId   = (int)$sched['user_id'];
                 $schedDays = array_map('trim', explode(',', $sched['ms_DaysOfWeek']));
                 $hasEveryday = in_array('Everyday', $schedDays);
-
-                // Don't backfill before the medicine was added
                 $medAddedDate = $sched['med_added_date'] ?? $startDate;
                 $floorDate = max($startDate, $medAddedDate);
-
-                // Walk each day from floorDate to yesterday
                 $current = new \DateTime($floorDate);
                 $end     = new \DateTime($yesterday);
 
                 while ($current <= $end) {
                     $dateStr = $current->format('Y-m-d');
-                    $dayName = $current->format('D'); // Mon, Tue, ...
+                    $dayName = $current->format('D');
 
-                    // Check if this day matches the schedule
                     if ($hasEveryday || in_array($dayName, $schedDays)) {
                         $key = $msId . '|' . $dateStr;
                         if (!isset($existingSet[$key])) {
-                            // No dose log exists — create it as missed
                             $dlId = $this->create($userId, $msId, $dateStr);
                             $this->markMissed($dlId);
                             $this->createMissedAlert($dlId, $userId);
-                            $existingSet[$key] = true; // prevent duplicates
+                            $existingSet[$key] = true;
                             $count++;
                         }
                     }

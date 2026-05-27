@@ -77,50 +77,50 @@ function mgrNav(el, pageId) {
     var prevH   = sessionStorage.getItem(storageKey + '_h');
     var activeTop = active.offsetTop;
     var activeH   = active.offsetHeight;
-    // Compare numerically to avoid string/number mismatch
     var hasSlide  = prevTop !== null && Math.round(parseFloat(prevTop)) !== Math.round(activeTop);
 
     var pill = document.createElement('div');
     pill.className = pillClass + ' ready';
+    pill.style.top    = activeTop + 'px';
+    pill.style.height = activeH + 'px';
 
     if (hasSlide) {
-      var fromTop  = parseFloat(prevTop);
-      var fromH    = parseFloat(prevH || activeH);
-      var animName = pillClass.replace(/-/g,'_') + '_slide';
-      var styleEl  = document.createElement('style');
-      styleEl.textContent = '@keyframes ' + animName + ' {' +
-        'from { top:' + fromTop + 'px; height:' + fromH + 'px; }' +
-        'to   { top:' + activeTop + 'px; height:' + activeH + 'px; }' +
-      '}';
-      document.head.appendChild(styleEl);
-      pill.style.top    = activeTop + 'px';
-      pill.style.height = activeH + 'px';
-      pill.style.animation = animName + ' 0.4s cubic-bezier(0.4,0,0.2,1) both';
+      var fromTop = parseFloat(prevTop);
+      var fromH   = parseFloat(prevH || activeH);
+      pill.style.transition = 'none';
+      pill.style.top    = fromTop + 'px';
+      pill.style.height = fromH + 'px';
       list.insertBefore(pill, list.firstChild);
-      setTimeout(function() {
-        pill.style.animation = '';
-        if (styleEl.parentNode) styleEl.parentNode.removeChild(styleEl);
-      }, 450);
-    } else {
+      pill.offsetTop;
+      pill.style.transition = 'top 0.45s cubic-bezier(0.4, 0, 0.1, 1), height 0.45s cubic-bezier(0.4, 0, 0.1, 1)';
       pill.style.top    = activeTop + 'px';
       pill.style.height = activeH + 'px';
+    } else {
       list.insertBefore(pill, list.firstChild);
     }
-
-    // Save position BEFORE navigation (on click)
     list.querySelectorAll(itemSelector).forEach(function(item) {
       item.addEventListener('click', function() {
-        sessionStorage.setItem(storageKey + '_top', item.offsetTop);
-        sessionStorage.setItem(storageKey + '_h',   item.offsetHeight);
+        sessionStorage.setItem(storageKey + '_top', active.offsetTop);
+        sessionStorage.setItem(storageKey + '_h',   active.offsetHeight);
       });
     });
-
-    // Also save current active position so first load after fresh start works
-    if (prevTop === null) {
-      sessionStorage.setItem(storageKey + '_top', activeTop);
-      sessionStorage.setItem(storageKey + '_h',   activeH);
-    }
+    sessionStorage.setItem(storageKey + '_top', activeTop);
+    sessionStorage.setItem(storageKey + '_h',   activeH);
   }
+  window.repositionNavPills = function() {
+    setTimeout(function() {
+      ['.mgr-nav-items', '.elder-nav-items'].forEach(function(sel) {
+        var list = document.querySelector(sel);
+        if (!list) return;
+        var pill = list.querySelector('.mgr-nav-pill, .elder-nav-pill');
+        var activeItem = list.querySelector('.m-nav-item.active, .e-nav-item.active');
+        if (!pill || !activeItem) return;
+        pill.style.transition = 'top 0.3s ease, height 0.3s ease';
+        pill.style.top = activeItem.offsetTop + 'px';
+        pill.style.height = activeItem.offsetHeight + 'px';
+      });
+    }, 50);
+  };
 
   function applyNavState() {
     var mgr = document.getElementById('mgrSidenav');
@@ -129,11 +129,9 @@ function mgrNav(el, pageId) {
       if (mgr && localStorage.getItem('mgrNavCollapsed') === '1') mgr.classList.add('collapsed');
       if (eld && localStorage.getItem('eldNavCollapsed') === '1') eld.classList.add('collapsed');
     }
-    // Remove pre-collapsed classes — real collapsed class is now applied
     document.documentElement.classList.remove('mgr-pre-collapsed', 'eld-pre-collapsed');
     requestAnimationFrame(function() {
       requestAnimationFrame(function() {
-        // Remove both the JS-injected and head style tags to restore all transitions
         var s1 = document.getElementById('nav-init');
         var s2 = document.getElementById('nav-pre-style');
         if (s1) s1.remove();
@@ -360,19 +358,15 @@ function openModal(id)  { document.getElementById(id).classList.remove('hidden')
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Close overlay on backdrop click
   document.querySelectorAll('.overlay').forEach(o => {
     o.addEventListener('click', function(e) {
       if (e.target === o) o.classList.add('hidden');
     });
   });
-  // Close overlay when .modal-close button is clicked (for buttons without explicit onclick)
   document.addEventListener('click', function(e) {
     const closeBtn = e.target.closest('.modal-close');
     if (!closeBtn) return;
-    // Only handle if no onclick already set
     if (closeBtn.getAttribute('onclick')) return;
-    // Don't intercept form submit buttons (used as dismiss in notification pages)
     if (closeBtn.type === 'submit') return;
     const overlay = closeBtn.closest('.overlay');
     if (overlay) overlay.classList.add('hidden');
@@ -383,12 +377,15 @@ function showToast(type, msg) {
   const t = document.getElementById('toast');
   document.getElementById('toastMsg').textContent = msg;
   const icons = {
-    success: '<svg class="icon" style="color:#86EFAC"><use href="#icon-check-circle"/></svg>',
-    error:   '<svg class="icon" style="color:#FCA5A5"><use href="#icon-x-circle"/></svg>',
-    warn:    '<svg class="icon" style="color:#FCD34D"><use href="#icon-alert-triangle"/></svg>',
-    brand:   '<svg class="icon" style="color:#93C5FD"><use href="#icon-star"/></svg>',
+    success: '<svg class="icon" style="color:var(--green)"><use href="#icon-check-circle"/></svg>',
+    error:   '<svg class="icon" style="color:var(--red)"><use href="#icon-alert-triangle"/></svg>',
+    warn:    '<svg class="icon" style="color:var(--amber)"><use href="#icon-alert-triangle"/></svg>',
+    info:    '<svg class="icon" style="color:var(--brand)"><use href="#icon-bell"/></svg>',
+    brand:   '<svg class="icon" style="color:var(--brand)"><use href="#icon-star"/></svg>',
   };
   document.getElementById('toastIcon').innerHTML = icons[type] || icons.success;
+  t.className = '';
+  t.classList.add('toast-' + (type || 'success'));
   t.classList.add('show');
   clearTimeout(t._t);
   t._t = setTimeout(() => t.classList.remove('show'), 3500);

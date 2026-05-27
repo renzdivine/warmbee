@@ -1,13 +1,12 @@
 #welcomeScreen {
     display: none;
-    position: absolute;
-    top: 0;
-    left: 0;
+    position: fixed;
+    inset: 0;
     width: 100%;
-    min-height: 100vh;
     background: linear-gradient(145deg, #F4F9FF 0%, #E6F0FA 50%, #F5F8FF 100%);
     z-index: 800;
     overflow-x: hidden;
+    overflow-y: auto;
     padding-bottom: 80px;
 }
 
@@ -43,11 +42,11 @@
 
     0%,
     100% {
-        box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4);
+        box-shadow: 0 0 0 0 rgba(46, 154, 184, 0.4);
     }
 
     50% {
-        box-shadow: 0 0 0 15px rgba(59, 130, 246, 0);
+        box-shadow: 0 0 0 15px rgba(46, 154, 184, 0);
     }
 }
 
@@ -121,16 +120,16 @@
 .wl-logo {
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-size: 1.4rem;
+    gap: 12px;
+    font-size: 1.6rem;
     font-weight: 900;
     color: var(--ink);
     letter-spacing: -0.5px;
 }
 
 .wl-logo-icon {
-    width: 40px;
-    height: 40px;
+    width: 46px;
+    height: 46px;
     border-radius: 22%;
     background: transparent;
     display: flex;
@@ -146,7 +145,7 @@
 }
 
 .wl-btn-nav {
-    background: var(--blue);
+    background: var(--brand);
     color: #fff;
     border: none;
     border-radius: var(--r-pill);
@@ -155,14 +154,14 @@
     font-size: 0.9rem;
     cursor: pointer;
     font-family: 'Plus Jakarta Sans', sans-serif;
-    box-shadow: 0 8px 24px rgba(59, 130, 246, 0.3);
+    box-shadow: 0 8px 24px rgba(46, 154, 184, 0.3);
     transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     animation: pulseGlow 3s infinite;
 }
 
 .wl-btn-nav:hover {
     transform: translateY(-3px) scale(1.05);
-    box-shadow: 0 12px 30px rgba(59, 130, 246, 0.4);
+    box-shadow: 0 12px 30px rgba(46, 154, 184, 0.4);
 }
 
 .wl-top-grid {
@@ -218,7 +217,7 @@
     display: inline-flex;
     align-items: center;
     gap: 12px;
-    background: var(--blue);
+    background: var(--brand);
     color: #fff;
     border: none;
     border-radius: var(--r-pill);
@@ -226,7 +225,7 @@
     font-weight: 800;
     font-size: 1.1rem;
     cursor: pointer;
-    box-shadow: 0 12px 30px rgba(59, 130, 246, 0.3);
+    box-shadow: 0 12px 30px rgba(46, 154, 184, 0.3);
     transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     opacity: 0;
     animation: slideRightFade 1s cubic-bezier(0.16, 1, 0.3, 1) forwards 0.5s;
@@ -235,8 +234,8 @@
 
 .wl-hero-btn:hover {
     transform: translateY(-4px) scale(1.02);
-    box-shadow: 0 18px 40px rgba(59, 130, 246, 0.4);
-    background: #2563EB;
+    box-shadow: 0 18px 40px rgba(46, 154, 184, 0.4);
+    background: var(--brand-d);
 }
 
 .wl-hero-btn svg {
@@ -813,7 +812,7 @@
 }
 
 .wl-ci-btn {
-    background: var(--blue);
+    background: var(--brand);
     color: #fff;
     width: 100%;
     border: none;
@@ -822,7 +821,7 @@
     font-weight: 800;
     font-family: 'Plus Jakarta Sans';
     cursor: pointer;
-    box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+    box-shadow: 0 8px 20px rgba(46, 154, 184, 0.3);
 }
 
 @media(max-width:1000px) {
@@ -882,5 +881,143 @@
 
     .wl-ci-content {
         width: 100%;
+    }
+}
+
+
+@media(max-width:600px) {
+    #welcomeScreen {
+        padding-bottom: 40px;
+    }
+
+    .wl-header {
+        padding: 12px 16px !important;
+    }
+
+    .wl-logo {
+        font-size: 1.2rem;
+        gap: 8px;
+    }
+
+    .wl-logo-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .wl-btn-nav {
+        font-size: 0.75rem;
+        padding: 8px 14px;
+    }
+
+    .wl-top-grid {
+        padding: 20px 16px 0;
+        gap: 24px;
+    }
+
+    .wl-hero-title {
+        font-size: 1.8rem;
+        letter-spacing: -1px;
+    }
+
+    .wl-hero-desc {
+        font-size: 0.9rem;
+    }
+
+    .wl-visual-area {
+        height: 280px;
+    }
+
+    .wl-bg-circle {
+        width: 220px;
+        height: 220px;
+    }
+
+    .wl-doc-img {
+        max-height: 260px;
+    }
+
+    .wl-glass {
+        display: none;
+    }
+
+    .wl-bento-grid {
+        padding: 0 16px;
+        gap: 14px;
+    }
+
+    .wl-card {
+        padding: 18px;
+    }
+
+    .wl-c-title {
+        font-size: 1rem;
+    }
+
+    .wl-c-info p,
+    .wl-ci-desc {
+        font-size: 0.82rem;
+    }
+
+    .wl-c-info-btns {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .wl-l-item {
+        padding: 10px 12px;
+        gap: 10px;
+    }
+
+    .wl-l-av {
+        width: 36px;
+        height: 36px;
+    }
+
+    .wl-l-name {
+        font-size: 0.85rem;
+    }
+
+    .wl-l-sub {
+        font-size: 0.72rem;
+    }
+
+    .wl-ci-img {
+        height: 160px;
+    }
+
+    .wl-ci-title {
+        font-size: 1.1rem;
+    }
+
+    .wl-s-val {
+        font-size: 1.4rem;
+    }
+
+    .wl-f-row {
+        padding: 10px 12px;
+        font-size: 0.82rem;
+    }
+
+    .wl-footer {
+        padding: 20px 16px;
+    }
+
+    .wl-footer-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+}
+
+@media(max-width:400px) {
+    .wl-hero-title {
+        font-size: 1.5rem;
+    }
+
+    .wl-visual-area {
+        height: 220px;
+    }
+
+    .wl-card {
+        padding: 14px;
     }
 }

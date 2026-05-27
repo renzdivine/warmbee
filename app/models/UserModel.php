@@ -15,18 +15,25 @@ class UserModel {
         $stmt->execute([$code]);
         return $stmt->fetch();
     }
+    public function findByEmail(string $email): array|false {
+        $stmt = $this->db->prepare('SELECT * FROM tbl_user WHERE user_Email = ? LIMIT 1');
+        $stmt->execute([$email]);
+        return $stmt->fetch();
+    }
     public function getAll(): array {
         return $this->db->query('SELECT * FROM tbl_user ORDER BY user_DateAdded DESC')->fetchAll();
     }
     public function create(array $d): int {
         $stmt = $this->db->prepare(
-            'INSERT INTO tbl_user (user_FirstName, user_LastName, user_PhoneNumber,
+            'INSERT INTO tbl_user (user_FirstName, user_LastName, user_Email, user_Password, user_PhoneNumber,
                                    user_PIN, user_PairingCode, user_BloodType, user_Allergies)
-             VALUES (:fn, :ln, :phone, :pin, :pair, :blood, :allergy)'
+             VALUES (:fn, :ln, :email, :pass, :phone, :pin, :pair, :blood, :allergy)'
         );
         $stmt->execute([
             ':fn'     => $d['first_name'],
             ':ln'     => $d['last_name'],
+            ':email'  => $d['email']       ?? null,
+            ':pass'   => $d['password']    ?? null,
             ':phone'  => $d['phone']       ?? null,
             ':pin'    => $d['pin']         ?? null,
             ':pair'   => $d['pairing_code'],
@@ -46,6 +53,8 @@ class UserModel {
             'photo_url'  => 'user_PhotoURL',
             'blood_type' => 'user_BloodType',
             'allergies'  => 'user_Allergies',
+            'date_of_birth'  => 'user_DateOfBirth',
+            'medical_notes'  => 'user_MedicalNotes',
             'honey_drops'=> 'user_HoneyDrops'
         ];
 
@@ -64,6 +73,10 @@ class UserModel {
     public function touchActivity(int $id): void {
         $this->db->prepare('UPDATE tbl_user SET user_LastAppActivity = NOW() WHERE user_id = ?')
                  ->execute([$id]);
+    }
+    public function updatePassword(int $id, string $hash): bool {
+        return $this->db->prepare('UPDATE tbl_user SET user_PIN = ? WHERE user_id = ?')
+                        ->execute([$hash, $id]);
     }
     public function getLinkedElder(int $cmId): array|false {
         $stmt = $this->db->prepare(

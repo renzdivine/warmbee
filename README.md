@@ -1,7 +1,8 @@
 # WarmBee
 
-A dual-interface mobile health companion developed using PHP and MySQL.  
-This system addresses the growing challenge of remote eldercare by pairing an elder-accessible interface with a caregiver dashboard — keeping families connected, informed, and prepared.
+A medication management web app for elders and their family caregivers developed using PHP and MySQL.
+
+This system helps families take care of their elders by tracking medicine schedules, sending reminders, and providing an emergency SOS feature with GPS location sharing.
 
 ---
 
@@ -30,49 +31,55 @@ This system addresses the growing challenge of remote eldercare by pairing an el
 2. Copy the project folder into the `htdocs` folder and name it `BSIT2A_WarmBee`.
 3. Start Apache and MySQL in XAMPP.
 4. Open phpMyAdmin.
-5. Create a database named:
+5. Create a database named
 
 ```plaintext
 warmbee_db
 ```
 
-6. Open your browser and type this URL to automatically populate the database tables with demo data:
+6. Import the SQL file found in the `database` folder or open this URL to auto populate demo data
 
 ```plaintext
 http://localhost/BSIT2A_WarmBee/public/seed_demo.php
 ```
 
-7. Open your browser and type:
+7. Open your browser and go to
 
 ```plaintext
-http://localhost/BSIT2A_WarmBee
+http://localhost/BSIT2A_WarmBee/public
 ```
 
 ---
 
 # Usage
 
+## Demo Accounts
+
+See `demo_credentials.md` for full list of test accounts.
+
 ## How to Use
 
-1. Login using a manager account to view the Caregiver Dashboard.
-2. Navigate using the menu to manage medication schedules, appointments, and view dose logs.
-3. Login using an elder account pairing code and PIN in a separate browser or incognito window.
-4. From the elder interface, take scheduled medications and use the SOS button for emergencies.
-5. Logout after using the system.
+1. Open the app and create an account as Caregiver or Elder.
+2. As a Caregiver you can add medicines, set schedules, manage appointments, and monitor your elder.
+3. As an Elder you can view your medicines, take doses, and use the Emergency SOS button.
+4. Link accounts using the pairing code found in the Elder profile page.
+5. Both sides share the same data so changes reflect on both accounts.
+6. Logout after using the system.
 
 ---
 
 # Features
-- Dual-Interface System (Elder and Manager)
-- Large-Button, Accessibility-First Elder UI
-- Medication Reminders and Pill Photo Identification
-- Color-Coded Dose Consistency Calendar
-- Real-Time Emergency SOS with GPS Location
-- Daily Affirmation Messages
-- Account Linking via 8-Digit Pairing Code
-- Dose Consistency Monitoring and History
-- Full PHP Backend with MySQL Database Integration
-  
+- Two separate interfaces for Elder and Caregiver
+- Medicine schedule management with day of week selection
+- Medicine alarm with sound and vibration
+- Emergency SOS with 10 second countdown and GPS location
+- Calendar view with color coded dose history
+- Appointment management with reminders
+- Notification system for missed doses and low stock
+- Dark mode and font size settings
+- Profile with QR code for easy account linking
+- Responsive design that works on mobile and desktop
+
 
 # Folder Structure
 
@@ -83,12 +90,13 @@ BSIT2A_WarmBee/
 │   │── models/
 │   └── views/
 │── config/
-│   └── Database.php
+│── database/
 │── public/
 │   │── assets/
+│   │── index.php
 │   └── seed_demo.php
-│── .htaccess
-│── index.php
+│── vendor/
+│── composer.json
 │── README.md
 ```
 
@@ -98,7 +106,6 @@ BSIT2A_WarmBee/
 - HAYAG, ELISHA JESSEL P.
 - BAÑARES, IA KASSANDRA P.
 - DELA CRUZ, JHON ERICH
-- Group: git -p
 
 ---
 
