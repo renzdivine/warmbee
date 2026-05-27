@@ -32,7 +32,7 @@
       <div class="elder-page active">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
           <div style="font-family:'Nunito',sans-serif;font-size:1.5rem;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:8px;">
-            <svg class="icon icon-lg" style="color:var(--brand)"><use href="#icon-calendar"/></svg>
+            <svg class="icon icon-lg" style="color:var(--bee-d)"><use href="#icon-calendar"/></svg>
             Medicine Log
           </div>
           <div style="font-family:'Nunito',sans-serif;font-size:1rem;font-weight:800;color:var(--muted);"><?= date('F Y') ?></div>
@@ -64,8 +64,8 @@
           <div style="display:flex;align-items:center;gap:5px;font-family:'Nunito',sans-serif;font-size:0.8rem;font-weight:700;color:var(--muted);">
             <div style="width:10px;height:10px;border-radius:3px;background:var(--canvas-2);border:1.5px solid var(--rule);"></div> No Meds
           </div>
-          <div style="display:flex;align-items:center;gap:5px;font-family:'Nunito',sans-serif;font-size:0.8rem;font-weight:700;color:var(--brand);">
-            <div style="width:10px;height:10px;border-radius:3px;border:2.5px solid var(--brand);"></div> Today
+          <div style="display:flex;align-items:center;gap:5px;font-family:'Nunito',sans-serif;font-size:0.8rem;font-weight:700;color:var(--bee-d);">
+            <div style="width:10px;height:10px;border-radius:3px;border:2.5px solid var(--bee);"></div> Today
           </div>
         </div>
         <div class="e-card" style="padding:16px 12px;">
@@ -114,7 +114,7 @@
                     }
                 }
                 if ($isFuture) { $bg = 'transparent'; $color = 'var(--muted-2)'; $border = '1.5px solid var(--canvas-2)'; }
-                $todayStyle = $isToday ? 'box-shadow:0 0 0 2.5px var(--brand);' : '';
+                $todayStyle = $isToday ? 'box-shadow:0 0 0 2.5px var(--bee);' : '';
                 $cursor = (!$isFuture && !empty($dayLogs)) ? 'cursor:pointer;' : '';
                 $onclick = (!$isFuture && !empty($dayLogs)) ? "onclick=\"showDayDetails('{$d}')\"" : '';
             ?>
@@ -150,7 +150,7 @@
 </div>
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
 <?php require __DIR__ . '/../partials/logout_modal.php'; ?>
-<script src="assets/js/app.js?v=<?= time() ?>"></script>
+<script src="assets/js/app.js?v=<?= APP_VER ?>"></script>
 <script>
 const logsData = <?= json_encode($dates, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 window.logsDataGlobal = logsData;

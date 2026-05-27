@@ -247,7 +247,7 @@ $managerName = htmlspecialchars($manager['name'] ?? $_SESSION['user_name'] ?? 'M
 </div>
 
 <?php require __DIR__ . '/../partials/logout_modal.php'; ?>
-<script src="assets/js/app.js?v=<?= time() ?>"></script>
+<script src="assets/js/app.js?v=<?= APP_VER ?>"></script>
 <script>
 <?php
 $elderPhone   = htmlspecialchars($elder['phone']        ?? $elder['user_PhoneNumber'] ?? '—');
@@ -283,8 +283,6 @@ function openElderModal() {
 }
 function closeElderModal() { document.getElementById('elderInfoModal').style.display = 'none'; }
 document.getElementById('elderInfoModal').addEventListener('click', function(e) { if (e.target === this) closeElderModal(); });
-
-// Live activity refresh
 let lastActivityHash = '';
 function updateRecentActivity() {
   fetch('index.php?page=api&action=recent_activity')

@@ -7,13 +7,14 @@
       'calendar'      => ['icon' => 'icon-calendar',    'label' => 'Calendar'],
       'appointments'  => ['icon' => 'icon-stethoscope', 'label' => 'Appointments'],
       'notifications' => ['icon' => 'icon-bell',        'label' => 'Notifications'],
+      'settings'      => ['icon' => 'icon-settings',    'label' => 'Settings'],
     ];
     foreach ($navItems as $key => $item):
     ?>
     <a href="index.php?page=elder&tab=<?= $key ?>"
        class="e-nav-item <?= ($activeTab ?? '') === $key ? 'active' : '' ?>"
        style="text-decoration:none;">
-      <div class="e-nav-icon"><svg class="icon"><use href="#<?= $item['icon'] ?>"/></svg></div>
+      <div class="e-nav-icon"><svg class="icon icon-sm"><use href="#<?= $item['icon'] ?>"/></svg></div>
       <div class="e-nav-label"><?= $item['label'] ?></div>
     </a>
     <?php endforeach; ?>

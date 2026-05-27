@@ -176,7 +176,7 @@ $elderName   = htmlspecialchars($elderFull);
   <div class="modal">
     <div class="modal-header">
       <span class="modal-title">Add Appointment</span>
-      <button type="button" class="modal-close" onclick="document.getElementById('addApptModal').classList.add('hidden')">
+      <button type="button" class="modal-close" onclick="document.getElementById('addApptModal').classList.add('hidden')"><svg class="icon icon-sm"><use href="#icon-x"/></svg></button>
     </div>
     <form method="POST" action="index.php?page=manager&tab=appointments" data-guard>
       <input type="hidden" name="_action" value="add">
@@ -202,7 +202,7 @@ $elderName   = htmlspecialchars($elderFull);
   <div class="modal">
     <div class="modal-header">
       <span class="modal-title">Edit Appointment</span>
-      <button type="button" class="modal-close" onclick="document.getElementById('editApptModal').classList.add('hidden')">
+      <button type="button" class="modal-close" onclick="document.getElementById('editApptModal').classList.add('hidden')"><svg class="icon icon-sm"><use href="#icon-x"/></svg></button>
     </div>
     <form method="POST" action="index.php?page=manager&tab=appointments" data-guard>
       <input type="hidden" name="_action" value="edit">
@@ -227,7 +227,7 @@ $elderName   = htmlspecialchars($elderFull);
 
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
 <?php require __DIR__ . '/../partials/logout_modal.php'; ?>
-<script src="assets/js/app.js?v=<?= time() ?>"></script>
+<script src="assets/js/app.js?v=<?= APP_VER ?>"></script>
 <script>
 document.querySelectorAll('#addApptModal form, #editApptModal form').forEach(form => {
   form.addEventListener('submit', function() {

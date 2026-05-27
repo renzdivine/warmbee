@@ -44,6 +44,177 @@
     --r-pill: 99px;
 }
 
+
+html.dark {
+    --surface: #111111;
+    --canvas: #0A0A0A;
+    --canvas-2: #1A1A1A;
+    --rule: #2A2A2A;
+    --rule-2: #3A3A3A;
+    --ink: #F0F0F0;
+    --ink-2: #E0E0E0;
+    --ink-3: #CCCCCC;
+    --muted: #999999;
+    --muted-2: #666666;
+    --brand: #3DB8D4;
+    --brand-d: #2E9AB8;
+    --brand-dd: #5CCCE6;
+    --brand-l: #1A3040;
+    --brand-ll: #152530;
+    --brand-lll: #101D28;
+    --bee: #E8A820;
+    --bee-d: #D4A017;
+    --bee-dd: #F0B830;
+    --bee-l: #2A2200;
+    --bee-ll: #1F1A00;
+    --bee-lll: #151100;
+    --red: #E05555;
+    --red-l: #1A0000;
+    --amber: #E8A820;
+    --amber-l: #1F1A00;
+    --green: #30A870;
+    --green-l: #001A0E;
+    --blue: #5B9CF6;
+    --blue-l: #0A1A30;
+    --shadow-xs: 0 2px 8px rgba(0,0,0,0.4);
+    --shadow-sm: 0 4px 16px rgba(0,0,0,0.5);
+    --shadow-md: 0 12px 40px rgba(0,0,0,0.6);
+    --shadow-hover: 0 20px 40px rgba(0,0,0,0.5);
+}
+
+
+html.high-contrast {
+    --rule: #CBD5E1;
+    --rule-2: #94A3B8;
+}
+html.high-contrast .card,
+html.high-contrast .e-card,
+html.high-contrast .e-med-card,
+html.high-contrast .e-appt-item,
+html.high-contrast .modal {
+    border-width: 2px;
+}
+html.high-contrast .form-control {
+    border-width: 1.8px;
+}
+html.high-contrast.dark {
+    --rule: #444444;
+    --rule-2: #555555;
+}
+
+
+html.dark .mgr-nav-pill {
+    background: linear-gradient(135deg, rgba(46,154,184,0.15), rgba(46,154,184,0.06));
+    box-shadow: inset 0 0 0 1.5px var(--brand), 0 0 12px rgba(46,154,184,0.1);
+}
+html.dark .elder-nav-pill {
+    background: linear-gradient(135deg, rgba(212,160,23,0.15), rgba(212,160,23,0.06));
+    box-shadow: inset 0 0 0 1.5px var(--bee), 0 0 12px rgba(212,160,23,0.1);
+}
+html.dark .m-nav-item.active .m-nav-label {
+    color: #fff;
+}
+html.dark .e-nav-item.active .e-nav-label {
+    color: #fff;
+}
+
+
+html.dark [style*="background:#fff"][style*="border-radius:18px"],
+html.dark [style*="background:#fff"][style*="grid-template-columns:repeat(7"] {
+    background: var(--surface) !important;
+}
+html.dark [style*="background:#f8fafb"] {
+    background: var(--canvas-2) !important;
+}
+html.dark [style*="border-right:1px solid #f0f2f4"],
+html.dark [style*="border-bottom:1px solid #f0f2f4"] {
+    border-color: var(--rule) !important;
+}
+html.dark [style*="color:#1a2332"],
+html.dark [style*="color:#0e6b7a"] {
+    color: var(--ink) !important;
+}
+html.dark [style*="color:#c0c8d0"] {
+    color: var(--muted-2) !important;
+}
+html.dark [style*="color:#6b7280"] {
+    color: var(--muted) !important;
+}
+html.dark [style*="background:#fafbfc"] {
+    background: var(--canvas) !important;
+}
+
+html.dark [style*="background:'#f0fafa'"],
+html.dark [onmouseenter*="f0fafa"] {
+    --cal-hover: var(--canvas-2);
+}
+
+html.dark [style*="background:#fff"][style*="border-radius:20px"] {
+    background: var(--surface) !important;
+}
+
+
+html.dark .card {
+    background: var(--surface);
+    border-color: var(--rule);
+}
+html.dark .card-header {
+    background: var(--canvas-2);
+    border-color: var(--rule);
+}
+html.dark .elder-banner {
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+}
+html.dark .form-control {
+    background: var(--canvas);
+    border-color: var(--rule);
+    color: var(--ink);
+}
+html.dark .form-control::placeholder {
+    color: var(--muted-2);
+}
+html.dark .modal {
+    background: var(--surface);
+}
+html.dark .modal-header {
+    background: var(--canvas-2);
+    border-color: var(--rule);
+}
+html.dark .modal-footer {
+    border-color: var(--rule);
+}
+html.dark .table-wrap table {
+    background: var(--surface);
+}
+html.dark table thead {
+    background: var(--canvas-2);
+}
+html.dark table tbody tr {
+    border-color: var(--rule);
+}
+html.dark table tbody tr:hover {
+    background: var(--canvas-2);
+}
+html.dark .btn-ghost {
+    color: var(--ink);
+    border-color: var(--rule);
+}
+html.dark .alert {
+    background: var(--canvas-2);
+    border-color: var(--rule);
+}
+
+html.dark [style*="background:#fff;border:1.5px solid var(--rule)"] {
+    background: var(--surface) !important;
+}
+html.dark [style*="background:#fff;border-radius:16px"] {
+    background: var(--surface) !important;
+}
+
+html.dark [style*="background:#fff"][style*="box-shadow:var(--shadow-xs)"] {
+    background: var(--surface) !important;
+}
+
 *,
 *::before,
 *::after {
@@ -53,9 +224,10 @@
 }
 
 html {
-    font-size: 16px;
+    font-size: 13px;
     scroll-behavior: smooth;
-    overflow-x: hidden;
+    overflow: hidden;
+    height: 100%;
 }
 
 body {
@@ -63,9 +235,28 @@ body {
     background: var(--canvas);
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
-    min-height: 100vh;
-    overflow-x: hidden;
-    overflow-y: auto;
+    height: 100%;
+    overflow: hidden;
+}
+
+
+*::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+    background: var(--rule-2);
+    border-radius: 99px;
+}
+*::-webkit-scrollbar-thumb:hover {
+    background: var(--muted-2);
+}
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule-2) transparent;
 }
 
 .svg-defs {
@@ -108,6 +299,22 @@ body {
 .icon-fill {
     fill: currentColor;
     stroke: none;
+}
+
+
+:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
 }
 
 .h2 {
@@ -345,6 +552,11 @@ body {
 
 .form-control:focus {
     border-color: var(--brand);
+}
+
+.form-control::placeholder,
+.auth-input::placeholder {
+    color: #9CA3AF;
 }
 
 input.form-control[type="date"],
@@ -606,7 +818,7 @@ td {
     box-shadow: var(--shadow-sm);
 }
 
-/* Calendar Grid */
+
 .cal-grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
@@ -779,27 +991,12 @@ td {
     overflow-y: auto;
     flex: 1;
     background: var(--surface);
-    /* Custom scrollbar */
+    
     scrollbar-width: thin;
     scrollbar-color: var(--rule-2) transparent;
 }
 
-.modal-body::-webkit-scrollbar {
-    width: 5px;
-}
 
-.modal-body::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.modal-body::-webkit-scrollbar-thumb {
-    background: var(--rule-2);
-    border-radius: 99px;
-}
-
-.modal-body::-webkit-scrollbar-thumb:hover {
-    background: var(--muted-2);
-}
 
 .modal-footer {
     padding: 14px 20px;
@@ -842,18 +1039,39 @@ td {
     bottom: 28px;
     left: 50%;
     transform: translateX(-50%) translateY(100px);
-    background: #1A2332;
-    color: #fff;
-    border-radius: var(--r-pill);
-    padding: 16px 24px;
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: var(--r-lg);
+    padding: 14px 20px;
     display: flex;
     align-items: center;
     gap: 12px;
     z-index: 9000;
     transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
     white-space: nowrap;
     max-width: 90vw;
+    border: 1.5px solid var(--rule);
+}
+
+#toast.toast-success {
+    border-color: var(--green);
+    background: var(--green-l);
+}
+
+#toast.toast-error {
+    border-color: var(--red);
+    background: var(--red-l);
+}
+
+#toast.toast-warn {
+    border-color: var(--amber);
+    background: var(--amber-l);
+}
+
+#toast.toast-info {
+    border-color: var(--brand);
+    background: var(--brand-lll);
 }
 
 #toast.show {
@@ -861,9 +1079,9 @@ td {
 }
 
 #toastMsg {
-    font-size: 0.95rem;
+    font-size: 0.88rem;
     font-weight: 700;
-    font-family: 'Nunito', sans-serif;
+    color: var(--ink);
 }
 
 @keyframes slideUpFade {
@@ -877,7 +1095,7 @@ td {
     }
 }
 
-/* Lightbox */
+
 #lightbox {
     position: fixed;
     inset: 0;
@@ -1018,7 +1236,7 @@ td {
 
 
 
-/* Day Picker */
+
 .day-picker {
     display: flex;
     gap: 4px;
@@ -1053,17 +1271,17 @@ td {
     color: #fff;
 }
 
-/* Suppress transition on initial load to prevent flash */
+
 .no-transition, .no-transition * {
     transition: none !important;
 }
 
-/* Page entry animation removed */
+
 .elder-page.active, .page.active {
     opacity: 1;
 }
 
-/* ── Global custom scrollbars ─────────────────────────────── */
+
 * {
     scrollbar-width: thin;
     scrollbar-color: var(--rule-2) transparent;

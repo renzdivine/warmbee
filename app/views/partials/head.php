@@ -2,29 +2,37 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title><?= htmlspecialchars($pageTitle ?? 'WarmBee') ?> - WarmBee</title>
   <meta name="description" content="WarmBee connects family caregivers with elders, ensuring medicines are taken on time.">
   <link rel="icon" type="image/png" href="assets/images/logo/final_logo_round.png">
-  <link rel="stylesheet" href="assets/css/style.css?v=<?= time() ?>">
-  <link rel="stylesheet" href="assets/css/splash.css">
-  <link rel="stylesheet" href="assets/css/welcome.css">
-  <link rel="stylesheet" href="assets/css/auth.css">
-  <link rel="stylesheet" href="assets/css/manager.css">
-  <link rel="stylesheet" href="assets/css/elder.css">
-  <link rel="stylesheet" href="assets/css/alarm.css">
-  <link rel="stylesheet" href="assets/css/responsive.css?v=<?= time() ?>">
+  <?php if (!defined('APP_VER')) define('APP_VER', '2.1.0'); ?>
+  <link rel="stylesheet" href="assets/css/style.css?v=<?= APP_VER ?>">
+  <link rel="stylesheet" href="assets/css/splash.css?v=<?= APP_VER ?>">
+  <link rel="stylesheet" href="assets/css/welcome.css?v=<?= APP_VER ?>">
+  <link rel="stylesheet" href="assets/css/auth.css?v=<?= APP_VER ?>">
+  <link rel="stylesheet" href="assets/css/manager.css?v=<?= APP_VER ?>">
+  <link rel="stylesheet" href="assets/css/elder.css?v=<?= APP_VER ?>">
+  <link rel="stylesheet" href="assets/css/alarm.css?v=<?= APP_VER ?>">
+  <link rel="stylesheet" href="assets/css/responsive.css?v=<?= APP_VER ?>">
   <style id="nav-pre-style">
-    /* Suppress sidenav WIDTH transition on initial load only */
+    
     .mgr-sidenav, .elder-sidenav { transition: none !important; }
     html.mgr-pre-collapsed .mgr-sidenav { width: 76px; }
     html.eld-pre-collapsed .elder-sidenav { width: 76px; }
   </style>
   <script>
     (function() {
+      if (localStorage.getItem('warmbee_dark') === '1')
+        document.documentElement.classList.add('dark');
+      if (localStorage.getItem('warmbee_contrast') === '1')
+        document.documentElement.classList.add('high-contrast');
+      var fs = localStorage.getItem('warmbee_font_scale');
+      var sizes = ['11px','12px','13px','14px','15px'];
+      if (fs && sizes[fs-1]) document.documentElement.style.fontSize = sizes[fs-1];
       if (window.innerWidth > 900) {
         if (localStorage.getItem('mgrNavCollapsed') === '1')
           document.documentElement.classList.add('mgr-pre-collapsed');
@@ -35,3 +43,32 @@
   </script>
 </head>
 <body>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var token = '<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>';
+  document.querySelectorAll('form').forEach(function(form) {
+    if (!form.querySelector('input[name="_csrf"]')) {
+      var input = document.createElement('input');
+      input.type = 'hidden'; input.name = '_csrf'; input.value = token;
+      form.appendChild(input);
+    }
+  });
+  var observer = new MutationObserver(function(mutations) {
+    mutations.forEach(function(m) {
+      m.addedNodes.forEach(function(node) {
+        if (node.nodeType === 1) {
+          var forms = node.tagName === 'FORM' ? [node] : (node.querySelectorAll ? node.querySelectorAll('form') : []);
+          forms.forEach(function(f) {
+            if (!f.querySelector('input[name="_csrf"]')) {
+              var i = document.createElement('input');
+              i.type = 'hidden'; i.name = '_csrf'; i.value = token;
+              f.appendChild(i);
+            }
+          });
+        }
+      });
+    });
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+});
+</script>

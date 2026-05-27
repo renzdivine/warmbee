@@ -12,24 +12,31 @@ class AuthController {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') { $this->redirect('welcome'); return; }
         $email    = trim($_POST['email']    ?? '');
         $password = trim($_POST['password'] ?? '');
-        $role     = trim($_POST['role']     ?? 'manager');
         if (empty($email) || empty($password)) {
-            $_SESSION['flash'] = ['type' => 'error', 'msg' => 'All fields are required.', 'tab' => 'signin', 'email' => $email, 'login_role' => $role];
+            $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Email and password are required.', 'tab' => 'signin', 'email' => $email];
             $this->redirect('welcome');
             return;
         }
-        if ($role === 'manager') {
-            $mgr = $this->cms->findByEmail($email);
-            if (!$mgr) { $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Manager account not found.', 'tab' => 'signin', 'email' => $email, 'login_role' => 'manager']; $this->redirect('welcome'); return; }
-            if (!password_verify($password, $mgr['cm_Password'] ?? '')) { $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Incorrect password.', 'tab' => 'signin', 'email' => $email, 'login_role' => 'manager']; $this->redirect('welcome'); return; }
-            if (!empty($mgr['cm_2fa_enabled'])) { session_unset(); session_regenerate_id(true); $_SESSION['2fa_pending_cm_id'] = (int) $mgr['cm_id']; $this->redirect('2fa'); return; }
+        $mgr = $this->cms->findByEmail($email);
+        if ($mgr) {
+            if (!password_verify($password, $mgr['cm_Password'] ?? '')) {
+                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Incorrect password.', 'tab' => 'signin', 'email' => $email];
+                $this->redirect('welcome'); return;
+            }
+            if (!empty($mgr['cm_2fa_enabled'])) {
+                session_unset(); session_regenerate_id(true);
+                $_SESSION['2fa_pending_cm_id'] = (int) $mgr['cm_id'];
+                $this->redirect('2fa'); return;
+            }
             $this->completeMgrLogin($mgr);
-        } else {
-            $user = $this->users->findByPairingCode($email);
-            if (!$user) { $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Elder pairing code not found. Check your code and try again.', 'tab' => 'signin', 'email' => $email, 'login_role' => 'elder']; $this->redirect('welcome'); return; }
-            $savedPin = $user['user_PIN'] ?? '';
-            $isPinValid = password_verify($password, $savedPin) || (!$savedPin && $password === '1234');
-            if (!$isPinValid) { $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Incorrect 4-digit PIN.', 'tab' => 'signin', 'email' => $email, 'login_role' => 'elder']; $this->redirect('welcome'); return; }
+            return;
+        }
+        $user = $this->users->findByEmail($email);
+        if ($user) {
+            if (!password_verify($password, $user['user_Password'] ?? '')) {
+                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Incorrect password.', 'tab' => 'signin', 'email' => $email];
+                $this->redirect('welcome'); return;
+            }
             session_unset(); session_regenerate_id(true);
             $_SESSION['user_id']   = $user['user_id'];
             $_SESSION['user_name'] = $user['user_FirstName'] . ' ' . $user['user_LastName'];
@@ -37,16 +44,19 @@ class AuthController {
             $linkedCmId = $this->cms->getLinkedManagerId($user['user_id']);
             if ($linkedCmId) {
                 $_SESSION['cm_id'] = $linkedCmId;
-                $mgr = $this->cms->findById($linkedCmId);
-                if ($mgr) {
+                $mgr2 = $this->cms->findById($linkedCmId);
+                if ($mgr2) {
                     $elderFullName = trim($user['user_FirstName'] . ' ' . $user['user_LastName']);
-                    $mgrFullName   = trim(($mgr['cm_FirstName'] ?? '') . ' ' . ($mgr['cm_LastName'] ?? ''));
+                    $mgrFullName   = trim(($mgr2['cm_FirstName'] ?? '') . ' ' . ($mgr2['cm_LastName'] ?? ''));
                     if ($elderFullName === $mgrFullName) { $_SESSION['independent'] = true; }
                 }
             }
             $this->users->touchActivity($user['user_id']);
             $this->redirect('elder');
+            return;
         }
+        $_SESSION['flash'] = ['type' => 'error', 'msg' => 'No account found with that email.', 'tab' => 'signin', 'email' => $email];
+        $this->redirect('welcome');
     }
     private function completeMgrLogin(array $mgr): void {
         session_unset(); session_regenerate_id(true);
@@ -123,55 +133,41 @@ class AuthController {
         } else {
             $firstName = ucwords(strtolower(trim($_POST['first_name'] ?? '')));
             $lastName  = ucwords(strtolower(trim($_POST['last_name']  ?? '')));
+            $email     = trim($_POST['email'] ?? '');
+            $password  = trim($_POST['password'] ?? '');
             $phone     = trim($_POST['phone'] ?? '');
             $blood     = trim($_POST['blood_type'] ?? '');
-            $pin       = trim($_POST['pin'] ?? '1234');
-            if (empty($firstName) || empty($lastName)) {
-                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'First Name and Last Name are required.', 'tab' => 'signup'];
+            if (empty($firstName) || empty($lastName) || empty($email) || empty($password)) {
+                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'First Name, Last Name, Email, and Password are required.', 'tab' => 'signup'];
                 $this->redirect('welcome');
                 return;
             }
-            if (!preg_match('/^\d{4}$/', $pin)) {
-                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'PIN must be exactly 4 digits.', 'tab' => 'signup'];
+            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Please enter a valid email address.', 'tab' => 'signup'];
+                $this->redirect('welcome');
+                return;
+            }
+            if (strlen($password) < 8) {
+                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Password must be at least 8 characters.', 'tab' => 'signup'];
+                $this->redirect('welcome');
+                return;
+            }
+            if ($this->users->findByEmail($email) || $this->cms->findByEmail($email)) {
+                $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Email already registered.', 'tab' => 'signup'];
                 $this->redirect('welcome');
                 return;
             }
             $code = 'WB-' . strtoupper(substr(md5(uniqid()), 0, 6));
-            $userId = $this->users->create([ 'first_name' => $firstName, 'last_name' => $lastName, 'phone' => $phone, 'pin' => password_hash($pin, PASSWORD_DEFAULT), 'pairing_code' => $code, 'blood_type' => $blood, ]);
-            $isIndependent = isset($_POST['independent_elder']);
-            if ($isIndependent) {
-                $indEmail = trim($_POST['independent_email'] ?? '');
-                $indPass  = trim($_POST['independent_password'] ?? '');
-                if (empty($indEmail) || empty($indPass)) {
-                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Independent caregiver Email and Password are required.', 'tab' => 'signup'];
-                    $this->redirect('welcome');
-                    return;
-                }
-                if (!filter_var($indEmail, FILTER_VALIDATE_EMAIL)) {
-                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Please enter a valid caregiver email address.', 'tab' => 'signup'];
-                    $this->redirect('welcome');
-                    return;
-                }
-                if (strlen($indPass) < 8) {
-                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Caregiver password must be at least 8 characters.', 'tab' => 'signup'];
-                    $this->redirect('welcome');
-                    return;
-                }
-                if ($this->cms->findByEmail($indEmail)) {
-                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Caregiver email already registered.', 'tab' => 'signup'];
-                    $this->redirect('welcome');
-                    return;
-                }
-                $cmId = $this->cms->create([ 'first_name' => $firstName, 'last_name' => $lastName, 'email' => $indEmail, 'password' => password_hash($indPass, PASSWORD_DEFAULT), 'phone' => $phone, ]);
-                $this->cms->linkElder($cmId, $userId);
-                session_unset(); session_regenerate_id(true);
-                $_SESSION['user_id']      = $userId;
-                $_SESSION['cm_id']        = $cmId;
-                $_SESSION['user_name']    = trim("{$firstName} {$lastName}");
-                $_SESSION['user_role']    = 'elder';
-                $_SESSION['independent']  = true;
-                $this->redirect('elder'); return;
-            }
+            $userId = $this->users->create([
+                'first_name'   => $firstName,
+                'last_name'    => $lastName,
+                'email'        => $email,
+                'password'     => password_hash($password, PASSWORD_DEFAULT),
+                'phone'        => $phone,
+                'pin'          => null,
+                'pairing_code' => $code,
+                'blood_type'   => $blood,
+            ]);
             session_unset(); session_regenerate_id(true);
             $_SESSION['user_id']   = $userId;
             $_SESSION['user_name'] = trim("{$firstName} {$lastName}");

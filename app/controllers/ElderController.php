@@ -49,6 +49,8 @@ class ElderController {
             'pairing_code' => $raw['user_PairingCode'] ?? $raw['pairing_code'] ?? '',
             'blood_type'   => $raw['user_BloodType']   ?? $raw['blood_type']   ?? '',
             'allergies'    => $raw['user_Allergies']   ?? $raw['allergies']    ?? '',
+            'date_of_birth'=> $raw['user_DateOfBirth'] ?? $raw['date_of_birth'] ?? '',
+            'medical_notes'=> $raw['user_MedicalNotes']?? $raw['medical_notes'] ?? '',
             'photo_url'    => $raw['user_PhotoURL']    ?? $raw['photo_url']    ?? '',
             'honey_drops'  => (int)($raw['user_HoneyDrops'] ?? $raw['honey_drops'] ?? 0),
         ]);
@@ -141,7 +143,6 @@ class ElderController {
                 $firstDose = false;
                 if ($status !== 'taken') {
                     $this->doseLogs->markTaken($dlId);
-                    // Decrement stock by 1 for the medicine linked to this dose log
                     $medRow = Database::getInstance()->prepare(
                         'SELECT m.mdn_id, m.mdn_StockCount
                          FROM tbl_doselog dl
@@ -257,16 +258,12 @@ class ElderController {
         $lon = $_POST['lon'] ?? null;
         $latVal = ($lat !== null && $lat !== '') ? (float)$lat : null;
         $lonVal = ($lon !== null && $lon !== '') ? (float)$lon : null;
-
-        // If coords are provided, try to update the latest SOS record first
-        // (second call after location is obtained)
         if ($latVal !== null && $lonVal !== null) {
             $latest = $this->alerts->getLatestSos($this->userId);
             if ($latest && empty($latest['sos_CancelledAt'])
                 && empty($latest['sos_GpsLatitude'])
                 && strtotime($latest['sos_TriggeredAt']) >= time() - 30
             ) {
-                // Update existing SOS with location instead of creating a duplicate
                 $this->alerts->updateSosLocation((int)$latest['sos_id'], $latVal, $lonVal);
                 if (isset($_POST['ajax'])) {
                     header('Content-Type: application/json');
@@ -309,10 +306,12 @@ class ElderController {
             $action = $_POST['_action'] ?? '';
             $photoUrl = null;
             if (isset($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK) {
-                $ext = pathinfo($_FILES['photo']['name'], PATHINFO_EXTENSION);
-                $filename = uniqid('med_') . '.' . $ext;
-                $target = __DIR__ . '/../../public/assets/images/' . $filename;
-                if (move_uploaded_file($_FILES['photo']['tmp_name'], $target)) { $photoUrl = 'assets/images/' . $filename; }
+                $ext = validate_image_upload($_FILES['photo']);
+                if ($ext) {
+                    $filename = uniqid('med_') . '.' . $ext;
+                    $target = __DIR__ . '/../../public/assets/images/' . $filename;
+                    if (move_uploaded_file($_FILES['photo']['tmp_name'], $target)) { $photoUrl = 'assets/images/' . $filename; }
+                }
             }
             if ($action === 'add_med') {
                 $name   = ucwords(strtolower(trim($_POST['name'] ?? '')));
@@ -477,27 +476,38 @@ class ElderController {
     public function notifications(): void {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $action = $_POST['_action'] ?? '';
+            $redirect = $_POST['_redirect'] ?? '';
             if ($action === 'clear_all') {
                 $this->alerts->deleteAllByUser($this->userId);
+                $_SESSION['dismissed_low_stock'] = [];
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'All notifications cleared.'];
             } else {
-                $id = (int) ($_POST['alert_id'] ?? 0);
+                $id = $_POST['alert_id'] ?? '';
                 $type = $_POST['type'] ?? '';
-                if ($id) {
+                if ($id && strpos($id, 'ls_') === 0) {
+                    $medId = (int)substr($id, 3);
+                    $_SESSION['dismissed_low_stock'][$medId] = true;
+                } elseif ((int)$id > 0) {
                     if ($type === 'message') {
-                        $this->messages->markRead($id);
+                        $this->messages->markRead((int)$id);
                     } else {
-                        $this->alerts->acknowledgeMissed($id);
+                        $this->alerts->acknowledgeMissed((int)$id);
                     }
                 } else {
                     $this->alerts->acknowledgeAllMissed($this->userId);
                     $this->messages->markAllRead($this->userId);
+                    foreach ($this->medicines->getLowStock($this->userId) as $m) {
+                        $_SESSION['dismissed_low_stock'][(int)($m['mdn_id'] ?? 0)] = true;
+                    }
                 }
+            }
+            if ($redirect && strpos($redirect, 'index.php') === 0) {
+                header("Location: {$redirect}");
+                exit;
             }
             $this->redirectTab('notifications');
             return;
         }
-        // Taken doses for confirmation notifications (last 30 days)
         $takenToday = $this->doseLogs->getTakenDoses($this->userId, 30);
         $data = [
             'elder'          => $this->elder,
@@ -538,34 +548,41 @@ class ElderController {
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Profile photo removed.'];
             } elseif ($action === 'update_photo') {
                 if (isset($_FILES['profile_photo']) && $_FILES['profile_photo']['error'] === UPLOAD_ERR_OK) {
-                    $base64 = $this->resizeAndEncodeImage($_FILES['profile_photo']['tmp_name'], 400);
-                    if ($base64) {
-                        $this->users->update($this->userId, ['photo_url' => $base64]);
-                        $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Profile photo updated!'];
-                    } else { $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Failed to process image.']; }
+                    if (validate_image_upload($_FILES['profile_photo'])) {
+                        $base64 = $this->resizeAndEncodeImage($_FILES['profile_photo']['tmp_name'], 400);
+                        if ($base64) {
+                            $this->users->update($this->userId, ['photo_url' => $base64]);
+                            $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Profile photo updated!'];
+                        } else { $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Failed to process image.']; }
+                    } else { $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Invalid image file. Use JPG, PNG, GIF, or WebP.']; }
                 }
             } elseif ($action === 'update_info') {
-                $firstName = ucwords(strtolower(trim($_POST['first_name'] ?? '')));
-                $lastName  = ucwords(strtolower(trim($_POST['last_name']  ?? '')));
-                $phone     = trim($_POST['phone']      ?? '');
-                $bloodType = trim($_POST['blood_type'] ?? '');
-                $allergies = trim($_POST['allergies']  ?? '');
+                $firstName    = ucwords(strtolower(trim($_POST['first_name'] ?? '')));
+                $lastName     = ucwords(strtolower(trim($_POST['last_name']  ?? '')));
+                $phone        = trim($_POST['phone']          ?? '');
+                $bloodType    = trim($_POST['blood_type']     ?? '');
+                $allergies    = trim($_POST['allergies']      ?? '');
+                $dateOfBirth  = trim($_POST['date_of_birth']  ?? '');
+                $medicalNotes = trim($_POST['medical_notes']  ?? '');
                 if (empty($firstName) || empty($lastName) || empty($phone)) {
                     $_SESSION['flash'] = ['type' => 'error', 'msg' => 'First Name, Last Name, and Phone Number are required.'];
                     $this->redirectTab('profile');
                     return;
                 }
-                // Handle photo upload if included
                 if (isset($_FILES['profile_photo']) && $_FILES['profile_photo']['error'] === UPLOAD_ERR_OK) {
-                    $base64 = $this->resizeAndEncodeImage($_FILES['profile_photo']['tmp_name'], 400);
-                    if ($base64) $this->users->update($this->userId, ['photo_url' => $base64]);
+                    if (validate_image_upload($_FILES['profile_photo'])) {
+                        $base64 = $this->resizeAndEncodeImage($_FILES['profile_photo']['tmp_name'], 400);
+                        if ($base64) $this->users->update($this->userId, ['photo_url' => $base64]);
+                    }
                 }
                 $this->users->update($this->userId, [
-                    'first_name' => $firstName,
-                    'last_name'  => $lastName,
-                    'phone'      => $phone,
-                    'blood_type' => $bloodType,
-                    'allergies'  => $allergies,
+                    'first_name'    => $firstName,
+                    'last_name'     => $lastName,
+                    'phone'         => $phone,
+                    'blood_type'    => $bloodType,
+                    'allergies'     => $allergies,
+                    'date_of_birth' => $dateOfBirth ?: null,
+                    'medical_notes' => $medicalNotes,
                 ]);
                 $_SESSION['user_name'] = trim($firstName . ' ' . $lastName);
                 $_SESSION['flash']     = ['type' => 'success', 'msg' => 'Profile updated!'];
@@ -581,6 +598,37 @@ class ElderController {
             'tab'             => 'profile',
         ];
         $this->render('elder/profile', $data);
+    }
+    public function settings(): void {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $action = $_POST['_action'] ?? '';
+            if ($action === 'change_password') {
+                $raw     = $this->users->findById($this->userId);
+                $current = trim($_POST['current_password'] ?? '');
+                $newPw   = trim($_POST['new_password']     ?? '');
+                $confirm = trim($_POST['confirm_password'] ?? '');
+                $hash    = $raw['user_PIN'] ?? '';
+                if (!password_verify($current, $hash)) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Current password is incorrect.'];
+                } elseif (strlen($newPw) < 4) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'New password must be at least 4 characters.'];
+                } elseif ($newPw !== $confirm) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Passwords do not match.'];
+                } else {
+                    $this->users->updatePassword($this->userId, password_hash($newPw, PASSWORD_DEFAULT));
+                    $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Password updated successfully.'];
+                }
+                $this->redirectTab('settings');
+                return;
+            }
+            $this->redirectTab('settings');
+            return;
+        }
+        $data = [
+            'elder' => $this->elder,
+            'tab'   => 'settings',
+        ];
+        $this->render('elder/settings', $data);
     }
     private function calculateStreak(): int {
         $streak = 0;

@@ -1,16 +1,22 @@
 <?php
 date_default_timezone_set('Asia/Manila');
 session_start();
-// On Hostinger: public_html is the web root, project files sit one level up at account root
-// dirname(__DIR__) from public_html = /home/u536627044 (account root) ✓
-define('BASE_PATH', '/home/u536627044/domains/bsit2a.com');
-require_once BASE_PATH . '/config/database.php';
+define('BASE_PATH', dirname(__DIR__));
+require_once BASE_PATH . '/config/Database.php';
 require_once BASE_PATH . '/vendor/autoload.php';
 $page   = $_GET['page']   ?? 'welcome';
 $tab    = $_GET['tab']    ?? null;
 $action = $_GET['action'] ?? 'index';
 $isLoggedIn = isset($_SESSION['user_role']);
 $userRole   = $_SESSION['user_role'] ?? null;
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $page !== 'api') {
+    if (!csrf_verify()) {
+        $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Session expired. Please try again.'];
+        header('Location: ' . $_SERVER['REQUEST_URI']);
+        exit;
+    }
+}
+
 if (!$isLoggedIn && !in_array($page, ['welcome', 'auth', '2fa', 'forgot', 'medical_id', 'api'])) {
     header('Location: index.php?page=welcome');
     exit;
@@ -32,7 +38,6 @@ match ($page) {
         };
     })(),
     'manager' => (function () use ($tab) {
-        // Allow access if user has cm_id (auto-switch role if needed)
         if (($_SESSION['user_role'] ?? '') !== 'manager') {
             if (!empty($_SESSION['cm_id'])) {
                 $_SESSION['user_role'] = 'manager';
@@ -51,6 +56,7 @@ match ($page) {
             'calendar'     => $ctrl->calendar(),
             'messages'     => $ctrl->messages(),
             'profile'      => $ctrl->profile(),
+            'settings'     => $ctrl->settings(),
             default        => $ctrl->dashboard(),
         };
     })(),
@@ -152,15 +158,15 @@ match ($page) {
             $selectedElderId = (int) ($_SESSION['mgr_selected_elder_id'] ?? 0);
             if (!$selectedElderId && !empty($elders)) { $selectedElderId = (int) $elders[0]['user_id']; }
             $count = 0;
-            // 2FA unprotected
             $mgr = $cms->findById($cmId);
             if (empty($mgr['cm_2fa_enabled'])) $count++;
             if ($selectedElderId) {
-                // Unacknowledged missed doses
                 $count += $alerts->countUnacknowledgedMissed($selectedElderId);
-                // Low stock
-                $count += count($meds->getLowStock($selectedElderId));
-                // Upcoming appointments within 3 days
+                $lowStockMeds = $meds->getLowStock($selectedElderId);
+                foreach ($lowStockMeds as $lm) {
+                    $lmId = (int)($lm['mdn_id'] ?? 0);
+                    if (empty($_SESSION['dismissed_low_stock_mgr'][$lmId])) $count++;
+                }
                 $upcoming = $appts->getUpcoming($selectedElderId);
                 foreach ($upcoming as $a) {
                     $diff = (int)((strtotime($a['apm_DateTime']) - strtotime('today')) / 86400);
@@ -188,7 +194,7 @@ match ($page) {
             if ($dismissed && $showingId > 0) {
                 $_SESSION['sos_dismissed_ids'][$showingId] = true;
                 unset($_SESSION['sos_showing_id']);
-                echo json_encode(['sos' => false]); exit;
+                echo json_encode(['sos' => false, 'all_active_sos' => []]); exit;
             }
 
             $selectedElderId = (int) ($_SESSION['mgr_selected_elder_id'] ?? 0);
@@ -196,6 +202,7 @@ match ($page) {
 
             $allSos = [];
             $allActiveSosElders = [];
+            $dismissedIds = $_SESSION['sos_dismissed_ids'] ?? [];
             foreach ($elders as $elder) {
                 $elderId = (int) $elder['user_id'];
                 $latestSos = $alerts->getLatestSos($elderId);
@@ -203,7 +210,7 @@ match ($page) {
                     $latestSos['elder_name'] = trim(($elder['user_FirstName'] ?? '') . ' ' . ($elder['user_LastName'] ?? ''));
                     $latestSos['elder_id'] = $elderId;
                     $allSos[] = $latestSos;
-                    if (empty($latestSos['sos_CancelledAt'])) {
+                    if (empty($latestSos['sos_CancelledAt']) && empty($dismissedIds[(int)$latestSos['sos_id']])) {
                         $allActiveSosElders[] = $elderId;
                     }
                 }
@@ -281,7 +288,6 @@ match ($page) {
         exit;
     })(),
     'elder' => (function () use ($tab, $action) {
-        // Allow access if user has user_id (auto-switch role if needed)
         if (($_SESSION['user_role'] ?? '') !== 'elder') {
             if (!empty($_SESSION['user_id'])) {
                 $_SESSION['user_role'] = 'elder';
@@ -313,6 +319,7 @@ match ($page) {
             'calendar'      => $ctrl->calendar(),
             'notifications' => $ctrl->notifications(),
             'profile'       => $ctrl->profile(),
+            'settings'      => $ctrl->settings(),
             default         => $ctrl->home(),
         };
     })(),
@@ -335,7 +342,6 @@ match ($page) {
         };
     })(),
     'medical_id' => (function () {
-        // Public QR Medical ID — no login required
         $code = strtoupper(trim($_GET['code'] ?? ''));
         require_once BASE_PATH . '/app/models/UserModel.php';
         require_once BASE_PATH . '/app/models/EmergencyContactModel.php';

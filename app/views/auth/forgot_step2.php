@@ -48,7 +48,7 @@ body { background: linear-gradient(145deg, #0F2235 0%, #1A3A55 40%, #0D2840 100%
     </div>
   </div>
 </div>
-<script src="assets/js/app.js?v=<?= time() ?>"></script>
+<script src="assets/js/app.js?v=<?= APP_VER ?>"></script>
 <script>
 const otpInput = document.getElementById('forgotOtp');
 if (otpInput) {
