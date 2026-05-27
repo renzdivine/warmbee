@@ -2,7 +2,7 @@
 date_default_timezone_set('Asia/Manila');
 session_start();
 define('BASE_PATH', dirname(__DIR__));
-require_once BASE_PATH . '/config/Database.php';
+require_once BASE_PATH . '/config/database.php';
 require_once BASE_PATH . '/vendor/autoload.php';
 $page   = $_GET['page']   ?? 'welcome';
 $tab    = $_GET['tab']    ?? null;
