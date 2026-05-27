@@ -1,9 +1,4 @@
 <?php
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-?>
-
-<?php
 date_default_timezone_set('Asia/Manila');
 session_start();
 // On Hostinger: public_html is the web root, project files sit one level up at account root
@@ -61,6 +56,7 @@ match ($page) {
     })(),
     'api' => (function () use ($action) {
         if ($action === 'qr') {
+            ob_clean();
             $code = strtoupper(trim($_GET['code'] ?? ''));
             if (!$code) { http_response_code(400); exit; }
             $scheme  = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
