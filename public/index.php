@@ -1,8 +1,15 @@
 <?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+?>
+
+<?php
 date_default_timezone_set('Asia/Manila');
 session_start();
-define('BASE_PATH', dirname(__DIR__));
-require_once BASE_PATH . '/config/Database.php';
+// On Hostinger: public_html is the web root, project files sit one level up at account root
+// dirname(__DIR__) from public_html = /home/u536627044 (account root) ✓
+define('BASE_PATH', '/home/u536627044/domains/bsit2a.com');
+require_once BASE_PATH . '/config/database.php';
 require_once BASE_PATH . '/vendor/autoload.php';
 $page   = $_GET['page']   ?? 'welcome';
 $tab    = $_GET['tab']    ?? null;
