@@ -28,12 +28,6 @@ $elderName   = htmlspecialchars($elderFull);
           <div class="small text-muted"><?= count($medicines) ?> Medicine<?= count($medicines) !== 1 ? 's' : '' ?></div>
           <button class="btn btn-brand" onclick="document.getElementById('addMedModal').classList.remove('hidden')"><svg class="icon icon-sm"><use href="#icon-plus"/></svg> Add Medicine</button>
         </div>
-        <?php if (!empty($low_stock)): foreach ($low_stock as $ls): ?>
-        <div class="alert alert-warn mb-14">
-          <svg class="icon icon-sm" style="flex-shrink:0;margin-top:2px;"><use href="#icon-alert-triangle"/></svg>
-          <div><strong><?= htmlspecialchars($ls['mdn_Name']) ?> <?= htmlspecialchars($ls['mdn_Dosage']) ?></strong> is critically low — only <strong><?= (int)$ls['mdn_StockCount'] ?></strong> remaining.</div>
-        </div>
-        <?php endforeach; endif; ?>
         <?php if (empty($medicines)): ?>
           <div class="card card-p" style="text-align:center;padding:48px;">
             <svg class="icon icon-xl" style="color:var(--muted);margin-bottom:12px;"><use href="#icon-pill"/></svg>
@@ -166,24 +160,22 @@ $elderName   = htmlspecialchars($elderFull);
       </div>
       <div class="modal-body">
 
-        <!-- Photo upload — centered, prominent -->
-        <div class="form-group" style="text-align:center;">
-          <label class="form-label">Photo</label>
-          <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
-            <div style="position:relative;width:72px;height:72px;">
-              <img id="addMedPhotoPreview" src="" style="width:72px;height:72px;border-radius:14px;object-fit:cover;display:none;border:2px solid var(--brand-l);">
-              <div id="addMedPhotoPlaceholder" style="width:72px;height:72px;border-radius:14px;background:var(--canvas-2);display:flex;align-items:center;justify-content:center;color:var(--muted);border:2px dashed var(--rule-2);">
-                <svg class="icon icon-lg"><use href="#icon-pill"/></svg>
-              </div>
-            </div>
-            <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
-              Choose Photo
-              <input type="file" name="photo" accept="image/*" id="addMedPhotoInput" style="display:none;">
+        <!-- Photo upload -->
+        <div class="form-group">
+          <label class="form-label">Pill Photo</label>
+          <div style="position:relative;">
+            <img id="addMedPhotoPreview" src="" style="width:100%;height:100px;border-radius:14px;object-fit:cover;display:none;border:2px solid var(--brand-l);cursor:pointer;" onclick="document.getElementById('addMedPhotoInput').click()">
+            <label id="addMedPhotoPlaceholder" style="width:100%;height:100px;border-radius:14px;background:var(--canvas-2);display:flex;align-items:center;justify-content:center;color:var(--muted);border:2px dashed var(--rule-2);cursor:pointer;" for="addMedPhotoInput">
+              <svg class="icon" style="width:28px;height:28px;"><use href="#icon-camera"/></svg>
             </label>
+            <button type="button" id="addMedPhotoRemoveBtn" style="display:none;position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;border:2px solid var(--surface);align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 2px 6px rgba(0,0,0,0.2);transition:transform 0.15s,box-shadow 0.15s;" onmouseenter="this.style.transform='scale(1.3)';this.style.boxShadow='0 4px 12px rgba(239,68,68,0.4)'" onmouseleave="this.style.transform='scale(1)';this.style.boxShadow='0 2px 6px rgba(0,0,0,0.2)'" onclick="event.stopPropagation();showConfirmModal('Remove Photo','Remove this photo?',function(){var p=document.getElementById('addMedPhotoPreview');var h=document.getElementById('addMedPhotoPlaceholder');var i=document.getElementById('addMedPhotoInput');var x=document.getElementById('addMedPhotoRemoveBtn');p.style.display='none';p.src='';h.style.display='flex';i.value='';x.style.display='none';})">
+              <svg style="width:10px;height:10px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <input type="file" name="photo" accept="image/*" id="addMedPhotoInput" style="display:none;" onchange="(function(el){if(!el.files||!el.files[0])return;var r=new FileReader();r.onload=function(e){var p=document.getElementById('addMedPhotoPreview');var h=document.getElementById('addMedPhotoPlaceholder');var x=document.getElementById('addMedPhotoRemoveBtn');p.src=e.target.result;p.style.display='block';h.style.display='none';x.style.display='flex';};r.readAsDataURL(el.files[0]);})(this)">
           </div>
         </div>
 
-        <div style="height:1px;background:var(--rule);margin:4px 0 16px;"></div>
+        <div style="height:1px;background:var(--rule);margin:4px 0 20px;"></div>
 
         <!-- Name -->
         <div class="form-group">
@@ -249,6 +241,7 @@ $elderName   = htmlspecialchars($elderFull);
       <input type="hidden" name="_action" value="edit">
       <input type="hidden" name="id" id="editMedId">
       <input type="hidden" name="ms_id" id="editMedMsId">
+      <input type="hidden" name="remove_photo" id="editMedRemovePhoto" value="0">
       <div class="modal-header">
         <span class="modal-title">Edit Medicine</span>
         <button type="button" class="modal-close" onclick="document.getElementById('editMedModal').classList.add('hidden')"><svg class="icon icon-sm"><use href="#icon-x"/></svg></button>
@@ -256,23 +249,21 @@ $elderName   = htmlspecialchars($elderFull);
       <div class="modal-body">
 
         <!-- Photo upload -->
-        <div class="form-group" style="text-align:center;">
-          <label class="form-label">Photo</label>
-          <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
-            <div style="position:relative;width:72px;height:72px;">
-              <img id="editMedPhotoPreview" src="" style="width:72px;height:72px;border-radius:14px;object-fit:cover;display:none;border:2px solid var(--brand-l);">
-              <div id="editMedPhotoPlaceholder" style="width:72px;height:72px;border-radius:14px;background:var(--canvas-2);display:flex;align-items:center;justify-content:center;color:var(--muted);border:2px dashed var(--rule-2);">
-                <svg class="icon icon-lg"><use href="#icon-pill"/></svg>
-              </div>
-            </div>
-            <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
-              Change Photo
-              <input type="file" name="photo" accept="image/*" id="editMedPhotoInput" style="display:none;">
+        <div class="form-group">
+          <label class="form-label">Pill Photo</label>
+          <div style="position:relative;">
+            <img id="editMedPhotoPreview" src="" style="width:100%;height:100px;border-radius:14px;object-fit:cover;display:none;border:2px solid var(--brand-l);cursor:pointer;" onclick="document.getElementById('editMedPhotoInput').click()">
+            <label id="editMedPhotoPlaceholder" style="width:100%;height:100px;border-radius:14px;background:var(--canvas-2);display:flex;align-items:center;justify-content:center;color:var(--muted);border:2px dashed var(--rule-2);cursor:pointer;" for="editMedPhotoInput">
+              <svg class="icon" style="width:28px;height:28px;"><use href="#icon-camera"/></svg>
             </label>
+            <button type="button" id="editMedPhotoRemoveBtn" style="display:none;position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;border:2px solid var(--surface);align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 2px 6px rgba(0,0,0,0.2);transition:transform 0.15s,box-shadow 0.15s;" onmouseenter="this.style.transform='scale(1.3)';this.style.boxShadow='0 4px 12px rgba(239,68,68,0.4)'" onmouseleave="this.style.transform='scale(1)';this.style.boxShadow='0 2px 6px rgba(0,0,0,0.2)'" onclick="event.stopPropagation();showConfirmModal('Remove Photo','Remove this photo?',function(){document.getElementById('editMedRemovePhoto').value='1';var p=document.getElementById('editMedPhotoPreview');var h=document.getElementById('editMedPhotoPlaceholder');var x=document.getElementById('editMedPhotoRemoveBtn');p.style.display='none';p.src='';h.style.display='flex';x.style.display='none';})">
+              <svg style="width:10px;height:10px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <input type="file" name="photo" accept="image/*" id="editMedPhotoInput" style="display:none;" onchange="(function(el){if(!el.files||!el.files[0])return;var r=new FileReader();r.onload=function(e){var p=document.getElementById('editMedPhotoPreview');var h=document.getElementById('editMedPhotoPlaceholder');var x=document.getElementById('editMedPhotoRemoveBtn');p.src=e.target.result;p.style.display='block';h.style.display='none';x.style.display='flex';document.getElementById('editMedRemovePhoto').value='0';};r.readAsDataURL(el.files[0]);})(this)">
           </div>
         </div>
 
-        <div style="height:1px;background:var(--rule);margin:4px 0 16px;"></div>
+        <div style="height:1px;background:var(--rule);margin:4px 0 20px;"></div>
 
         <!-- Name -->
         <div class="form-group">
@@ -345,6 +336,7 @@ function openEditMedModal(m) {
   document.getElementById('editMedTime').value    = (m.scheduled_time || '08:00').substring(0,5);
   document.getElementById('editMedStatus').value  = m.is_active;
   document.getElementById('editMedNotes').value   = m.notes || '';
+  document.getElementById('editMedRemovePhoto').value = '0';
   // Set day picker
   const days = (m.days || 'Mon,Tue,Wed,Thu,Fri,Sat,Sun').split(',').map(d => d.trim());
   document.querySelectorAll('#editDayPicker .day-btn').forEach(btn => {
@@ -352,10 +344,20 @@ function openEditMedModal(m) {
   });
   syncDayPicker('editDayPicker', 'editDaysValue');
   const photoPreview = document.getElementById('editMedPhotoPreview'), photoPlaceholder = document.getElementById('editMedPhotoPlaceholder'), photoInput = document.getElementById('editMedPhotoInput');
+  const removeBtn = document.getElementById('editMedPhotoRemoveBtn');
   if (photoInput) photoInput.value = '';
-  if (m.photo) { photoPreview.src = m.photo; photoPreview.style.display = 'block'; photoPlaceholder.style.display = 'none'; }
-  else { photoPreview.style.display = 'none'; photoPreview.src = ''; photoPlaceholder.style.display = 'flex'; }
+  if (m.photo) { photoPreview.src = m.photo; photoPreview.style.display = 'block'; photoPlaceholder.style.display = 'none'; if (removeBtn) removeBtn.style.display = 'flex'; }
+  else { photoPreview.style.display = 'none'; photoPreview.src = ''; photoPlaceholder.style.display = 'flex'; if (removeBtn) removeBtn.style.display = 'none'; }
   document.getElementById('editMedModal').classList.remove('hidden');
+}
+function removeMedPhoto() {
+  document.getElementById('editMedRemovePhoto').value = '1';
+  var preview = document.getElementById('editMedPhotoPreview');
+  var placeholder = document.getElementById('editMedPhotoPlaceholder');
+  var removeBtn = document.getElementById('editMedPhotoRemoveBtn');
+  if (preview) { preview.style.display = 'none'; preview.src = ''; }
+  if (placeholder) placeholder.style.display = 'flex';
+  if (removeBtn) removeBtn.style.display = 'none';
 }
 
 // Day picker logic
@@ -375,18 +377,4 @@ function initDayPicker(pickerId, hiddenId) {
 }
 initDayPicker('addDayPicker', 'addDaysValue');
 initDayPicker('editDayPicker', 'editDaysValue');
-function setupInstantPreview(inputId, previewId, placeholderId) {
-    const input = document.getElementById(inputId);
-    if (!input) return;
-    input.addEventListener('change', function() {
-        const preview = document.getElementById(previewId), placeholder = document.getElementById(placeholderId);
-        if (this.files && this.files[0]) {
-            const reader = new FileReader();
-            reader.onload = function(e) { preview.src = e.target.result; preview.style.display = 'block'; placeholder.style.display = 'none'; };
-            reader.readAsDataURL(this.files[0]);
-        }
-    });
-}
-setupInstantPreview('addMedPhotoInput', 'addMedPhotoPreview', 'addMedPhotoPlaceholder');
-setupInstantPreview('editMedPhotoInput', 'editMedPhotoPreview', 'editMedPhotoPlaceholder');
 </script></body></html>

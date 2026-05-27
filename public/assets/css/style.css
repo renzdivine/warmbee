@@ -44,6 +44,80 @@
     --r-pill: 99px;
 }
 
+/* ══ DARK MODE ══ */
+html.dark {
+    --surface: #111111;
+    --canvas: #0A0A0A;
+    --canvas-2: #1A1A1A;
+    --rule: #2A2A2A;
+    --rule-2: #3A3A3A;
+    --ink: #F0F0F0;
+    --ink-2: #E0E0E0;
+    --ink-3: #CCCCCC;
+    --muted: #999999;
+    --muted-2: #666666;
+    --brand: #3DB8D4;
+    --brand-d: #2E9AB8;
+    --brand-dd: #5CCCE6;
+    --brand-l: #1A3040;
+    --brand-ll: #152530;
+    --brand-lll: #101D28;
+    --bee: #E8A820;
+    --bee-d: #D4A017;
+    --bee-dd: #F0B830;
+    --bee-l: #2A2200;
+    --bee-ll: #1F1A00;
+    --bee-lll: #151100;
+    --red: #E05555;
+    --red-l: #1A0000;
+    --amber: #E8A820;
+    --amber-l: #1F1A00;
+    --green: #30A870;
+    --green-l: #001A0E;
+    --blue: #5B9CF6;
+    --blue-l: #0A1A30;
+    --shadow-xs: 0 2px 8px rgba(0,0,0,0.4);
+    --shadow-sm: 0 4px 16px rgba(0,0,0,0.5);
+    --shadow-md: 0 12px 40px rgba(0,0,0,0.6);
+    --shadow-hover: 0 20px 40px rgba(0,0,0,0.5);
+}
+
+/* ══ HIGH CONTRAST ══ */
+html.high-contrast {
+    --rule: #CBD5E1;
+    --rule-2: #94A3B8;
+}
+html.high-contrast .card,
+html.high-contrast .e-card,
+html.high-contrast .e-med-card,
+html.high-contrast .e-appt-item,
+html.high-contrast .modal {
+    border-width: 2px;
+}
+html.high-contrast .form-control {
+    border-width: 1.8px;
+}
+html.high-contrast.dark {
+    --rule: #444444;
+    --rule-2: #555555;
+}
+
+/* ── Dark mode: nav pill overrides ── */
+html.dark .mgr-nav-pill {
+    background: linear-gradient(135deg, rgba(46,154,184,0.15), rgba(46,154,184,0.06));
+    box-shadow: inset 0 0 0 1.5px var(--brand), 0 0 12px rgba(46,154,184,0.1);
+}
+html.dark .elder-nav-pill {
+    background: linear-gradient(135deg, rgba(212,160,23,0.15), rgba(212,160,23,0.06));
+    box-shadow: inset 0 0 0 1.5px var(--bee), 0 0 12px rgba(212,160,23,0.1);
+}
+html.dark .m-nav-item.active .m-nav-label {
+    color: #fff;
+}
+html.dark .e-nav-item.active .e-nav-label {
+    color: #fff;
+}
+
 *,
 *::before,
 *::after {
@@ -53,9 +127,10 @@
 }
 
 html {
-    font-size: 16px;
+    font-size: 13px;
     scroll-behavior: smooth;
-    overflow-x: hidden;
+    overflow: hidden;
+    height: 100%;
 }
 
 body {
@@ -63,9 +138,28 @@ body {
     background: var(--canvas);
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
-    min-height: 100vh;
-    overflow-x: hidden;
-    overflow-y: auto;
+    height: 100%;
+    overflow: hidden;
+}
+
+/* ── Custom scrollbar (uniform across content + modals) ── */
+*::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+    background: var(--rule-2);
+    border-radius: 99px;
+}
+*::-webkit-scrollbar-thumb:hover {
+    background: var(--muted-2);
+}
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule-2) transparent;
 }
 
 .svg-defs {
@@ -345,6 +439,11 @@ body {
 
 .form-control:focus {
     border-color: var(--brand);
+}
+
+.form-control::placeholder,
+.auth-input::placeholder {
+    color: #9CA3AF;
 }
 
 input.form-control[type="date"],
@@ -784,22 +883,7 @@ td {
     scrollbar-color: var(--rule-2) transparent;
 }
 
-.modal-body::-webkit-scrollbar {
-    width: 5px;
-}
 
-.modal-body::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.modal-body::-webkit-scrollbar-thumb {
-    background: var(--rule-2);
-    border-radius: 99px;
-}
-
-.modal-body::-webkit-scrollbar-thumb:hover {
-    background: var(--muted-2);
-}
 
 .modal-footer {
     padding: 14px 20px;

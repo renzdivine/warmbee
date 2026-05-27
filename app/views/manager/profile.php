@@ -11,162 +11,105 @@
       <?php if (!empty($flash)): ?><div id="serverFlash" data-type="<?= $flash['type'] ?>" data-msg="<?= htmlspecialchars($flash['msg']) ?>"></div><?php endif; ?>
       <div class="page active">
 
-        <!-- Profile Hero Banner -->
-        <div class="elder-banner" style="margin-bottom:20px;flex-direction:row;justify-content:flex-start;align-items:center;text-align:left;padding:24px 28px;gap:20px;">
-          <!-- Avatar (clickable) -->
+        <div class="page-title-bar"><div class="h2">Profile</div></div>
+
+        <!-- Profile Banner -->
+        <div class="elder-banner" style="margin-bottom:20px;flex-direction:row;justify-content:flex-start;align-items:center;text-align:left;padding:22px 24px;gap:18px;">
           <div style="position:relative;flex-shrink:0;cursor:pointer;" onclick="document.getElementById('editPersonalModal').classList.remove('hidden')" title="Click to edit profile">
             <?php if (!empty($manager['cm_PhotoURL'])): ?>
-              <img id="mgrHeaderAvatar" src="<?= htmlspecialchars($manager['cm_PhotoURL']) ?>" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,0.6);display:block;box-shadow:0 4px 16px rgba(0,0,0,0.2);">
+              <img id="mgrHeaderAvatar" src="<?= htmlspecialchars($manager['cm_PhotoURL']) ?>" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,0.6);display:block;box-shadow:0 4px 16px rgba(0,0,0,0.2);">
             <?php else: ?>
-              <div id="mgrHeaderInitials" style="width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,0.2);border:3px solid rgba(255,255,255,0.5);display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:900;color:#fff;">
+              <div id="mgrHeaderInitials" style="width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,0.2);border:3px solid rgba(255,255,255,0.5);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:900;color:#fff;">
                 <?= strtoupper(substr($manager['first_name'] ?? 'M', 0, 1) . substr($manager['last_name'] ?? '', 0, 1)) ?>
               </div>
-              <img id="mgrHeaderAvatar" src="" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,0.6);display:none;box-shadow:0 4px 16px rgba(0,0,0,0.2);">
+              <img id="mgrHeaderAvatar" src="" style="width:68px;height:68px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,0.6);display:none;box-shadow:0 4px 16px rgba(0,0,0,0.2);">
             <?php endif; ?>
-            <div style="position:absolute;bottom:0;right:0;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,0.9);border:2px solid rgba(255,255,255,0.6);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.15);">
-              <svg class="icon icon-sm" style="color:var(--brand);width:13px;height:13px;"><use href="#icon-camera"/></svg>
+            <div style="position:absolute;bottom:0;right:0;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,0.9);border:2px solid rgba(255,255,255,0.6);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,0.15);">
+              <svg class="icon icon-sm" style="color:var(--brand);width:12px;height:12px;"><use href="#icon-camera"/></svg>
             </div>
           </div>
-          <!-- Name + meta -->
           <div style="flex:1;min-width:0;">
-            <div style="font-size:1.4rem;font-weight:900;color:#fff;letter-spacing:-0.3px;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?= $managerName ?></div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.35);">Caregiver</span>
-              <?php if (!empty($manager['cm_DateAdded'])): ?>
-              <span style="font-size:0.75rem;color:rgba(255,255,255,0.65);font-weight:600;">Member since <?= date('F Y', strtotime($manager['cm_DateAdded'])) ?></span>
-              <?php endif; ?>
-            </div>
+            <div style="font-size:1.25rem;font-weight:900;color:#fff;letter-spacing:-0.3px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?= $managerName ?></div>
+            <span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.35);font-size:0.72rem;padding:3px 10px;">Caregiver</span>
           </div>
-          <button type="button" class="btn btn-sm" onclick="document.getElementById('editPersonalModal').classList.remove('hidden')"
-            style="background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.35);color:#fff;flex-shrink:0;font-size:0.8rem;font-weight:700;backdrop-filter:blur(4px);position:relative;z-index:2;">
-            <svg class="icon icon-sm"><use href="#icon-edit"/></svg> Edit Profile
+          <button type="button" class="btn btn-icon-hover" onclick="document.getElementById('editPersonalModal').classList.remove('hidden')"
+            style="--btn-bg:rgba(255,255,255,0.15);--btn-color:#fff;border:1.5px solid rgba(255,255,255,0.35);backdrop-filter:blur(4px);position:relative;z-index:2;">
+            <svg class="icon icon-sm"><use href="#icon-edit"/></svg><span>Edit</span>
           </button>
         </div>
 
-        <!-- 2×2 grid -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;">
+        <!-- Full-width grid -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch;">
 
-          <!-- TOP-LEFT: Personal Info -->
-          <div class="card card-p">
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;padding-bottom:14px;border-bottom:1.5px solid var(--rule);">
-              <div style="width:34px;height:34px;border-radius:10px;background:var(--brand-ll);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg class="icon icon-sm" style="color:var(--brand);"><use href="#icon-user"/></svg></div>
-              <div style="flex:1;"><div class="small fw-800">Personal Information</div><div class="tiny text-muted">Your name, email, and phone</div></div>
+          <!-- Personal Info -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-header-title">Personal Information</span>
             </div>
-            <div style="display:flex;flex-direction:column;gap:12px;">
-              <div style="display:flex;gap:12px;">
-                <div style="flex:1;"><div class="tiny text-muted fw-700" style="text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;">First Name</div><div class="small fw-700" style="color:var(--ink);"><?= htmlspecialchars($manager['first_name'] ?? '—') ?></div></div>
-                <div style="flex:1;"><div class="tiny text-muted fw-700" style="text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;">Last Name</div><div class="small fw-700" style="color:var(--ink);"><?= htmlspecialchars($manager['last_name'] ?? '—') ?></div></div>
+            <div style="padding:14px 20px;display:flex;flex-direction:column;gap:0;">
+              <div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule);">
+                <div class="tiny text-muted fw-700" style="min-width:100px;">First Name</div>
+                <div class="small fw-700" style="color:var(--ink);flex:1;"><?= htmlspecialchars($manager['first_name'] ?? '—') ?></div>
               </div>
-              <div><div class="tiny text-muted fw-700" style="text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;">Email Address</div><div class="small fw-700" style="color:var(--ink);"><?= htmlspecialchars($manager['email'] ?? '—') ?></div></div>
-              <div><div class="tiny text-muted fw-700" style="text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;">Phone Number</div><div class="small fw-700" style="color:var(--ink);"><?= htmlspecialchars($manager['phone'] ?? '—') ?: '—' ?></div></div>
+              <div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule);">
+                <div class="tiny text-muted fw-700" style="min-width:100px;">Last Name</div>
+                <div class="small fw-700" style="color:var(--ink);flex:1;"><?= htmlspecialchars($manager['last_name'] ?? '—') ?></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule);">
+                <div class="tiny text-muted fw-700" style="min-width:100px;">Email</div>
+                <div class="small fw-700" style="color:var(--ink);flex:1;"><?= htmlspecialchars($manager['email'] ?? '—') ?></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule);">
+                <div class="tiny text-muted fw-700" style="min-width:100px;">Phone</div>
+                <div class="small fw-700" style="color:var(--ink);flex:1;"><?= htmlspecialchars($manager['phone'] ?? '—') ?: '—' ?></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;padding:9px 0;">
+                <div class="tiny text-muted fw-700" style="min-width:100px;">Joined</div>
+                <div class="small fw-700" style="color:var(--ink);flex:1;"><?= !empty($manager['cm_DateAdded']) ? date('F j, Y', strtotime($manager['cm_DateAdded'])) : '—' ?></div>
+              </div>
             </div>
           </div>
 
-          <!-- TOP-RIGHT: Linked Elders -->
-          <div class="card card-p">
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;padding-bottom:14px;border-bottom:1.5px solid var(--rule);">
-              <div style="width:34px;height:34px;border-radius:10px;background:var(--bee-ll);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg class="icon icon-sm" style="color:var(--bee-d);"><use href="#icon-link"/></svg></div>
-              <div style="flex:1;min-width:0;"><div class="small fw-800">Linked Elder<?= count($all_elders) > 1 ? 's' : '' ?></div><div class="tiny text-muted">Connected elder profiles</div></div>
+          <!-- Linked Elders -->
+          <div class="card" style="display:flex;flex-direction:column;">
+            <div class="card-header">
+              <span class="card-header-title">Linked Elder<?= count($all_elders) > 1 ? 's' : '' ?></span>
+              <span class="badge badge-brand"><?= count($all_elders) ?></span>
             </div>
-            <?php if (!empty($all_elders)): ?>
-            <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">
-              <?php foreach ($all_elders as $e): ?>
-              <div style="display:flex;align-items:center;gap:12px;background:var(--canvas);border:1.5px solid var(--rule);border-radius:var(--r-lg);padding:10px 14px;">
-                <div style="width:38px;height:38px;border-radius:50%;background:var(--bee-ll);border:2px solid var(--bee);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:900;font-size:0.9rem;color:var(--bee-d);"><?= strtoupper(substr($e['name'] ?? '?', 0, 1)) ?></div>
-                <div style="flex:1;min-width:0;"><div class="small fw-800" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?= htmlspecialchars($e['name']) ?></div><span class="badge badge-brand" style="font-size:0.6rem;margin-top:3px;display:inline-flex;">Active Link</span></div>
-                <form method="POST" action="index.php?page=manager&tab=profile" onsubmit="event.preventDefault(); showConfirmModal('Unlink Account', 'Unlink <?= htmlspecialchars(addslashes($e['name'])) ?>?', () => this.submit());" style="margin:0;">
-                  <input type="hidden" name="_action" value="unlink_elder"><input type="hidden" name="unlink_elder_id" value="<?= $e['user_id'] ?? $e['id'] ?? 0 ?>">
-                  <button type="submit" class="btn btn-icon-hover btn-sm" style="--btn-bg:var(--red-l);--btn-color:var(--red);"><svg class="icon icon-sm"><use href="#icon-unlink"/></svg><span>Unlink</span></button>
+            <div style="padding:16px 20px;">
+              <?php if (!empty($all_elders)): ?>
+              <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px;">
+                <?php foreach ($all_elders as $e): ?>
+                <div style="display:flex;align-items:center;gap:12px;background:var(--canvas);border:1.5px solid var(--rule);border-radius:var(--r-lg);padding:10px 14px;">
+                  <div style="width:36px;height:36px;border-radius:50%;background:var(--bee-ll);border:2px solid var(--bee);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:900;font-size:0.85rem;color:var(--bee-d);"><?= strtoupper(substr($e['name'] ?? '?', 0, 1)) ?></div>
+                  <div style="flex:1;min-width:0;"><div class="small fw-800" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?= htmlspecialchars($e['name']) ?></div><span class="badge badge-brand" style="font-size:0.58rem;margin-top:2px;display:inline-flex;">Active</span></div>
+                  <form method="POST" action="index.php?page=manager&tab=profile" onsubmit="event.preventDefault(); showConfirmModal('Unlink Account', 'Unlink <?= htmlspecialchars(addslashes($e['name'])) ?>?', () => this.submit());" style="margin:0;">
+                    <input type="hidden" name="_action" value="unlink_elder"><input type="hidden" name="unlink_elder_id" value="<?= $e['user_id'] ?? $e['id'] ?? 0 ?>">
+                    <button type="submit" class="btn btn-icon-hover btn-sm" style="--btn-bg:var(--red-l);--btn-color:var(--red);"><svg class="icon icon-sm"><use href="#icon-unlink"/></svg><span>Unlink</span></button>
+                  </form>
+                </div>
+                <?php endforeach; ?>
+              </div>
+              <?php else: ?>
+              <div style="text-align:center;padding:16px 0;margin-bottom:16px;">
+                <svg class="icon icon-lg" style="color:var(--muted-2);margin-bottom:6px;"><use href="#icon-link"/></svg>
+                <div class="small text-muted">No elder linked yet.</div>
+              </div>
+              <?php endif; ?>
+              <div style="border-top:1.5px solid var(--rule);padding-top:14px;">
+                <form method="POST" action="index.php?page=manager&tab=profile" id="linkElderForm">
+                  <input type="hidden" name="_action" value="link_elder">
+                  <div style="display:flex;gap:8px;margin-bottom:10px;">
+                    <input class="form-control" type="text" name="pairing_code" id="pairingCodeInput" placeholder="WB-XXXXXX" required style="font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:2px;font-weight:700;flex:1;">
+                    <button type="button" class="btn btn-ghost" onclick="openQrScanner()" style="flex-shrink:0;"><svg class="icon icon-sm"><use href="#icon-camera"/></svg></button>
+                  </div>
+                  <button type="submit" class="btn btn-brand" style="width:100%;"><svg class="icon icon-sm"><use href="#icon-link"/></svg> Link Elder</button>
                 </form>
               </div>
-              <?php endforeach; ?>
-            </div>
-            <?php else: ?>
-            <div style="background:var(--canvas);border:1.5px solid var(--rule);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:16px;text-align:center;">
-              <svg class="icon icon-lg" style="color:var(--muted-2);margin-bottom:6px;"><use href="#icon-link"/></svg>
-              <div class="small text-muted">No elder account linked yet.</div>
-            </div>
-            <?php endif; ?>
-            <div style="border-top:1.5px solid var(--rule);padding-top:14px;">
-              <div class="tiny text-muted fw-700" style="text-align:center;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">Link Another Elder</div>
-              <form method="POST" action="index.php?page=manager&tab=profile" id="linkElderForm">
-                <input type="hidden" name="_action" value="link_elder">
-                <div style="display:flex;gap:8px;margin-bottom:10px;">
-                  <input class="form-control" type="text" name="pairing_code" id="pairingCodeInput" placeholder="WB-XXXXXX" required style="font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:2px;font-weight:700;flex:1;">
-                  <button type="button" class="btn btn-ghost" onclick="openQrScanner()" style="flex-shrink:0;"><svg class="icon icon-sm"><use href="#icon-camera"/></svg> Scan QR</button>
-                </div>
-                <button type="submit" class="btn btn-brand" style="width:100%;"><svg class="icon icon-sm"><use href="#icon-link"/></svg> Connect Account</button>
-              </form>
             </div>
           </div>
 
-          <!-- BOTTOM-LEFT: Change Password -->
-          <div class="card card-p">
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;padding-bottom:14px;border-bottom:1.5px solid var(--rule);">
-              <div style="width:34px;height:34px;border-radius:10px;background:var(--red-l);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg class="icon icon-sm" style="color:var(--red);"><use href="#icon-lock"/></svg></div>
-              <div><div class="small fw-800">Change Password</div><div class="tiny text-muted">Update your login credentials</div></div>
-            </div>
-            <form method="POST" action="index.php?page=manager&tab=profile" data-guard>
-              <input type="hidden" name="_action" value="change_password">
-              <div class="form-group"><label class="form-label">Current Password <span class="req">*</span></label>
-                <div style="position:relative;"><input class="form-control" type="password" name="current_password" id="pw_current" placeholder="Your current password" required style="padding-right:42px;">
-                  <button type="button" onclick="togglePw('pw_current',this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);padding:4px;display:flex;align-items:center;"><svg class="icon icon-sm"><use href="#icon-eye"/></svg></button>
-                </div>
-              </div>
-              <div class="form-group"><label class="form-label">New Password <span class="req">*</span></label>
-                <div style="position:relative;"><input class="form-control" type="password" name="new_password" id="pw_new" placeholder="At least 8 characters" minlength="8" required style="padding-right:42px;">
-                  <button type="button" onclick="togglePw('pw_new',this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);padding:4px;display:flex;align-items:center;"><svg class="icon icon-sm"><use href="#icon-eye"/></svg></button>
-                </div>
-              </div>
-              <div class="form-group" style="margin-bottom:16px;"><label class="form-label">Confirm New Password <span class="req">*</span></label>
-                <div style="position:relative;"><input class="form-control" type="password" name="confirm_password" id="pw_confirm" placeholder="Repeat new password" required style="padding-right:42px;">
-                  <button type="button" onclick="togglePw('pw_confirm',this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);padding:4px;display:flex;align-items:center;"><svg class="icon icon-sm"><use href="#icon-eye"/></svg></button>
-                </div>
-              </div>
-              <button type="submit" class="btn btn-brand" style="width:100%;">Update Password</button>
-            </form>
-          </div>
-
-          <!-- BOTTOM-RIGHT: Login Verification (2FA) -->
-          <?php
-            $google2fa = new \PragmaRX\Google2FA\Google2FA();
-            $appName = 'WarmBee'; $userEmail = htmlspecialchars($manager['email'] ?? '');
-            $setupSecret = $twofa_setup_secret ?? null; $qrDataUri = null;
-            if ($setupSecret) {
-                $otpAuthUrl = $google2fa->getQRCodeUrl($appName, $userEmail, $setupSecret);
-                $renderer = new \BaconQrCode\Renderer\ImageRenderer(new \BaconQrCode\Renderer\RendererStyle\RendererStyle(200), new \BaconQrCode\Renderer\Image\SvgImageBackEnd());
-                $writer = new \BaconQrCode\Writer($renderer);
-                $qrSvg = $writer->writeString($otpAuthUrl);
-                $qrDataUri = 'data:image/svg+xml;base64,' . base64_encode($qrSvg);
-            }
-          ?>
-          <div class="card card-p">
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;padding-bottom:14px;border-bottom:1.5px solid var(--rule);">
-              <div style="width:34px;height:34px;border-radius:10px;background:var(--brand-ll);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg class="icon icon-sm" style="color:var(--brand);"><use href="#icon-shield"/></svg></div>
-              <div style="flex:1;min-width:0;"><div class="small fw-800">Login Verification</div><div class="tiny text-muted">Two-factor authentication (2FA)</div></div>
-              <?php if ($twofa_enabled): ?><span class="badge badge-brand" style="font-size:0.65rem;flex-shrink:0;">On</span><?php else: ?><span class="badge badge-neutral" style="font-size:0.65rem;flex-shrink:0;">Off</span><?php endif; ?>
-            </div>
-            <?php if ($twofa_enabled && !$setupSecret): ?>
-            <div style="background:var(--brand-lll);border:1.5px solid var(--brand-l);border-radius:var(--r-lg);padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;gap:10px;">
-              <svg class="icon icon-sm" style="color:var(--brand);flex-shrink:0;"><use href="#icon-shield"/></svg>
-              <div><div class="tiny fw-800" style="color:var(--brand-dd);">Login verification is active.</div><div class="tiny text-muted" style="margin-top:2px;">A 6-digit code from your authenticator app is required on every login.</div></div>
-            </div>
-            <form method="POST" action="index.php?page=manager&tab=profile" onsubmit="event.preventDefault(); showConfirmModal('Turn Off Login Verification','This will remove the extra login step. Are you sure?', () => this.submit());">
-              <input type="hidden" name="_action" value="2fa_disable"><button type="submit" class="btn btn-sm btn-ghost" style="width:100%;color:var(--red);border-color:var(--red-l);">Turn Off</button>
-            </form>
-            <?php elseif ($setupSecret && $qrDataUri): ?>
-            <div style="background:var(--canvas);border:1.5px solid var(--rule);border-radius:var(--r-lg);padding:12px 14px;margin-bottom:14px;"><div class="tiny text-muted">Set up your authenticator app to add an extra layer of security.</div></div>
-            <button type="button" class="btn btn-brand" style="width:100%;" onclick="open2faModal()"><svg class="icon icon-sm"><use href="#icon-shield"/></svg> Complete Setup</button>
-            <?php else: ?>
-            <div style="background:var(--canvas);border:1.5px solid var(--rule);border-radius:var(--r-lg);padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;">
-              <svg class="icon icon-sm" style="color:var(--muted-2);"><use href="#icon-shield"/></svg>
-              <div class="tiny text-muted" style="line-height:1.5;">Require a 6-digit code from your authenticator app every time you log in. Works with Google Authenticator, Authy &amp; more.</div>
-            </div>
-            <form method="POST" action="index.php?page=manager&tab=profile"><input type="hidden" name="_action" value="2fa_setup"><button type="submit" class="btn btn-brand" style="width:100%;"><svg class="icon icon-sm"><use href="#icon-shield"/></svg> Turn On Verification</button></form>
-            <?php endif; ?>
-          </div>
-
-        </div><!-- end 2×2 grid -->
+        </div>
 
       </div>
     </div>
@@ -264,29 +207,23 @@
       <input type="hidden" name="_action" value="update">
       <div class="modal-body">
         <!-- Photo upload -->
-        <div class="form-group" style="text-align:center;padding-bottom:16px;margin-bottom:4px;border-bottom:1.5px solid var(--rule);">
-          <div style="position:relative;width:80px;margin:0 auto 10px;">
-            <?php if (!empty($manager['cm_PhotoURL'])): ?>
-              <img id="mgrPhotoPreview" src="<?= htmlspecialchars($manager['cm_PhotoURL']) ?>" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid var(--brand);display:block;">
-            <?php else: ?>
-              <div id="mgrPhotoPlaceholder" style="width:80px;height:80px;border-radius:50%;background:var(--brand-ll);border:3px solid var(--brand);display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900;color:var(--brand);">
-                <?= strtoupper(substr($manager['first_name'] ?? 'M', 0, 1) . substr($manager['last_name'] ?? '', 0, 1)) ?>
-              </div>
-              <img id="mgrPhotoPreview" src="" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:3px solid var(--brand);display:none;">
-            <?php endif; ?>
-          </div>
-          <div style="display:flex;gap:8px;justify-content:center;">
-            <label class="btn btn-sm btn-ghost" style="cursor:pointer;">
-              <svg class="icon icon-sm"><use href="#icon-camera"/></svg> Change Photo
-              <input type="file" name="profile_photo" accept="image/*" id="mgrPhotoInput" style="display:none;" onchange="previewMgrPhoto(this)">
-            </label>
-            <?php if (!empty($manager['cm_PhotoURL'])): ?>
-            <button type="button" class="btn btn-sm btn-ghost" style="color:var(--red);border-color:var(--red-l);" onclick="document.getElementById('editPersonalModal').classList.add('hidden');showConfirmModal('Remove Photo','Remove your profile photo?',function(){document.getElementById('removePhotoFormMgr').submit();})">
-              <svg class="icon icon-sm"><use href="#icon-trash"/></svg> Remove
-            </button>
-            <?php endif; ?>
+        <div class="form-group" style="text-align:center;">
+          <label class="form-label">Photo</label>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+            <div style="position:relative;width:96px;height:96px;">
+              <img id="mgrPhotoPreview" src="<?= htmlspecialchars($manager['cm_PhotoURL'] ?? '') ?>" style="width:96px;height:96px;border-radius:50%;object-fit:cover;display:<?= !empty($manager['cm_PhotoURL']) ? 'block' : 'none' ?>;border:2px solid var(--brand-l);cursor:pointer;" onclick="document.getElementById('mgrPhotoInput').click()">
+              <label id="mgrPhotoPlaceholder" style="width:96px;height:96px;border-radius:50%;background:var(--canvas-2);display:<?= empty($manager['cm_PhotoURL']) ? 'flex' : 'none' ?>;align-items:center;justify-content:center;color:var(--muted);border:2px dashed var(--rule-2);cursor:pointer;" for="mgrPhotoInput">
+                <svg class="icon" style="width:28px;height:28px;"><use href="#icon-camera"/></svg>
+              </label>
+              <button type="button" id="mgrPhotoRemoveBtn" style="display:<?= !empty($manager['cm_PhotoURL']) ? 'flex' : 'none' ?>;position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;border:2px solid var(--surface);align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 2px 6px rgba(0,0,0,0.2);transition:transform 0.15s,box-shadow 0.15s;" onmouseenter="this.style.transform='scale(1.3)';this.style.boxShadow='0 4px 12px rgba(239,68,68,0.4)'" onmouseleave="this.style.transform='scale(1)';this.style.boxShadow='0 2px 6px rgba(0,0,0,0.2)'" onclick="event.stopPropagation();showConfirmModal('Remove Photo','Remove your profile photo?',function(){document.getElementById('removePhotoFormMgr').submit();})">
+                <svg style="width:10px;height:10px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+              <input type="file" name="profile_photo" accept="image/*" id="mgrPhotoInput" style="display:none;" onchange="(function(el){if(!el.files||!el.files[0])return;var r=new FileReader();r.onload=function(e){var p=document.getElementById('mgrPhotoPreview');var h=document.getElementById('mgrPhotoPlaceholder');var x=document.getElementById('mgrPhotoRemoveBtn');p.src=e.target.result;p.style.display='block';h.style.display='none';x.style.display='flex';};r.readAsDataURL(el.files[0]);})(this)">
+            </div>
           </div>
         </div>
+
+        <div style="height:1px;background:var(--rule);margin:4px 0 20px;"></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
           <div class="form-group"><label class="form-label">First Name <span class="req">*</span></label><input class="form-control" name="first_name" value="<?= htmlspecialchars($manager['first_name'] ?? '') ?>" required></div>
           <div class="form-group"><label class="form-label">Last Name <span class="req">*</span></label><input class="form-control" name="last_name" value="<?= htmlspecialchars($manager['last_name'] ?? '') ?>" required></div>
@@ -376,13 +313,16 @@ function confirmQrLink() {
   document.getElementById('qrConfirmModal').style.display = 'none';
   document.getElementById('linkElderForm').submit();
 }
-document.getElementById('qrScanModal').addEventListener('click',    function(e) { if (e.target === this) closeQrScanner(); });
-document.getElementById('qrConfirmModal').addEventListener('click', function(e) { if (e.target === this) dismissQrConfirm(); });
+var qrScanEl = document.getElementById('qrScanModal');
+var qrConfirmEl = document.getElementById('qrConfirmModal');
+if (qrScanEl) qrScanEl.addEventListener('click', function(e) { if (e.target === this) closeQrScanner(); });
+if (qrConfirmEl) qrConfirmEl.addEventListener('click', function(e) { if (e.target === this) dismissQrConfirm(); });
 
-function open2faModal()  { document.getElementById('twoFaModal').style.display = 'flex'; }
-function close2faModal() { document.getElementById('twoFaModal').style.display = 'none'; }
-function cancel2faSetup() { document.getElementById('twoFaCancelForm').submit(); }
-document.getElementById('twoFaModal').addEventListener('click', function(e) { if (e.target === this) close2faModal(); });
+function open2faModal()  { var m = document.getElementById('twoFaModal'); if (m) m.style.display = 'flex'; }
+function close2faModal() { var m = document.getElementById('twoFaModal'); if (m) m.style.display = 'none'; }
+function cancel2faSetup() { var f = document.getElementById('twoFaCancelForm'); if (f) f.submit(); }
+var twoFaModalEl = document.getElementById('twoFaModal');
+if (twoFaModalEl) twoFaModalEl.addEventListener('click', function(e) { if (e.target === this) close2faModal(); });
 <?php if ($setupSecret && $qrDataUri): ?>document.addEventListener('DOMContentLoaded', open2faModal);<?php endif; ?>
 
 const otpIn = document.getElementById('twoFaOtpInput');
@@ -395,23 +335,6 @@ function togglePw(id, btn) {
   const isHidden = input.type === 'password';
   input.type = isHidden ? 'text' : 'password';
   icon.setAttribute('href', isHidden ? '#icon-eye-off' : '#icon-eye');
-}
-function previewMgrPhoto(input) {
-  if (!input.files || !input.files[0]) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    // Update modal preview
-    const preview     = document.getElementById('mgrPhotoPreview');
-    const placeholder = document.getElementById('mgrPhotoPlaceholder');
-    if (preview)     { preview.src = e.target.result; preview.style.display = 'block'; }
-    if (placeholder) placeholder.style.display = 'none';
-    // Update header avatar in real time
-    const headerAvatar   = document.getElementById('mgrHeaderAvatar');
-    const headerInitials = document.getElementById('mgrHeaderInitials');
-    if (headerAvatar)   { headerAvatar.src = e.target.result; headerAvatar.style.display = 'block'; }
-    if (headerInitials) headerInitials.style.display = 'none';
-  };
-  reader.readAsDataURL(input.files[0]);
 }
 </script>
 </body></html>

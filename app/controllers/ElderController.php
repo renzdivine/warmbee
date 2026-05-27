@@ -49,6 +49,8 @@ class ElderController {
             'pairing_code' => $raw['user_PairingCode'] ?? $raw['pairing_code'] ?? '',
             'blood_type'   => $raw['user_BloodType']   ?? $raw['blood_type']   ?? '',
             'allergies'    => $raw['user_Allergies']   ?? $raw['allergies']    ?? '',
+            'date_of_birth'=> $raw['user_DateOfBirth'] ?? $raw['date_of_birth'] ?? '',
+            'medical_notes'=> $raw['user_MedicalNotes']?? $raw['medical_notes'] ?? '',
             'photo_url'    => $raw['user_PhotoURL']    ?? $raw['photo_url']    ?? '',
             'honey_drops'  => (int)($raw['user_HoneyDrops'] ?? $raw['honey_drops'] ?? 0),
         ]);
@@ -477,22 +479,36 @@ class ElderController {
     public function notifications(): void {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $action = $_POST['_action'] ?? '';
+            $redirect = $_POST['_redirect'] ?? '';
             if ($action === 'clear_all') {
                 $this->alerts->deleteAllByUser($this->userId);
+                $_SESSION['dismissed_low_stock'] = [];
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'All notifications cleared.'];
             } else {
-                $id = (int) ($_POST['alert_id'] ?? 0);
+                $id = $_POST['alert_id'] ?? '';
                 $type = $_POST['type'] ?? '';
-                if ($id) {
+                if ($id && strpos($id, 'ls_') === 0) {
+                    // Low stock dismiss
+                    $medId = (int)substr($id, 3);
+                    $_SESSION['dismissed_low_stock'][$medId] = true;
+                } elseif ((int)$id > 0) {
                     if ($type === 'message') {
-                        $this->messages->markRead($id);
+                        $this->messages->markRead((int)$id);
                     } else {
-                        $this->alerts->acknowledgeMissed($id);
+                        $this->alerts->acknowledgeMissed((int)$id);
                     }
                 } else {
                     $this->alerts->acknowledgeAllMissed($this->userId);
                     $this->messages->markAllRead($this->userId);
+                    // Dismiss all low stock
+                    foreach ($this->medicines->getLowStock($this->userId) as $m) {
+                        $_SESSION['dismissed_low_stock'][(int)($m['mdn_id'] ?? 0)] = true;
+                    }
                 }
+            }
+            if ($redirect && strpos($redirect, 'index.php') === 0) {
+                header("Location: {$redirect}");
+                exit;
             }
             $this->redirectTab('notifications');
             return;
@@ -545,11 +561,13 @@ class ElderController {
                     } else { $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Failed to process image.']; }
                 }
             } elseif ($action === 'update_info') {
-                $firstName = ucwords(strtolower(trim($_POST['first_name'] ?? '')));
-                $lastName  = ucwords(strtolower(trim($_POST['last_name']  ?? '')));
-                $phone     = trim($_POST['phone']      ?? '');
-                $bloodType = trim($_POST['blood_type'] ?? '');
-                $allergies = trim($_POST['allergies']  ?? '');
+                $firstName    = ucwords(strtolower(trim($_POST['first_name'] ?? '')));
+                $lastName     = ucwords(strtolower(trim($_POST['last_name']  ?? '')));
+                $phone        = trim($_POST['phone']          ?? '');
+                $bloodType    = trim($_POST['blood_type']     ?? '');
+                $allergies    = trim($_POST['allergies']      ?? '');
+                $dateOfBirth  = trim($_POST['date_of_birth']  ?? '');
+                $medicalNotes = trim($_POST['medical_notes']  ?? '');
                 if (empty($firstName) || empty($lastName) || empty($phone)) {
                     $_SESSION['flash'] = ['type' => 'error', 'msg' => 'First Name, Last Name, and Phone Number are required.'];
                     $this->redirectTab('profile');
@@ -561,11 +579,13 @@ class ElderController {
                     if ($base64) $this->users->update($this->userId, ['photo_url' => $base64]);
                 }
                 $this->users->update($this->userId, [
-                    'first_name' => $firstName,
-                    'last_name'  => $lastName,
-                    'phone'      => $phone,
-                    'blood_type' => $bloodType,
-                    'allergies'  => $allergies,
+                    'first_name'    => $firstName,
+                    'last_name'     => $lastName,
+                    'phone'         => $phone,
+                    'blood_type'    => $bloodType,
+                    'allergies'     => $allergies,
+                    'date_of_birth' => $dateOfBirth ?: null,
+                    'medical_notes' => $medicalNotes,
                 ]);
                 $_SESSION['user_name'] = trim($firstName . ' ' . $lastName);
                 $_SESSION['flash']     = ['type' => 'success', 'msg' => 'Profile updated!'];
@@ -581,6 +601,37 @@ class ElderController {
             'tab'             => 'profile',
         ];
         $this->render('elder/profile', $data);
+    }
+    public function settings(): void {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $action = $_POST['_action'] ?? '';
+            if ($action === 'change_password') {
+                $raw     = $this->users->findById($this->userId);
+                $current = trim($_POST['current_password'] ?? '');
+                $newPw   = trim($_POST['new_password']     ?? '');
+                $confirm = trim($_POST['confirm_password'] ?? '');
+                $hash    = $raw['user_PIN'] ?? '';
+                if (!password_verify($current, $hash)) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Current password is incorrect.'];
+                } elseif (strlen($newPw) < 4) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'New password must be at least 4 characters.'];
+                } elseif ($newPw !== $confirm) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Passwords do not match.'];
+                } else {
+                    $this->users->updatePassword($this->userId, password_hash($newPw, PASSWORD_DEFAULT));
+                    $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Password updated successfully.'];
+                }
+                $this->redirectTab('settings');
+                return;
+            }
+            $this->redirectTab('settings');
+            return;
+        }
+        $data = [
+            'elder' => $this->elder,
+            'tab'   => 'settings',
+        ];
+        $this->render('elder/settings', $data);
     }
     private function calculateStreak(): int {
         $streak = 0;

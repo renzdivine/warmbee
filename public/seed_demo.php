@@ -22,7 +22,7 @@ try {
     foreach ([
         'tbl_doselog','tbl_misseddosealert','tbl_medicationschedule','tbl_medication',
         'tbl_affirmationmessage','tbl_appointment','tbl_emergencycontact','tbl_sosalert',
-        'tbl_eldercomanagerlink','tbl_user','tbl_comanager',
+        'tbl_eldercomanagerlink','tbl_user','tbl_caregiver',
     ] as $t) { $db->exec("TRUNCATE TABLE $t"); }
     $db->exec("SET FOREIGN_KEY_CHECKS = 1;");
     echo "✅ Database cleared.\n";
@@ -32,7 +32,7 @@ try {
     $pin = password_hash('1234', PASSWORD_DEFAULT);
 
     $stmtMgr = $db->prepare(
-        "INSERT INTO tbl_comanager (cm_FirstName, cm_LastName, cm_Email, cm_Password, cm_PhoneNumber)
+        "INSERT INTO tbl_caregiver (cm_FirstName, cm_LastName, cm_Email, cm_Password, cm_PhoneNumber)
          VALUES (?, ?, ?, ?, ?)"
     );
     $stmtMgr->execute(['Elisha Jessel P.',      'Hayag',     'elisha@warmbee.com',     $pw, '09123456789']); $cmId1 = $db->lastInsertId();

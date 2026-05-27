@@ -92,12 +92,7 @@ $adherencePct = ($totalTaken + $totalMissed) > 0
         <?php else: ?>
 
           <!-- Page header -->
-          <div style="margin-bottom:16px;">
-            <div style="font-family:'Nunito',sans-serif;font-size:1.4rem;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:8px;">
-              <svg class="icon icon-lg" style="color:var(--brand);"><use href="#icon-calendar"/></svg>
-              Calendar
-            </div>
-          </div>
+          <div class="page-title-bar"><div class="h2">Calendar</div></div>
 
           <!-- Month summary strip -->
           <?php /* stats moved into calendar header */ ?>
@@ -106,7 +101,7 @@ $adherencePct = ($totalTaken + $totalMissed) > 0
           <div style="background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,0.08);border:1.5px solid var(--rule);margin-bottom:16px;">
 
             <!-- Teal gradient header -->
-            <div style="background:linear-gradient(135deg,#1a8a8a 0%,#0e6b7a 100%);color:#fff;">
+            <div style="background:linear-gradient(135deg,#2E9AB8 0%,#1F7A94 100%);color:#fff;">
               <!-- Nav row -->
               <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 24px 12px;">
                 <a href="index.php?page=manager&tab=calendar&cal_m=<?= $prevM ?>&cal_y=<?= $prevY ?>"

@@ -1,7 +1,7 @@
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 SET time_zone = "+00:00";
 
-CREATE TABLE `tbl_comanager` (
+CREATE TABLE `tbl_caregiver` (
   `cm_id` int(11) NOT NULL AUTO_INCREMENT,
   `cm_FirstName` varchar(100) NOT NULL,
   `cm_LastName` varchar(100) NOT NULL,
@@ -25,6 +25,8 @@ CREATE TABLE `tbl_user` (
   `user_PairingCode` varchar(50) DEFAULT NULL,
   `user_BloodType` varchar(10) DEFAULT NULL,
   `user_Allergies` text DEFAULT NULL,
+  `user_DateOfBirth` date DEFAULT NULL,
+  `user_MedicalNotes` text DEFAULT NULL,
   `user_PhotoURL` text DEFAULT NULL,
   `user_QRCodeURL` text DEFAULT NULL,
   `user_HoneyDrops` int(11) DEFAULT 0,
@@ -146,7 +148,7 @@ CREATE TABLE `tbl_sosalert` (
 
 ALTER TABLE `tbl_eldercomanagerlink`
   ADD CONSTRAINT `tbl_eldercomanagerlink_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `tbl_user` (`user_id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `tbl_eldercomanagerlink_ibfk_2` FOREIGN KEY (`cm_id`) REFERENCES `tbl_comanager` (`cm_id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `tbl_eldercomanagerlink_ibfk_2` FOREIGN KEY (`cm_id`) REFERENCES `tbl_caregiver` (`cm_id`) ON DELETE CASCADE;
 
 ALTER TABLE `tbl_emergencycontact`
   ADD CONSTRAINT `tbl_emergencycontact_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `tbl_user` (`user_id`) ON DELETE CASCADE;
@@ -167,11 +169,11 @@ ALTER TABLE `tbl_misseddosealert`
 
 ALTER TABLE `tbl_appointment`
   ADD CONSTRAINT `tbl_appointment_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `tbl_user` (`user_id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `tbl_appointment_ibfk_2` FOREIGN KEY (`cm_id`) REFERENCES `tbl_comanager` (`cm_id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `tbl_appointment_ibfk_2` FOREIGN KEY (`cm_id`) REFERENCES `tbl_caregiver` (`cm_id`) ON DELETE CASCADE;
 
 ALTER TABLE `tbl_affirmationmessage`
   ADD CONSTRAINT `tbl_affirmationmessage_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `tbl_user` (`user_id`) ON DELETE CASCADE,
-  ADD CONSTRAINT `tbl_affirmationmessage_ibfk_2` FOREIGN KEY (`cm_id`) REFERENCES `tbl_comanager` (`cm_id`) ON DELETE CASCADE;
+  ADD CONSTRAINT `tbl_affirmationmessage_ibfk_2` FOREIGN KEY (`cm_id`) REFERENCES `tbl_caregiver` (`cm_id`) ON DELETE CASCADE;
 
 ALTER TABLE `tbl_sosalert`
   ADD CONSTRAINT `tbl_sosalert_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `tbl_user` (`user_id`) ON DELETE CASCADE;

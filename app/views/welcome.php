@@ -15,9 +15,9 @@
   <div class="splash-orb-1"></div>
   <div class="splash-orb-2"></div>
   <div class="splash-logo-wrap">
-    <img src="assets/images/logo/final_logo.jpg" width="56" height="56" alt="WarmBee Logo" style="border-radius:22%;object-fit:cover;width:80px;height:80px;">
+    <img src="assets/images/logo/final_logo.jpg" width="56" height="56" alt="WarmBee Logo" style="border-radius:22%;object-fit:cover;width:100px;height:100px;border:2px solid var(--rule);box-shadow:0 4px 16px rgba(0,0,0,0.1);">
   </div>
-  <div class="splash-title">WarmBee</div>
+  <div class="splash-title">Warm<span class="bee">Bee</span></div>
   <div class="splash-sub">Caring for your loved ones, together</div>
   <div class="splash-tagline">Smart Medication Management</div>
   <div class="splash-dots">
@@ -36,9 +36,9 @@
     <header class="wl-header">
       <div class="wl-logo">
         <div class="wl-logo-icon">
-          <img src="assets/images/logo/final_logo.jpg" width="40" height="40" alt="WarmBee Logo" style="border-radius:22%;object-fit:cover;width:40px;height:40px;">
+          <img src="assets/images/logo/final_logo.jpg" width="46" height="46" alt="WarmBee Logo" style="border-radius:22%;object-fit:cover;width:46px;height:46px;border:1.5px solid var(--rule);box-shadow:0 2px 6px rgba(0,0,0,0.06);">
         </div>
-        WarmBee</span>
+        <span class="warmbee-brand-name">Warm<span class="bee">Bee</span></span>
       </div>
       <button class="wl-btn-nav" onclick="showAuth('login')">Log In / Sign Up</button>
     </header>
@@ -169,12 +169,8 @@
     </button>
     <div class="auth-card">
       <div class="auth-logo">
-        <div class="auth-logo-icon">
-          <img src="assets/images/logo/final_logo.jpg" width="48" height="48" alt="WarmBee Logo" style="border-radius:22%;object-fit:cover;width:48px;height:48px;">
-        </div>
         <span class="auth-logo-name">Warm<span class="bee">Bee</span></span>
       </div>
-      <div class="auth-tagline">Medication management for families</div>
       <div class="auth-tabs">
         <button class="auth-tab active" id="tab-signin" onclick="switchAuthTab('signin', this)" type="button">Sign In</button>
         <button class="auth-tab" id="tab-signup" onclick="switchAuthTab('signup', this)" type="button">Create Account</button>
@@ -199,7 +195,7 @@
           <div class="auth-role-row">
             <div class="auth-role-btn selected" id="login-mgr-btn" onclick="selectLoginRole(this,'manager')">
               <div class="auth-role-icon"><svg class="icon icon-lg" style="color:var(--brand)"><use href="#icon-shield"/></svg></div>
-              <div class="auth-role-label">Manager</div>
+              <div class="auth-role-label">Caregiver</div>
               <div class="auth-role-desc">Family caregiver</div>
             </div>
             <div class="auth-role-btn" id="login-eld-btn" onclick="selectLoginRole(this,'elder')">
@@ -208,7 +204,7 @@
               <div class="auth-role-desc">Medicine taker</div>
             </div>
           </div>
-          <button type="submit" class="auth-btn" id="signinBtn">Sign In to WarmBee</button>
+          <button type="submit" class="auth-btn" id="signinBtn">Sign In</button>
           <div class="auth-forgot" id="forgotLink" onclick="openForgotModal()">Forgot your details? Change Password.</div>
         </form>
       </div>
@@ -225,8 +221,6 @@
               <input class="auth-input" type="text" name="last_name" placeholder="Santos" required>
             </div>
           </div>
-          <label class="auth-label">Phone Number</label>
-          <input class="auth-input" type="tel" name="phone" placeholder="+63 912 345 6789">
           <label class="auth-label" id="signupEmailLabel">Email Address</label>
           <input class="auth-input" type="email" name="email" placeholder="your@email.com" autocomplete="off" id="signupEmailField">
           <label class="auth-label" id="signupPassLabel">Password</label>
@@ -255,7 +249,7 @@
           <div class="auth-role-row">
             <div class="auth-role-btn selected" id="signup-mgr-btn" onclick="selectSignupRole(this,'manager')">
               <div class="auth-role-icon"><svg class="icon icon-lg" style="color:var(--brand)"><use href="#icon-shield"/></svg></div>
-              <div class="auth-role-label">Manager</div>
+              <div class="auth-role-label">Caregiver</div>
               <div class="auth-role-desc">I manage care</div>
             </div>
             <div class="auth-role-btn" id="signup-eld-btn" onclick="selectSignupRole(this,'elder')">
@@ -330,7 +324,7 @@ function selectLoginRole(el, role) {
     document.getElementById('loginSecondLabel').style.display = 'block';
     document.getElementById('loginSecondLabel').textContent = 'Password';
     document.getElementById('elderLoginNote').style.display = 'none';
-    document.getElementById('signinBtn').textContent = 'Sign In to WarmBee';
+    document.getElementById('signinBtn').textContent = 'Sign In';
     document.getElementById('forgotLink').style.display = 'block';
   }
 }

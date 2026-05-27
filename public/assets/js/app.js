@@ -77,50 +77,58 @@ function mgrNav(el, pageId) {
     var prevH   = sessionStorage.getItem(storageKey + '_h');
     var activeTop = active.offsetTop;
     var activeH   = active.offsetHeight;
-    // Compare numerically to avoid string/number mismatch
     var hasSlide  = prevTop !== null && Math.round(parseFloat(prevTop)) !== Math.round(activeTop);
 
     var pill = document.createElement('div');
     pill.className = pillClass + ' ready';
+    pill.style.top    = activeTop + 'px';
+    pill.style.height = activeH + 'px';
 
     if (hasSlide) {
-      var fromTop  = parseFloat(prevTop);
-      var fromH    = parseFloat(prevH || activeH);
-      var animName = pillClass.replace(/-/g,'_') + '_slide';
-      var styleEl  = document.createElement('style');
-      styleEl.textContent = '@keyframes ' + animName + ' {' +
-        'from { top:' + fromTop + 'px; height:' + fromH + 'px; }' +
-        'to   { top:' + activeTop + 'px; height:' + activeH + 'px; }' +
-      '}';
-      document.head.appendChild(styleEl);
-      pill.style.top    = activeTop + 'px';
-      pill.style.height = activeH + 'px';
-      pill.style.animation = animName + ' 0.4s cubic-bezier(0.4,0,0.2,1) both';
+      var fromTop = parseFloat(prevTop);
+      var fromH   = parseFloat(prevH || activeH);
+      // Start at old position, CSS transition handles the slide
+      pill.style.transition = 'none';
+      pill.style.top    = fromTop + 'px';
+      pill.style.height = fromH + 'px';
       list.insertBefore(pill, list.firstChild);
-      setTimeout(function() {
-        pill.style.animation = '';
-        if (styleEl.parentNode) styleEl.parentNode.removeChild(styleEl);
-      }, 450);
-    } else {
+      // Force reflow then animate to new position
+      pill.offsetTop;
+      pill.style.transition = 'top 0.45s cubic-bezier(0.4, 0, 0.1, 1), height 0.45s cubic-bezier(0.4, 0, 0.1, 1)';
       pill.style.top    = activeTop + 'px';
       pill.style.height = activeH + 'px';
+    } else {
       list.insertBefore(pill, list.firstChild);
     }
 
-    // Save position BEFORE navigation (on click)
+    // Save position on every nav click
     list.querySelectorAll(itemSelector).forEach(function(item) {
       item.addEventListener('click', function() {
-        sessionStorage.setItem(storageKey + '_top', item.offsetTop);
-        sessionStorage.setItem(storageKey + '_h',   item.offsetHeight);
+        sessionStorage.setItem(storageKey + '_top', active.offsetTop);
+        sessionStorage.setItem(storageKey + '_h',   active.offsetHeight);
       });
     });
 
-    // Also save current active position so first load after fresh start works
-    if (prevTop === null) {
-      sessionStorage.setItem(storageKey + '_top', activeTop);
-      sessionStorage.setItem(storageKey + '_h',   activeH);
-    }
+    // Always save current position so next page load can slide from here
+    sessionStorage.setItem(storageKey + '_top', activeTop);
+    sessionStorage.setItem(storageKey + '_h',   activeH);
   }
+
+  // Reposition all pills (called when font size changes)
+  window.repositionNavPills = function() {
+    setTimeout(function() {
+      ['.mgr-nav-items', '.elder-nav-items'].forEach(function(sel) {
+        var list = document.querySelector(sel);
+        if (!list) return;
+        var pill = list.querySelector('.mgr-nav-pill, .elder-nav-pill');
+        var activeItem = list.querySelector('.m-nav-item.active, .e-nav-item.active');
+        if (!pill || !activeItem) return;
+        pill.style.transition = 'top 0.3s ease, height 0.3s ease';
+        pill.style.top = activeItem.offsetTop + 'px';
+        pill.style.height = activeItem.offsetHeight + 'px';
+      });
+    }, 50);
+  };
 
   function applyNavState() {
     var mgr = document.getElementById('mgrSidenav');
@@ -384,8 +392,9 @@ function showToast(type, msg) {
   document.getElementById('toastMsg').textContent = msg;
   const icons = {
     success: '<svg class="icon" style="color:#86EFAC"><use href="#icon-check-circle"/></svg>',
-    error:   '<svg class="icon" style="color:#FCA5A5"><use href="#icon-x-circle"/></svg>',
+    error:   '<svg class="icon" style="color:#FCA5A5"><use href="#icon-alert-triangle"/></svg>',
     warn:    '<svg class="icon" style="color:#FCD34D"><use href="#icon-alert-triangle"/></svg>',
+    info:    '<svg class="icon" style="color:#93C5FD"><use href="#icon-bell"/></svg>',
     brand:   '<svg class="icon" style="color:#93C5FD"><use href="#icon-star"/></svg>',
   };
   document.getElementById('toastIcon').innerHTML = icons[type] || icons.success;

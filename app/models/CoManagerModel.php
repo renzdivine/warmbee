@@ -6,18 +6,18 @@ class CoManagerModel {
         $this->db = Database::getInstance();
     }
     public function findByEmail(string $email): array|false {
-        $stmt = $this->db->prepare('SELECT * FROM tbl_comanager WHERE cm_Email = ? LIMIT 1');
+        $stmt = $this->db->prepare('SELECT * FROM tbl_caregiver WHERE cm_Email = ? LIMIT 1');
         $stmt->execute([$email]);
         return $stmt->fetch();
     }
     public function findById(int $id): array|false {
-        $stmt = $this->db->prepare('SELECT * FROM tbl_comanager WHERE cm_id = ? LIMIT 1');
+        $stmt = $this->db->prepare('SELECT * FROM tbl_caregiver WHERE cm_id = ? LIMIT 1');
         $stmt->execute([$id]);
         return $stmt->fetch();
     }
     public function create(array $d): int {
         $stmt = $this->db->prepare(
-            'INSERT INTO tbl_comanager (cm_FirstName, cm_LastName, cm_Email, cm_Password, cm_PhoneNumber)
+            'INSERT INTO tbl_caregiver (cm_FirstName, cm_LastName, cm_Email, cm_Password, cm_PhoneNumber)
              VALUES (:fn, :ln, :email, :password, :phone)'
         );
         $stmt->execute([
@@ -37,12 +37,12 @@ class CoManagerModel {
             $params[':photo'] = $d['photo_url'];
         }
         $stmt = $this->db->prepare(
-            'UPDATE tbl_comanager SET ' . $updateFields . ' WHERE cm_id = :id'
+            'UPDATE tbl_caregiver SET ' . $updateFields . ' WHERE cm_id = :id'
         );
         return $stmt->execute($params);
     }
     public function updatePassword(int $id, string $hashedPassword): bool {
-        $stmt = $this->db->prepare('UPDATE tbl_comanager SET cm_Password = ? WHERE cm_id = ?');
+        $stmt = $this->db->prepare('UPDATE tbl_caregiver SET cm_Password = ? WHERE cm_id = ?');
         return $stmt->execute([$hashedPassword, $id]);
     }
     public function linkElder(int $cmId, int $userId): void {
@@ -68,7 +68,7 @@ class CoManagerModel {
     }
     public function getLinkedManagers(int $userId): array {
         $stmt = $this->db->prepare(
-            'SELECT c.* FROM tbl_comanager c
+            'SELECT c.* FROM tbl_caregiver c
              JOIN tbl_eldercomanagerlink l ON c.cm_id = l.cm_id
              WHERE l.user_id = ?
              ORDER BY c.cm_id ASC'
@@ -77,21 +77,21 @@ class CoManagerModel {
         return $stmt->fetchAll();
     }
     public function set2faSecret(int $id, string $secret): void {
-        $this->db->prepare('UPDATE tbl_comanager SET cm_2fa_secret = ?, cm_2fa_enabled = 1 WHERE cm_id = ?')
+        $this->db->prepare('UPDATE tbl_caregiver SET cm_2fa_secret = ?, cm_2fa_enabled = 1 WHERE cm_id = ?')
                  ->execute([$secret, $id]);
     }
     public function disable2fa(int $id): void {
-        $this->db->prepare('UPDATE tbl_comanager SET cm_2fa_secret = NULL, cm_2fa_enabled = 0 WHERE cm_id = ?')
+        $this->db->prepare('UPDATE tbl_caregiver SET cm_2fa_secret = NULL, cm_2fa_enabled = 0 WHERE cm_id = ?')
                  ->execute([$id]);
     }
     public function get2faSecret(int $id): ?string {
-        $stmt = $this->db->prepare('SELECT cm_2fa_secret FROM tbl_comanager WHERE cm_id = ? LIMIT 1');
+        $stmt = $this->db->prepare('SELECT cm_2fa_secret FROM tbl_caregiver WHERE cm_id = ? LIMIT 1');
         $stmt->execute([$id]);
         $row = $stmt->fetch();
         return $row ? ($row['cm_2fa_secret'] ?? null) : null;
     }
     public function is2faEnabled(int $id): bool {
-        $stmt = $this->db->prepare('SELECT cm_2fa_enabled FROM tbl_comanager WHERE cm_id = ? LIMIT 1');
+        $stmt = $this->db->prepare('SELECT cm_2fa_enabled FROM tbl_caregiver WHERE cm_id = ? LIMIT 1');
         $stmt->execute([$id]);
         $row = $stmt->fetch();
         return $row && (bool)$row['cm_2fa_enabled'];

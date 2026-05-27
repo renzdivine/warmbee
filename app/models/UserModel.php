@@ -46,6 +46,8 @@ class UserModel {
             'photo_url'  => 'user_PhotoURL',
             'blood_type' => 'user_BloodType',
             'allergies'  => 'user_Allergies',
+            'date_of_birth'  => 'user_DateOfBirth',
+            'medical_notes'  => 'user_MedicalNotes',
             'honey_drops'=> 'user_HoneyDrops'
         ];
 
@@ -64,6 +66,10 @@ class UserModel {
     public function touchActivity(int $id): void {
         $this->db->prepare('UPDATE tbl_user SET user_LastAppActivity = NOW() WHERE user_id = ?')
                  ->execute([$id]);
+    }
+    public function updatePassword(int $id, string $hash): bool {
+        return $this->db->prepare('UPDATE tbl_user SET user_PIN = ? WHERE user_id = ?')
+                        ->execute([$hash, $id]);
     }
     public function getLinkedElder(int $cmId): array|false {
         $stmt = $this->db->prepare(

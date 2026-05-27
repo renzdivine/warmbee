@@ -36,17 +36,24 @@
   missedOverlay.id = 'missedOverlay';
   missedOverlay.style.cssText = 'display:none;position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);align-items:center;justify-content:center;';
   missedOverlay.innerHTML = `
-    <div style="background:#fff;border-radius:24px;padding:36px 28px;max-width:360px;width:92%;text-align:center;box-shadow:0 24px 80px rgba(245,158,11,0.3);border:3px solid var(--amber);animation:slideUpFade 0.2s ease;">
-      <div id="missedPulseRing" style="width:72px;height:72px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;animation:missedPulse 1.2s infinite;box-shadow:0 0 0 0 rgba(245,158,11,0.4);">
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
-        </svg>
+    <div style="background:#fff;border-radius:var(--r-xl);max-width:440px;width:94%;box-shadow:0 24px 80px rgba(239,68,68,0.2);overflow:hidden;animation:slideUpFade 0.2s ease;border:2px solid var(--red-l);">
+      <div style="background:linear-gradient(135deg,#EF4444 0%,#DC2626 100%);padding:24px 28px;text-align:center;">
+        <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,0.7);margin-bottom:5px;">Alert</div>
+        <div style="font-size:1.5rem;font-weight:900;color:#fff;letter-spacing:-0.3px;">Missed Medicine</div>
       </div>
-      <div style="font-size:1.6rem;font-weight:900;color:var(--amber);margin-bottom:8px;letter-spacing:-0.5px;">Missed Medicine!</div>
-      <div id="missedAlertElder" style="font-size:1rem;font-weight:700;color:var(--ink-2);margin-bottom:2px;"></div>
-      <div id="missedAlertMedicine" style="font-size:1.2rem;font-weight:800;color:var(--ink);margin-bottom:4px;"></div>
-      <div id="missedAlertTime" style="font-size:0.95rem;color:var(--muted);font-weight:700;margin-bottom:24px;"></div>
-      <button onclick="dismissMissedOverlay()" style="width:100%;padding:14px;border-radius:14px;background:var(--amber);color:#fff;font-weight:800;font-size:1.05rem;border:none;cursor:pointer;transition:transform 0.1s;" onmousedown="this.style.transform='scale(0.97)'" onmouseup="this.style.transform='scale(1)'">Acknowledge</button>
+      <div style="padding:28px;">
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;">
+          <div style="width:56px;height:56px;border-radius:14px;background:var(--red-l);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:2px solid rgba(239,68,68,0.2);">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div id="missedAlertMedicine" style="font-size:1.15rem;font-weight:900;color:var(--ink);margin-bottom:3px;"></div>
+            <div id="missedAlertElder" style="font-size:0.85rem;color:var(--muted);font-weight:600;"></div>
+            <div id="missedAlertTime" style="font-size:0.78rem;color:var(--muted-2);font-weight:600;margin-top:3px;display:flex;align-items:center;gap:4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span></span></div>
+          </div>
+        </div>
+        <button onclick="dismissMissedOverlay()" style="width:100%;padding:15px;border-radius:var(--r-md);background:var(--red);color:#fff;font-weight:800;font-size:0.95rem;border:none;cursor:pointer;box-shadow:0 4px 16px rgba(239,68,68,0.3);transition:transform 0.1s;" onmousedown="this.style.transform='scale(0.97)'" onmouseup="this.style.transform='scale(1)'">Acknowledge</button>
+      </div>
     </div>`;
   document.body.appendChild(missedOverlay);
   const missedBadge = document.getElementById('missedDoseBadge');
@@ -61,8 +68,8 @@
     const labelBadge = document.getElementById('missedDoseBadgeLabel');
     const isCollapsed = document.getElementById('mgrSidenav')?.classList.contains('collapsed');
     if (count > 0) {
-      if (iconBadge)  { iconBadge.textContent  = count; iconBadge.style.display  = isCollapsed ? 'inline' : 'none'; }
-      if (labelBadge) { labelBadge.textContent = count; labelBadge.style.display = isCollapsed ? 'none'   : 'inline'; }
+      if (iconBadge)  { iconBadge.textContent  = count; iconBadge.style.display  = isCollapsed ? 'flex' : 'none'; iconBadge.style.alignItems = 'center'; iconBadge.style.justifyContent = 'center'; }
+      if (labelBadge) { labelBadge.textContent = count; labelBadge.style.display = isCollapsed ? 'none'   : 'inline-flex'; }
     } else {
       if (iconBadge)  iconBadge.style.display  = 'none';
       if (labelBadge) labelBadge.style.display = 'none';
@@ -82,12 +89,31 @@
   }
 
   // Update badge from total notif count API
+  let lastNotifCount = parseInt(localStorage.getItem('wb_notif_count') || '0', 10);
   async function updateNotifBadge() {
     try {
       const res = await fetch('index.php?page=api&action=notif_count');
       if (!res.ok) return;
       const data = await res.json();
       const count = data.count || 0;
+      // Play chime + vibrate + pulse badge if count increased (new notification)
+      if (count > lastNotifCount && lastNotifCount >= 0) {
+        var nc = new Audio('assets/sounds/notif_chime.wav');
+        nc.volume = 0.5;
+        nc.play().catch(function(){});
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        // Pulse the badge
+        var iconBadge = document.getElementById('missedDoseBadge');
+        var labelBadge = document.getElementById('missedDoseBadgeLabel');
+        [iconBadge, labelBadge].forEach(function(b) {
+          if (b && b.style.display !== 'none') {
+            b.style.animation = 'none';
+            b.offsetTop;
+            b.style.animation = 'notifPulse 0.6s ease';
+          }
+        });
+      }
+      lastNotifCount = count;
       localStorage.setItem('wb_notif_count', String(count));
       applyBadgeCount(count);
     } catch (_) {}
@@ -241,21 +267,10 @@
   window.dismissMissedOverlay = dismissMissedOverlay;
   function playMissedBeep() {
     try {
-      if (!missedAudioCtx) missedAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (missedAudioCtx.state === 'suspended') missedAudioCtx.resume();
-      const t = missedAudioCtx.currentTime;
-      const osc = missedAudioCtx.createOscillator();
-      const gain = missedAudioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(600, t);
-      osc.frequency.exponentialRampToValueAtTime(1200, t + 0.1);
-      gain.gain.setValueAtTime(0, t);
-      gain.gain.linearRampToValueAtTime(0.3, t + 0.05);
-      gain.gain.exponentialRampToValueAtTime(0.01, t + 0.4);
-      osc.connect(gain);
-      gain.connect(missedAudioCtx.destination);
-      osc.start(t);
-      osc.stop(t + 0.5);
+      var notifSound = new Audio('assets/sounds/notif_chime.wav');
+      notifSound.volume = 0.5;
+      notifSound.play().catch(function(){});
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
     } catch(e) {}
   }
   sosOverlay.addEventListener('click', function(e) { if (e.target === sosOverlay) dismissSosOverlay(); });
@@ -341,7 +356,7 @@
         document.getElementById('crossSosTime').textContent = 'Triggered at ' + (data.time || '');
         document.getElementById('crossSosSwitchBtn').textContent = 'Switch to ' + (data.name || 'Elder');
         crossSosOverlay.style.display = 'flex';
-        if (!sosAudio) { sosAudio = new Audio('assets/sounds/SOS_sound.mp3'); sosAudio.loop = true; sosAudio.play().catch(() => {}); }
+        if (!sosAudio) { sosAudio = new Audio('assets/sounds/' + (localStorage.getItem('warmbee_sos_sound') || 'sos_sos') + '.wav'); sosAudio.loop = true; sosAudio.play().catch(() => {}); if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500]); }
         return;
       }
 
@@ -358,7 +373,7 @@
         document.getElementById('sosAlertGps').textContent = 'GPS location unavailable';
       }
       sosOverlay.style.display = 'flex';
-      if (!sosAudio) { sosAudio = new Audio('assets/sounds/SOS_sound.mp3'); sosAudio.loop = true; sosAudio.play().catch(() => {}); }
+      if (!sosAudio) { sosAudio = new Audio('assets/sounds/' + (localStorage.getItem('warmbee_sos_sound') || 'sos_sos') + '.wav'); sosAudio.loop = true; sosAudio.play().catch(() => {}); if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500]); }
       if (!alreadyOpen && lat && lon) {
         document.getElementById('sosRouteInfo').style.display = 'none';
         document.getElementById('sosMapStatus').style.display = 'none';
@@ -376,9 +391,9 @@
       if (data.latest && data.latest.id > lastSeenAlertId) {
         document.getElementById('missedAlertElder').textContent = 'For: ' + (data.latest.elder || 'Elder');
         document.getElementById('missedAlertMedicine').textContent = data.latest.medicine || 'Medicine';
-        document.getElementById('missedAlertTime').textContent = 'Scheduled for ' + (data.latest.time || '');
+        var timeEl = document.getElementById('missedAlertTime');
+        if (timeEl) { var sp = timeEl.querySelector('span'); if (sp) sp.textContent = 'Scheduled ' + (data.latest.time || ''); else timeEl.textContent = 'Scheduled ' + (data.latest.time || ''); }
         missedOverlay.style.display = 'flex';
-        playMissedBeep();
         if (typeof showToast === 'function') { showToast('error', `Missed dose: ${data.latest.medicine} at ${data.latest.time}`); }
         lastSeenAlertId = data.latest.id;
         localStorage.setItem('wb_lastSeenAlertId', lastSeenAlertId);

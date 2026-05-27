@@ -35,9 +35,21 @@
 /* ── 900px: Tablet Portrait / Sidenav breakpoint ── */
 @media (max-width: 900px) {
   /* ── Layout ── */
+  html, body {
+    overflow: auto;
+    height: auto;
+  }
+
   .elder-main,
   .mgr-main {
     padding: 18px 16px 60px;
+    overflow: visible;
+  }
+
+  #managerApp,
+  #elderApp {
+    height: auto;
+    overflow: visible;
   }
 
   .elder-shell,
@@ -197,10 +209,36 @@
     display: none;
   }
 
-  /* ── Greeting ── */
+  /* ── All 2-column grids collapse to 1 column ── */
+  [style*="grid-template-columns:1fr 1fr"],
+  [style*="grid-template-columns: 1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* ── Appointment cards: stack vertically ── */
+  .page .card > div[style*="display:flex"][style*="gap:16px"],
+  .elder-page .card > div[style*="display:flex"][style*="gap:16px"] {
+    flex-wrap: wrap !important;
+  }
+
+  /* ── Banner stats row: wrap on small screens ── */
   .e-greeting {
+    flex-wrap: wrap !important;
     padding: 18px;
   }
+  .e-greeting > div:last-child {
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  /* ── Elder banner on profile ── */
+  .elder-banner {
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+    padding: 18px !important;
+  }
+
+  /* ── Greeting ── */
 
   .e-greeting-name {
     font-size: 1.75rem;
@@ -358,7 +396,84 @@
 @media (max-width: 600px) {
   /* ── Base font adjustments ── */
   html {
-    font-size: 15px;
+    font-size: 12px;
+  }
+
+  /* ── Action buttons: always show text on mobile ── */
+  .btn-icon-hover {
+    max-width: none !important;
+    padding: 6px 10px !important;
+    gap: 4px !important;
+  }
+  .btn-icon-hover span {
+    opacity: 1 !important;
+    max-width: 80px !important;
+  }
+
+  /* ── Alarm/SOS modals: fit mobile screen ── */
+  #medAlarmModal > div,
+  #sosModal > div,
+  #sosCountdownModal > div,
+  #missReasonModal > div {
+    max-width: 100% !important;
+    width: 95% !important;
+    border-radius: 20px !important;
+  }
+
+  /* ── Sidebar overlay: full width on mobile ── */
+  .mgr-sidenav,
+  .elder-sidenav {
+    width: min(280px, calc(100vw - 48px)) !important;
+  }
+
+  /* ── Home page: stats row smaller ── */
+  .e-greeting [style*="border-radius:var(--r-xl)"] {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+
+  /* ── Appointment cards: wrap actions below ── */
+  .page > div > div[style*="border-radius:16px"] > div[style*="display:flex"][style*="gap:16px"] {
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+  }
+
+  /* ── Calendar: smaller cells ── */
+  .cal-grid {
+    gap: 1px !important;
+  }
+
+  /* ── Calendar cells on mobile ── */
+  [style*="grid-template-columns:repeat(7,1fr)"] > div {
+    min-height: 48px !important;
+    padding: 4px 2px !important;
+  }
+  [style*="grid-template-columns:repeat(7,1fr)"] > div[style*="min-height:72px"] {
+    min-height: 48px !important;
+  }
+  [style*="grid-template-columns:repeat(7,1fr)"] > div[style*="padding:10px"] {
+    padding: 6px 0 !important;
+  }
+
+  /* ── Calendar dots smaller ── */
+  [style*="grid-template-columns:repeat(7,1fr)"] span[style*="width:9px"] {
+    width: 6px !important;
+    height: 6px !important;
+  }
+
+  /* ── Calendar header gradient: reduce padding ── */
+  [style*="linear-gradient(135deg,#2E9AB8"],
+  [style*="linear-gradient(135deg,#D4A017"] {
+    padding: 14px 16px !important;
+  }
+
+  /* ── Tables: horizontal scroll ── */
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  table {
+    min-width: 500px;
   }
 
   /* ── Topnav ── */
@@ -639,7 +754,7 @@
 /* ── 480px: Small Phones ── */
 @media (max-width: 480px) {
   html {
-    font-size: 14px;
+    font-size: 11px;
   }
 
   /* ── Greeting ── */
@@ -780,7 +895,7 @@
 /* ── 360px: Very Small Phones ── */
 @media (max-width: 360px) {
   html {
-    font-size: 13px;
+    font-size: 10px;
   }
 
   .e-greeting-name {
@@ -899,18 +1014,19 @@ img {
   }
 }
 
-/* ── Manager dashboard: responsive stat grid ── */
-@media (max-width: 768px) {
-  [style*="display:grid"],
-  [style*="display: grid"] {
-    grid-template-columns: 1fr !important;
-  }
-}
-
 /* ── Fix overlays on mobile ── */
 @media (max-width: 600px) {
   .overlay {
     padding: 0;
+    align-items: flex-end !important;
+  }
+
+  .overlay .modal {
+    max-width: 100% !important;
+    width: 100% !important;
+    border-radius: var(--r-xl) var(--r-xl) 0 0 !important;
+    max-height: 90vh;
+    margin: 0;
   }
 
   #globalConfirmModal > div,

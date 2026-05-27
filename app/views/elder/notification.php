@@ -12,10 +12,7 @@
       <div class="elder-page active">
 
         <div class="page-title-bar">
-          <div class="h2" style="display:flex;align-items:center;gap:8px;">
-            <svg class="icon icon-lg"><use href="#icon-bell"/></svg> Notifications
-            <?php if ($unread > 0): ?><span class="badge badge-red"><?= $unread ?> new</span><?php endif; ?>
-          </div>
+          <div class="h2">Notifications</div>
         </div>
 
         <?php
@@ -31,6 +28,7 @@
                 'body'      => 'Sent ' . date('M j', strtotime($s['sos_TriggeredAt'] ?? 'now')) . ' at ' . date('g:i A', strtotime($s['sos_TriggeredAt'] ?? 'now')),
                 'is_read'   => 1,
                 'id'        => 0,
+                'link'      => null,
             ];
         }
 
@@ -44,6 +42,7 @@
                                . (isset($m['ms_ScheduledTime']) ? ' at ' . date('g:i A', strtotime($m['ms_ScheduledTime'])) : ''),
                 'is_read'   => (int)($m['mds_Acknowledged'] ?? 0),
                 'id'        => $m['mds_id'] ?? 0,
+                'link'      => 'index.php?page=elder&tab=schedules',
             ];
         }
 
@@ -60,18 +59,22 @@
                 'body'      => htmlspecialchars($msg['am_MessageContent'] ?? $msg['body'] ?? ''),
                 'is_read'   => (int)($msg['am_IsRead'] ?? 0),
                 'id'        => $msg['am_id'] ?? 0,
+                'link'      => null,
             ];
         }
 
         // Low stock warnings
         foreach ($low_stock ?? [] as $m) {
+            $medId = (int)($m['mdn_id'] ?? 0);
+            $dismissed = !empty($_SESSION['dismissed_low_stock'][$medId]);
             $allNotifs[] = [
                 'type'      => 'low_stock',
                 'timestamp' => date('Y-m-d H:i:s'),
                 'title'     => 'Low Stock — ' . htmlspecialchars($m['mdn_Name'] ?? 'Medicine'),
                 'body'      => 'Only ' . (int)$m['mdn_StockCount'] . ' ' . htmlspecialchars($m['mdn_Dosage'] ?? '') . ' remaining.',
-                'is_read'   => 1,
-                'id'        => 0,
+                'is_read'   => $dismissed ? 1 : 0,
+                'id'        => 'ls_' . $medId,
+                'link'      => 'index.php?page=elder&tab=schedules',
             ];
         }
 
@@ -88,6 +91,7 @@
                 'body'      => $when . ' · ' . date('g:i A', $dt) . ($a['apm_Location'] ? ' · ' . htmlspecialchars($a['apm_Location']) : ''),
                 'is_read'   => 1,
                 'id'        => 0,
+                'link'      => 'index.php?page=elder&tab=appointments',
             ];
         }
 
@@ -100,6 +104,7 @@
                 'body'      => 'Taken ' . ($log['dl_ActionTimestamp'] ? date('M j', strtotime($log['dl_ActionTimestamp'])) . ' at ' . date('g:i A', strtotime($log['dl_ActionTimestamp'])) : 'today') . '. Great job!',
                 'is_read'   => 1,
                 'id'        => 0,
+                'link'      => null,
             ];
         }
 
@@ -109,9 +114,9 @@
         $typeConfig = [
             'sos'         => ['icon' => 'icon-alert-triangle', 'iconBg' => 'var(--red-l)',    'iconColor' => 'var(--red)'],
             'missed'      => ['icon' => 'icon-x-circle',       'iconBg' => 'var(--red-l)',    'iconColor' => 'var(--red)'],
-            'message'     => ['icon' => 'icon-mail',           'iconBg' => 'var(--brand-lll)','iconColor' => 'var(--brand)'],
+            'message'     => ['icon' => 'icon-mail',           'iconBg' => 'var(--bee-lll)','iconColor' => 'var(--bee-d)'],
             'low_stock'   => ['icon' => 'icon-alert-triangle', 'iconBg' => 'var(--amber-l)',  'iconColor' => 'var(--amber)'],
-            'appointment' => ['icon' => 'icon-calendar',       'iconBg' => 'var(--brand-lll)','iconColor' => 'var(--brand)'],
+            'appointment' => ['icon' => 'icon-calendar',       'iconBg' => 'var(--bee-lll)','iconColor' => 'var(--bee-d)'],
             'taken'       => ['icon' => 'icon-check-circle',   'iconBg' => 'var(--green-l)',  'iconColor' => 'var(--green)'],
         ];
         ?>
@@ -154,8 +159,22 @@
             $isRead    = (bool)$n['is_read'];
             $iconBg    = $isRead ? 'var(--canvas-2)' : $cfg['iconBg'];
             $iconColor = $isRead ? 'var(--muted)'    : $cfg['iconColor'];
+            $hasLink   = !empty($n['link']);
+            $hasId     = !empty($n['id']);
           ?>
-          <div style="background:#fff;border:1.5px solid var(--rule);border-radius:16px;overflow:hidden;<?= $isRead ? 'opacity:0.55;' : 'box-shadow:var(--shadow-xs);' ?>">
+          <?php if ($hasLink && $hasId && !$isRead): ?>
+          <form method="POST" action="index.php?page=elder&tab=notifications" style="display:block;">
+            <input type="hidden" name="alert_id" value="<?= $n['id'] ?>">
+            <input type="hidden" name="type" value="<?= htmlspecialchars($n['type']) ?>">
+            <input type="hidden" name="_redirect" value="<?= htmlspecialchars($n['link']) ?>">
+            <button type="submit" style="all:unset;display:block;width:100%;cursor:pointer;">
+          <?php elseif ($hasLink): ?>
+          <a href="<?= htmlspecialchars($n['link']) ?>" style="text-decoration:none;display:block;">
+          <?php else: ?>
+          <div>
+          <?php endif; ?>
+          <div style="background:var(--surface);border:1.5px solid var(--rule);border-radius:16px;overflow:hidden;<?= $isRead ? 'opacity:0.55;' : 'box-shadow:var(--shadow-xs);' ?><?= $hasLink ? 'transition:box-shadow 0.2s,transform 0.15s;cursor:pointer;' : '' ?>"
+               <?= $hasLink ? "onmouseenter=\"this.style.boxShadow='var(--shadow-sm)';this.style.transform='translateY(-1px)'\" onmouseleave=\"this.style.boxShadow='".($isRead?'none':'var(--shadow-xs)')."';this.style.transform='translateY(0)'\"" : '' ?>>
             <div style="display:flex;align-items:flex-start;gap:14px;padding:16px 18px;">
               <div style="width:40px;height:40px;border-radius:12px;background:<?= $iconBg ?>;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                 <svg class="icon icon-sm" style="color:<?= $iconColor ?>;"><use href="#<?= $cfg['icon'] ?>"/></svg>
@@ -171,15 +190,27 @@
                   <?= !empty($n['timestamp']) ? date('M j, g:i A', strtotime($n['timestamp'])) : '' ?>
                 </div>
               </div>
-              <?php if (!$isRead && $n['id']): ?>
-              <form method="POST" action="index.php?page=elder&tab=notifications" style="flex-shrink:0;align-self:center;">
-                <input type="hidden" name="alert_id" value="<?= $n['id'] ?>">
-                <input type="hidden" name="type" value="<?= htmlspecialchars($n['type']) ?>">
-                <button type="submit" class="btn btn-ghost btn-sm" style="font-size:0.72rem;padding:4px 10px;white-space:nowrap;">Mark read</button>
-              </form>
-              <?php endif; ?>
+              <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:6px;align-self:center;">
+                <?php if (!$isRead && $hasId && !$hasLink): ?>
+                <form method="POST" action="index.php?page=elder&tab=notifications" style="flex-shrink:0;">
+                  <input type="hidden" name="alert_id" value="<?= $n['id'] ?>">
+                  <input type="hidden" name="type" value="<?= htmlspecialchars($n['type']) ?>">
+                  <button type="submit" class="btn btn-ghost btn-sm" style="font-size:0.72rem;padding:4px 10px;white-space:nowrap;">Mark read</button>
+                </form>
+                <?php elseif ($hasLink): ?>
+                <svg class="icon icon-sm" style="color:var(--muted-2);display:block;"><use href="#icon-chevron-right"/></svg>
+                <?php endif; ?>
+              </div>
             </div>
           </div>
+          <?php if ($hasLink && $hasId && !$isRead): ?>
+            </button>
+          </form>
+          <?php elseif ($hasLink): ?>
+          </a>
+          <?php else: ?>
+          </div>
+          <?php endif; ?>
           <?php endforeach; ?>
         </div>
         <?php endif; ?>

@@ -22,7 +22,7 @@ $stmt = $db->prepare("
     JOIN tbl_medication m ON ms.mdn_id = m.mdn_id
     JOIN tbl_user u ON m.user_id = u.user_id
     LEFT JOIN tbl_eldercomanagerlink lnk ON u.user_id = lnk.user_id
-    LEFT JOIN tbl_comanager cm ON lnk.cm_id = cm.cm_id
+    LEFT JOIN tbl_caregiver cm ON lnk.cm_id = cm.cm_id
     LEFT JOIN tbl_doselog dl ON ms.ms_id = dl.ms_id AND dl.dl_ScheduledDate = CURDATE() AND dl.user_id = u.user_id
     WHERE ms.ms_IsActive = 1
         AND (ms.ms_DaysOfWeek = 'Everyday' OR FIND_IN_SET(DATE_FORMAT(NOW(), '%a'), ms.ms_DaysOfWeek) > 0)

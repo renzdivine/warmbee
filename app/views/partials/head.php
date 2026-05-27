@@ -10,11 +10,11 @@
   <meta name="description" content="WarmBee connects family caregivers with elders, ensuring medicines are taken on time.">
   <link rel="icon" type="image/png" href="assets/images/logo/final_logo_round.png">
   <link rel="stylesheet" href="assets/css/style.css?v=<?= time() ?>">
-  <link rel="stylesheet" href="assets/css/splash.css">
-  <link rel="stylesheet" href="assets/css/welcome.css">
-  <link rel="stylesheet" href="assets/css/auth.css">
-  <link rel="stylesheet" href="assets/css/manager.css">
-  <link rel="stylesheet" href="assets/css/elder.css">
+  <link rel="stylesheet" href="assets/css/splash.css?v=<?= time() ?>">
+  <link rel="stylesheet" href="assets/css/welcome.css?v=<?= time() ?>">
+  <link rel="stylesheet" href="assets/css/auth.css?v=<?= time() ?>">
+  <link rel="stylesheet" href="assets/css/manager.css?v=<?= time() ?>">
+  <link rel="stylesheet" href="assets/css/elder.css?v=<?= time() ?>">
   <link rel="stylesheet" href="assets/css/alarm.css">
   <link rel="stylesheet" href="assets/css/responsive.css?v=<?= time() ?>">
   <style id="nav-pre-style">
@@ -25,6 +25,15 @@
   </style>
   <script>
     (function() {
+      // Apply dark mode and high contrast before paint to prevent flash
+      if (localStorage.getItem('warmbee_dark') === '1')
+        document.documentElement.classList.add('dark');
+      if (localStorage.getItem('warmbee_contrast') === '1')
+        document.documentElement.classList.add('high-contrast');
+      // Apply saved font size
+      var fs = localStorage.getItem('warmbee_font_scale');
+      var sizes = ['11px','12px','13px','14px','15px'];
+      if (fs && sizes[fs-1]) document.documentElement.style.fontSize = sizes[fs-1];
       if (window.innerWidth > 900) {
         if (localStorage.getItem('mgrNavCollapsed') === '1')
           document.documentElement.classList.add('mgr-pre-collapsed');

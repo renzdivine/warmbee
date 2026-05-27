@@ -73,8 +73,8 @@ foreach ($dayData as $dd => $d) {
         <!-- Calendar card — same UI as manager -->
         <div style="background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,0.08);border:1.5px solid var(--rule);margin-bottom:16px;">
 
-          <!-- Teal gradient header -->
-          <div style="background:linear-gradient(135deg,#1a8a8a 0%,#0e6b7a 100%);color:#fff;">
+          <!-- Amber gradient header -->
+          <div style="background:linear-gradient(135deg,#D4A017 0%,#B8860B 100%);color:#fff;">
             <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 24px 12px;">
               <a href="index.php?page=elder&tab=calendar&cal_m=<?= $prevM ?>&cal_y=<?= $prevY ?>"
                  style="color:#fff;text-decoration:none;padding:7px 18px;border-radius:20px;background:rgba(255,255,255,0.18);border:1.5px solid rgba(255,255,255,0.3);font-weight:700;font-size:0.85rem;transition:background 0.2s;"

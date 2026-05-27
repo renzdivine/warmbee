@@ -2,7 +2,7 @@
   <button onclick="toggleElderSidenav()" style="display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:12px;border:1.5px solid var(--rule);background:var(--surface);color:var(--muted);cursor:pointer;flex-shrink:0;margin-left:16px;">
     <svg class="icon icon-sm"><use href="#icon-menu"/></svg>
   </button>
-  <span class="elder-brand-name" style="margin-left:4px;font-size:1.35rem;">Warm<span class="bee">Bee</span></span>
+  <span class="warmbee-brand-name" style="margin-left:4px;font-size:1.35rem;">Warm<span class="bee">Bee</span></span>
   <?php
     $navElderPhoto = null;
     if (!empty($_SESSION['user_id'])) {

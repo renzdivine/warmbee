@@ -11,6 +11,8 @@
       <?php if (!empty($flash)): ?><div id="serverFlash" data-type="<?= $flash['type'] ?>" data-msg="<?= htmlspecialchars($flash['msg']) ?>"></div><?php endif; ?>
       <div class="elder-page active">
 
+        <div class="page-title-bar"><div class="h2">Home</div></div>
+
         <?php
           $totalToday  = ($stats['taken'] ?? 0) + ($stats['pending'] ?? 0) + ($stats['missed'] ?? 0);
           $takenToday  = (int)($stats['taken'] ?? 0);
@@ -167,7 +169,7 @@
               <div style="padding:0 20px 8px;">
                 <?php if (empty($lowStock)): ?>
                 <div style="padding:16px 0;text-align:center;">
-                  <svg class="icon icon-lg" style="color:var(--brand);margin-bottom:6px;"><use href="#icon-check-circle"/></svg>
+                  <svg class="icon icon-lg" style="color:var(--bee);margin-bottom:6px;"><use href="#icon-check-circle"/></svg>
                   <div class="small text-muted">All medicines are well stocked.</div>
                 </div>
                 <?php else: foreach ($lowStock as $med):
@@ -196,7 +198,7 @@
         </div><!-- end 2-col grid -->
 
         <!-- Emergency SOS — full-width banner, single instance -->
-        <div style="margin-top:24px;display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+        <div style="margin-top:40px;display:flex;align-items:center;gap:12px;margin-bottom:12px;">
           <div style="flex:1;height:2px;background:linear-gradient(90deg,var(--red-l),transparent);border-radius:2px;"></div>
           <span style="font-size:0.72rem;font-weight:800;color:var(--red);text-transform:uppercase;letter-spacing:1px;white-space:nowrap;display:flex;align-items:center;gap:5px;">
             <svg class="icon icon-sm" style="color:var(--red);width:13px;height:13px;"><use href="#icon-alert-triangle"/></svg>
@@ -243,38 +245,69 @@
 
 <!-- Medicine Alarm Modal -->
 <div id="medAlarmModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);align-items:center;justify-content:center;">
-  <div style="background:#fff;border-radius:24px;padding:36px 28px;max-width:360px;width:92%;box-shadow:0 24px 80px rgba(245,158,11,0.3);text-align:center;animation:slideUpFade 0.2s ease;border:3px solid var(--amber);">
-    <div style="width:80px;height:80px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;animation:medPulse 0.8s ease-in-out infinite alternate;box-shadow:0 0 0 0 rgba(245,158,11,0.6);">
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-      </svg>
+  <div style="background:#fff;border-radius:var(--r-xl);padding:0;max-width:440px;width:94%;box-shadow:0 24px 80px rgba(245,158,11,0.3);overflow:hidden;animation:slideUpFade 0.2s ease;border:2px solid var(--bee-l);">
+    <!-- Header -->
+    <div style="background:linear-gradient(135deg,var(--bee) 0%,var(--bee-d) 100%);padding:24px 28px;text-align:center;">
+      <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,0.7);margin-bottom:5px;">Medicine Reminder</div>
+      <div style="font-size:1.5rem;font-weight:900;color:#fff;letter-spacing:-0.3px;">Time to take your medicine</div>
     </div>
-    <div style="font-size:1.6rem;font-weight:900;color:var(--amber);margin-bottom:8px;letter-spacing:-0.5px;">MEDICINE TIME!</div>
-    <div style="font-size:1.1rem;color:var(--ink);font-weight:800;margin-bottom:6px;">Time to take:</div>
-    <div id="medAlarmName" style="font-size:1.4rem;color:var(--brand);font-weight:900;margin-bottom:20px;"></div>
-    <div style="display:flex;gap:10px;margin-bottom:10px;">
-      <button onclick="snoozeMedAlarm()" style="flex:1;padding:14px;border-radius:14px;border:2px solid var(--rule);background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.95rem;font-weight:700;color:var(--muted);cursor:pointer;">Snooze</button>
-      <button onclick="takeMedAlarm()" style="flex:2;padding:14px;border-radius:14px;border:none;background:var(--brand);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.95rem;font-weight:700;color:#fff;cursor:pointer;">Take Now</button>
+    <!-- Body -->
+    <div style="padding:28px;">
+      <!-- Medicine photo + info -->
+      <div style="display:flex;align-items:center;gap:18px;margin-bottom:24px;">
+        <div id="medAlarmPhotoWrap" style="flex-shrink:0;">
+          <img id="medAlarmPhoto" src="" style="display:none;width:80px;height:80px;border-radius:16px;object-fit:cover;border:2.5px solid var(--bee-l);">
+          <div id="medAlarmPhotoPlaceholder" style="width:80px;height:80px;border-radius:16px;background:var(--bee-ll);display:flex;align-items:center;justify-content:center;border:2.5px solid var(--bee-l);">
+            <svg class="icon" style="width:36px;height:36px;color:var(--bee-d);"><use href="#icon-pill"/></svg>
+          </div>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div id="medAlarmName" style="font-size:1.25rem;font-weight:900;color:var(--ink);margin-bottom:4px;"></div>
+          <div id="medAlarmDosage" style="font-size:0.9rem;color:var(--muted);font-weight:600;"></div>
+          <div id="medAlarmTime" style="font-size:0.8rem;color:var(--muted-2);font-weight:600;margin-top:5px;display:flex;align-items:center;gap:5px;"><svg class="icon icon-sm" style="width:13px;height:13px;"><use href="#icon-clock"/></svg><span id="medAlarmTimeText"></span></div>
+        </div>
+      </div>
+      <!-- Actions -->
+      <div style="display:flex;gap:12px;margin-bottom:12px;">
+        <button onclick="snoozeMedAlarm()" style="flex:1;padding:15px;border-radius:var(--r-md);border:1.5px solid var(--rule);background:var(--surface);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.95rem;font-weight:700;color:var(--muted);cursor:pointer;transition:background 0.15s;" onmouseenter="this.style.background='var(--canvas-2)'" onmouseleave="this.style.background='var(--surface)'">Snooze</button>
+        <button onclick="takeMedAlarm()" style="flex:2;padding:15px;border-radius:var(--r-md);border:none;background:var(--bee);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.95rem;font-weight:800;color:#fff;cursor:pointer;box-shadow:0 4px 16px rgba(212,160,23,0.35);transition:transform 0.1s;" onmousedown="this.style.transform='scale(0.97)'" onmouseup="this.style.transform='scale(1)'">Take Now</button>
+      </div>
+      <button onclick="promptMissDose()" style="width:100%;padding:13px;border-radius:var(--r-md);border:none;background:var(--red-l);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.88rem;font-weight:700;color:var(--red);cursor:pointer;">I can't take it right now</button>
     </div>
-    <button onclick="promptMissDose()" style="width:100%;padding:12px;border-radius:14px;border:none;background:rgba(239,68,68,0.1);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.95rem;font-weight:700;color:var(--red);cursor:pointer;">I can't take it right now</button>
+    <!-- Footer countdown -->
+    <div style="padding:12px 28px;background:var(--canvas-2);border-top:1px solid var(--rule);text-align:center;">
+      <span style="font-size:0.75rem;color:var(--muted-2);font-weight:600;">Auto-snooze in <span id="medAlarmCountdown" style="font-weight:800;color:var(--muted);">6:00</span></span>
+    </div>
   </div>
 </div>
 
 <!-- Skip Reason Modal -->
 <div id="missReasonModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);align-items:center;justify-content:center;">
-  <div style="background:#fff;border-radius:24px;padding:36px 28px;max-width:360px;width:92%;box-shadow:0 24px 80px rgba(0,0,0,0.3);text-align:center;animation:slideUpFade 0.2s ease;">
-    <div style="font-size:1.4rem;font-weight:900;color:var(--ink);margin-bottom:12px;">Why are you skipping?</div>
-    <div style="font-size:0.95rem;color:var(--muted);font-weight:600;margin-bottom:20px;">Please let your family know why you can't take this medicine.</div>
-    <select id="missReasonInput" style="width:100%;padding:14px;border-radius:12px;border:2px solid var(--rule);font-family:'Plus Jakarta Sans',sans-serif;font-size:1rem;color:var(--ink);margin-bottom:20px;outline:none;">
-      <option value="I ran out of medicine">I ran out of medicine</option>
-      <option value="It makes me feel sick">It makes me feel sick</option>
-      <option value="I already took it earlier">I already took it earlier</option>
-      <option value="I'm away from home">I'm away from home</option>
-      <option value="Other">Other</option>
-    </select>
-    <div style="display:flex;gap:10px;">
-      <button onclick="cancelMissPrompt()" style="flex:1;padding:14px;border-radius:14px;border:2px solid var(--rule);background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.95rem;font-weight:700;color:var(--muted);cursor:pointer;">Back</button>
-      <button onclick="submitMissDose()" style="flex:2;padding:14px;border-radius:14px;border:none;background:var(--red);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.95rem;font-weight:700;color:#fff;cursor:pointer;">Submit Skip</button>
+  <div style="background:#fff;border-radius:var(--r-xl);max-width:400px;width:92%;box-shadow:0 24px 80px rgba(0,0,0,0.3);overflow:hidden;animation:slideUpFade 0.2s ease;">
+    <!-- Header -->
+    <div style="background:var(--red-l);padding:20px 24px;border-bottom:1px solid rgba(239,68,68,0.15);">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="width:40px;height:40px;border-radius:12px;background:rgba(239,68,68,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg class="icon icon-sm" style="color:var(--red);"><use href="#icon-alert-triangle"/></svg></div>
+        <div>
+          <div style="font-size:1rem;font-weight:800;color:var(--ink);">Skipping Medicine</div>
+          <div style="font-size:0.78rem;color:var(--muted);font-weight:600;">Let your family know why</div>
+        </div>
+      </div>
+    </div>
+    <!-- Body -->
+    <div style="padding:24px;">
+      <label style="font-size:0.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;display:block;">Reason</label>
+      <select id="missReasonInput" style="width:100%;padding:12px 14px;border-radius:var(--r-md);border:1.5px solid var(--rule-2);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;color:var(--ink);margin-bottom:20px;outline:none;cursor:pointer;">
+        <option value="I ran out of medicine">I ran out of medicine</option>
+        <option value="It makes me feel sick">It makes me feel sick</option>
+        <option value="I already took it earlier">I already took it earlier</option>
+        <option value="I'm away from home">I'm away from home</option>
+        <option value="Other">Other</option>
+      </select>
+      <div style="display:flex;gap:10px;">
+        <button onclick="cancelMissPrompt()" style="flex:1;padding:13px;border-radius:var(--r-md);border:1.5px solid var(--rule);background:var(--surface);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.88rem;font-weight:700;color:var(--muted);cursor:pointer;">Back</button>
+        <button onclick="submitMissDose()" style="flex:2;padding:13px;border-radius:var(--r-md);border:none;background:var(--red);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.88rem;font-weight:800;color:#fff;cursor:pointer;">Skip Medicine</button>
+      </div>
     </div>
   </div>
 </div>
@@ -294,25 +327,53 @@
   </div>
 </div>
 
+<!-- SOS Countdown Modal (10 sec before alarm) -->
+<div id="sosCountdownModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:var(--r-xl);max-width:380px;width:92%;box-shadow:0 24px 80px rgba(239,68,68,0.2);overflow:hidden;animation:slideUpFade 0.2s ease;text-align:center;">
+    <div style="background:linear-gradient(135deg,#EF4444 0%,#B91C1C 100%);padding:28px;position:relative;overflow:hidden;">
+      <div style="position:absolute;right:-20px;top:-20px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.06);"></div>
+      <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,0.7);margin-bottom:8px;">Emergency SOS</div>
+      <div style="font-size:3rem;font-weight:900;color:#fff;line-height:1;" id="sosCountdownNum">10</div>
+      <div style="font-size:0.82rem;color:rgba(255,255,255,0.7);font-weight:600;margin-top:8px;">Sending alert in...</div>
+    </div>
+    <div style="padding:24px;">
+      <div style="font-size:0.85rem;color:var(--muted);font-weight:600;margin-bottom:18px;">Tap cancel if this was accidental</div>
+      <button onclick="cancelSosCountdown()" style="width:100%;padding:15px;border-radius:var(--r-md);border:1.5px solid var(--rule);background:var(--surface);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.95rem;font-weight:800;color:var(--ink);cursor:pointer;">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <!-- Emergency SOS Modal -->
 <div id="sosModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);align-items:center;justify-content:center;">
-  <div style="background:#fff;border-radius:24px;padding:36px 28px;max-width:360px;width:92%;box-shadow:0 24px 80px rgba(239,68,68,0.3);text-align:center;animation:slideUpFade 0.2s ease;border:3px solid var(--red);">
-    <div id="sosPulse" style="width:80px;height:80px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;animation:sosPulse 0.8s ease-in-out infinite alternate;box-shadow:0 0 0 0 rgba(239,68,68,0.6);">
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
-        <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
-      </svg>
+  <div style="background:#fff;border-radius:var(--r-xl);max-width:440px;width:94%;box-shadow:0 24px 80px rgba(239,68,68,0.3);overflow:hidden;animation:slideUpFade 0.2s ease;border:2px solid rgba(239,68,68,0.3);">
+    <!-- Header -->
+    <div style="background:linear-gradient(135deg,#EF4444 0%,#B91C1C 100%);padding:24px 28px;text-align:center;position:relative;overflow:hidden;">
+      <div style="position:absolute;right:-20px;top:-20px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.06);"></div>
+      <div style="width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,0.2);border:3px solid rgba(255,255,255,0.4);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;animation:sosPulse 1s ease-in-out infinite;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <div style="font-size:1.4rem;font-weight:900;color:#fff;letter-spacing:-0.3px;">Emergency SOS Active</div>
+      <div style="font-size:0.78rem;color:rgba(255,255,255,0.7);font-weight:600;margin-top:4px;">Alarm sounding — family is being alerted</div>
     </div>
-    <div style="font-size:1.6rem;font-weight:900;color:var(--red);margin-bottom:8px;letter-spacing:-0.5px;">EMERGENCY SOS</div>
-    <div style="font-size:0.95rem;color:var(--ink);font-weight:600;margin-bottom:6px;">Alarm is sounding to alert people nearby.</div>
-    <div id="sosLocationStatus" style="font-size:0.82rem;color:var(--muted);margin-bottom:4px;font-weight:600;display:flex;align-items:center;gap:4px;justify-content:center;"><svg class="icon icon-sm"><use href="#icon-map-pin"/></svg> Getting your location...</div>
-    <div id="sosLocationDisplay" style="font-size:0.78rem;color:var(--brand);margin-bottom:20px;font-weight:700;font-family:'DM Mono',monospace;min-height:18px;"></div>
-    <button onclick="cancelSos()" style="width:100%;padding:14px;border-radius:14px;border:2px solid var(--rule);background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.95rem;font-weight:700;color:var(--muted);cursor:pointer;">Stop Alarm</button>
+    <!-- Body -->
+    <div style="padding:24px 28px;">
+      <!-- Location status -->
+      <div style="background:var(--canvas-2);border:1.5px solid var(--rule);border-radius:var(--r-md);padding:14px 16px;margin-bottom:12px;">
+        <div id="sosLocationStatus" style="font-size:0.82rem;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:6px;"><svg class="icon icon-sm"><use href="#icon-map-pin"/></svg> Getting your location...</div>
+        <div id="sosLocationDisplay" style="font-size:0.82rem;color:var(--green);font-weight:700;font-family:'DM Mono',monospace;margin-top:4px;min-height:16px;"></div>
+      </div>
+      <!-- Map -->
+      <div id="sosElderMapWrap" style="display:none;width:100%;height:180px;border-radius:var(--r-md);overflow:hidden;border:1.5px solid var(--rule);margin-bottom:16px;">
+        <div id="sosElderMap" style="width:100%;height:100%;"></div>
+      </div>
+      <!-- Stop button -->
+      <button onclick="cancelSos()" style="width:100%;padding:15px;border-radius:var(--r-md);border:1.5px solid var(--rule);background:var(--surface);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.95rem;font-weight:700;color:var(--muted);cursor:pointer;transition:background 0.15s;" onmouseenter="this.style.background='var(--canvas-2)'" onmouseleave="this.style.background='var(--surface)'">Stop Alarm</button>
+    </div>
   </div>
 </div>
 
 <style>
-@keyframes sosPulse { from { box-shadow: 0 0 0 0 rgba(239,68,68,0.7); } to { box-shadow: 0 0 0 20px rgba(239,68,68,0); } }
+@keyframes sosPulse { from { box-shadow: 0 0 0 0 rgba(255,255,255,0.5); } to { box-shadow: 0 0 0 14px rgba(255,255,255,0); } }
 @keyframes medPulse { from { box-shadow: 0 0 0 0 rgba(245,158,11,0.7); } to { box-shadow: 0 0 0 20px rgba(245,158,11,0); } }
 </style>
 
@@ -336,6 +397,7 @@
 })();
 
 let sosAudio = null;
+var sosCountdownTimer = null;
 function sendSosAlert(lat, lon) {
   document.getElementById('sosLat').value = lat ?? '';
   document.getElementById('sosLon').value = lon ?? '';
@@ -347,7 +409,37 @@ function sendSosAlert(lat, lon) {
     .then(() => { if (typeof showToast === 'function') showToast('error', 'Emergency SOS sent! Family alerted!'); })
     .catch(() => {});
 }
+
+// Step 1: Show countdown
 window.openSosModal = function() {
+  var countdownModal = document.getElementById('sosCountdownModal');
+  if (!countdownModal) return;
+  countdownModal.style.display = 'flex';
+  var seconds = 10;
+  var numEl = document.getElementById('sosCountdownNum');
+  if (numEl) numEl.textContent = seconds;
+  if (navigator.vibrate) navigator.vibrate([100]);
+  sosCountdownTimer = setInterval(function() {
+    seconds--;
+    if (numEl) numEl.textContent = seconds;
+    if (navigator.vibrate) navigator.vibrate([50]);
+    if (seconds <= 0) {
+      clearInterval(sosCountdownTimer); sosCountdownTimer = null;
+      countdownModal.style.display = 'none';
+      triggerSosAlarm();
+    }
+  }, 1000);
+};
+
+window.cancelSosCountdown = function() {
+  if (sosCountdownTimer) { clearInterval(sosCountdownTimer); sosCountdownTimer = null; }
+  document.getElementById('sosCountdownModal').style.display = 'none';
+  if (navigator.vibrate) navigator.vibrate(0);
+  if (typeof showToast === 'function') showToast('info', 'SOS cancelled.');
+};
+
+// Step 2: Actually trigger the alarm
+function triggerSosAlarm() {
   const sosModal = document.getElementById('sosModal');
   if (!sosModal) return;
   sosModal.style.display = 'flex';
@@ -356,7 +448,8 @@ window.openSosModal = function() {
   if (locStat)    locStat.innerHTML = '<svg class="icon icon-sm"><use href="#icon-map-pin"/></svg> Getting your location...';
   if (locDisplay) locDisplay.textContent = '';
   if (sosAudio) { sosAudio.pause(); sosAudio.currentTime = 0; }
-  sosAudio = new Audio('assets/sounds/SOS_sound.mp3');
+  var sosSoundKey = localStorage.getItem('warmbee_sos_sound') || 'sos_sos';
+  sosAudio = new Audio('assets/sounds/' + sosSoundKey + '.wav');
   sosAudio.loop = true; sosAudio.volume = 0.8;
   sosAudio.play().catch(() => {});
   if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500, 200, 500]);
@@ -371,6 +464,7 @@ window.openSosModal = function() {
     if (locStat)    locStat.innerHTML = '<svg class="icon icon-sm" style="color:var(--green)"><use href="#icon-check-circle"/></svg> Location captured — family notified!';
     if (locDisplay) locDisplay.textContent = storedLat + ', ' + storedLon;
     sendSosAlert(storedLat, storedLon);
+    showElderSosMap(parseFloat(storedLat), parseFloat(storedLon));
     return;
   }
 
@@ -392,6 +486,7 @@ window.openSosModal = function() {
       const lon = pos.coords.longitude.toFixed(6);
       if (locStat)    locStat.innerHTML = '<svg class="icon icon-sm" style="color:var(--green)"><use href="#icon-check-circle"/></svg> Location captured — updating family!';
       if (locDisplay) locDisplay.textContent = lat + ', ' + lon;
+      showElderSosMap(parseFloat(lat), parseFloat(lon));
       // Update the SOS record with the now-available location
       sendSosAlert(lat, lon);
     },
@@ -408,7 +503,34 @@ window.cancelSos = function() {
   try { if (sosAudio) { sosAudio.pause(); sosAudio.currentTime = 0; sosAudio = null; } } catch (e) {}
   if (navigator.vibrate) navigator.vibrate(0);
   fetch('index.php?page=elder&action=cancel_sos', { method: 'POST' }).catch(() => {});
+  // Clean up map
+  if (window._elderSosMap) { window._elderSosMap.remove(); window._elderSosMap = null; }
+  document.getElementById('sosElderMapWrap').style.display = 'none';
 };
+
+// Show elder's location on a mini map
+var _leafletLoaded = false;
+function showElderSosMap(lat, lon) {
+  var wrap = document.getElementById('sosElderMapWrap');
+  if (!wrap) return;
+  wrap.style.display = 'block';
+  function initMap() {
+    if (window._elderSosMap) { window._elderSosMap.remove(); window._elderSosMap = null; }
+    var map = L.map('sosElderMap', { zoomControl: false, attributionControl: false }).setView([lat, lon], 15);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+    var icon = L.divIcon({
+      html: '<div style="width:32px;height:32px;border-radius:50%;background:#EF4444;border:3px solid #fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(239,68,68,0.5);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="10" r="3"/><path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z"/></svg></div>',
+      className: '', iconSize: [32, 32], iconAnchor: [16, 16]
+    });
+    L.marker([lat, lon], { icon: icon }).addTo(map);
+    window._elderSosMap = map;
+  }
+  if (window.L) { initMap(); return; }
+  if (_leafletLoaded) { setTimeout(initMap, 500); return; }
+  _leafletLoaded = true;
+  var link = document.createElement('link'); link.rel = 'stylesheet'; link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(link);
+  var script = document.createElement('script'); script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; script.onload = initMap; document.head.appendChild(script);
+}
 
 const medSchedule = [
 <?php
@@ -416,13 +538,15 @@ foreach ($medicines as $m) {
     $msId2     = $m['ms_id'] ?? 0;
     $mId2      = $m['mdn_id'] ?? $m['id'] ?? 0;
     $mName2    = $m['mdn_Name'] ?? $m['name'] ?? '';
+    $mDose2    = $m['mdn_Dosage'] ?? $m['dosage'] ?? '';
+    $mPhoto2   = $m['mdn_PhotoURL'] ?? $m['photo_url'] ?? '';
     $mTime2    = $m['ms_ScheduledTime'] ?? $m['scheduled_time'] ?? '';
     $log2      = $logMap[$mId2] ?? null;
     $logStatus = $log2 ? ($log2['dl_Status'] ?? $log2['status'] ?? 'pending') : 'pending';
     $logId     = $log2 ? ($log2['dl_id'] ?? $log2['id'] ?? 0) : 0;
     $snoozeUntil = $log2['dl_SnoozeUntil'] ?? $log2['snooze_until'] ?? '';
     if ($mTime2) {
-        echo "{id:{$msId2},msId:{$msId2},logId:{$logId},status:'{$logStatus}',snoozeUntil:'{$snoozeUntil}',name:'".addslashes($mName2)."',time:'{$mTime2}'},\n";
+        echo "{id:{$msId2},msId:{$msId2},logId:{$logId},status:'{$logStatus}',snoozeUntil:'{$snoozeUntil}',name:'".addslashes($mName2)."',dosage:'".addslashes($mDose2)."',photo:'".addslashes($mPhoto2)."',time:'{$mTime2}'},\n";
     }
 }
 ?>
@@ -458,28 +582,85 @@ function triggerMedAlarm(med) {
   currentMedAlarmLogId = med.logId; currentMedAlarmMsId = med.msId;
   const modal = document.getElementById('medAlarmModal');
   const nameEl = document.getElementById('medAlarmName');
+  const dosageEl = document.getElementById('medAlarmDosage');
+  const timeTextEl = document.getElementById('medAlarmTimeText');
+  const photoEl = document.getElementById('medAlarmPhoto');
+  const photoPlaceholder = document.getElementById('medAlarmPhotoPlaceholder');
   if (nameEl) nameEl.textContent = med.name || 'Medicine';
+  if (dosageEl) dosageEl.textContent = med.dosage || '';
+  if (timeTextEl && med.time) {
+    var t = med.time.split(':'); var h = parseInt(t[0]); var ampm = h >= 12 ? 'PM' : 'AM';
+    timeTextEl.textContent = ((h%12)||12) + ':' + t[1] + ' ' + ampm;
+  }
+  if (med.photo && photoEl) {
+    photoEl.src = med.photo;
+    photoEl.style.display = 'block';
+    if (photoPlaceholder) photoPlaceholder.style.display = 'none';
+  } else {
+    if (photoEl) photoEl.style.display = 'none';
+    if (photoPlaceholder) photoPlaceholder.style.display = 'flex';
+  }
   if (modal) modal.style.display = 'flex';
   if (medAlarmAudio) { medAlarmAudio.pause(); medAlarmAudio.currentTime = 0; }
-  medAlarmAudio = new Audio('assets/sounds/SOS_sound.mp3');
-  medAlarmAudio.volume = 0.6; medAlarmAudio.loop = true;
+  var medSoundKey = localStorage.getItem('warmbee_med_sound') || 'medicine_warm_chime';
+  medAlarmAudio = new Audio('assets/sounds/' + medSoundKey + '.wav');
+  medAlarmAudio.volume = 0.7; medAlarmAudio.loop = true;
   medAlarmAudio.play().catch(() => {});
-  if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 200]);
+  if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500]);
+  startAutoSnooze();
+}
+
+// Auto-snooze after 6 minutes
+var autoSnoozeTimer = null, autoSnoozeCountdown = null;
+function startAutoSnooze() {
+  clearAutoSnooze();
+  var seconds = 360; // 6 minutes
+  var countdownEl = document.getElementById('medAlarmCountdown');
+  autoSnoozeCountdown = setInterval(function() {
+    seconds--;
+    if (countdownEl) {
+      var m = Math.floor(seconds / 60), s = seconds % 60;
+      countdownEl.textContent = m + ':' + (s < 10 ? '0' : '') + s;
+    }
+    if (seconds <= 0) { clearAutoSnooze(); snoozeMedAlarm(); }
+  }, 1000);
+}
+function clearAutoSnooze() {
+  if (autoSnoozeCountdown) { clearInterval(autoSnoozeCountdown); autoSnoozeCountdown = null; }
+  var countdownEl = document.getElementById('medAlarmCountdown');
+  if (countdownEl) countdownEl.textContent = '6:00';
 }
 function stopMedAudio() {
   try { if (medAlarmAudio) { medAlarmAudio.pause(); medAlarmAudio.currentTime = 0; medAlarmAudio = null; } } catch (e) {}
+  clearAutoSnooze();
   if (navigator.vibrate) navigator.vibrate(0);
 }
 
 window.confirmTake = function(msId, logId, name) {
   currentMedAlarmMsId = msId; currentMedAlarmLogId = logId;
-  const nameEl = document.getElementById('medAlarmName');
-  if (nameEl) nameEl.textContent = name || 'Medicine';
-  const modal = document.getElementById('medAlarmModal');
-  if (modal) modal.style.display = 'flex';
-  if (!medAlarmAudio) { medAlarmAudio = new Audio('assets/sounds/SOS_sound.mp3'); medAlarmAudio.volume = 0.6; medAlarmAudio.loop = true; }
-  medAlarmAudio.play().catch(() => {});
-  if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+  showConfirmModal('Take Medicine', 'Mark ' + (name || 'this medicine') + ' as taken?', function() {
+    var formData = new FormData();
+    formData.append('log_id', logId || 0);
+    formData.append('ms_id', msId || 0);
+    formData.append('ajax', '1');
+    fetch('index.php?page=elder&action=take_dose', { method: 'POST', body: formData })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        if (data.success) {
+          medSchedule.forEach(function(med) { if (med.msId === msId) med.status = 'taken'; });
+          triggeredAlarms.delete(msId); _saveTriggeredAlarms();
+          if (typeof showToast === 'function') showToast('success', 'Medicine taken! Well done!');
+          if (data.first_dose && data.affirmation) {
+            var affModal = document.getElementById('affirmationModal');
+            var bodyEl = document.getElementById('affirmationBody');
+            var senderEl = document.getElementById('affirmationSender');
+            if (bodyEl) bodyEl.textContent = '"' + data.affirmation.body + '"';
+            if (senderEl) senderEl.textContent = '— ' + data.affirmation.sender;
+            if (affModal) affModal.style.display = 'flex';
+          } else { setTimeout(function() { window.location.reload(); }, 1500); }
+        }
+      }).catch(function() {});
+  });
 };
 window.takeMedAlarm = function() {
   stopMedAudio();

@@ -49,6 +49,7 @@ match ($page) {
             'calendar'     => $ctrl->calendar(),
             'messages'     => $ctrl->messages(),
             'profile'      => $ctrl->profile(),
+            'settings'     => $ctrl->settings(),
             default        => $ctrl->dashboard(),
         };
     })(),
@@ -155,8 +156,12 @@ match ($page) {
             if ($selectedElderId) {
                 // Unacknowledged missed doses
                 $count += $alerts->countUnacknowledgedMissed($selectedElderId);
-                // Low stock
-                $count += count($meds->getLowStock($selectedElderId));
+                // Low stock (not dismissed)
+                $lowStockMeds = $meds->getLowStock($selectedElderId);
+                foreach ($lowStockMeds as $lm) {
+                    $lmId = (int)($lm['mdn_id'] ?? 0);
+                    if (empty($_SESSION['dismissed_low_stock_mgr'][$lmId])) $count++;
+                }
                 // Upcoming appointments within 3 days
                 $upcoming = $appts->getUpcoming($selectedElderId);
                 foreach ($upcoming as $a) {
@@ -310,6 +315,7 @@ match ($page) {
             'calendar'      => $ctrl->calendar(),
             'notifications' => $ctrl->notifications(),
             'profile'       => $ctrl->profile(),
+            'settings'      => $ctrl->settings(),
             default         => $ctrl->home(),
         };
     })(),

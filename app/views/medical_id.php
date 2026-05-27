@@ -1,13 +1,16 @@
 <?php
-$firstName = htmlspecialchars($elder['user_FirstName'] ?? '');
-$lastName  = htmlspecialchars($elder['user_LastName']  ?? '');
-$fullName  = trim($firstName . ' ' . $lastName) ?: 'Unknown';
-$blood     = htmlspecialchars($elder['user_BloodType'] ?? '—');
-$allergies = htmlspecialchars($elder['user_Allergies'] ?? 'None on record');
-$phone     = htmlspecialchars($elder['user_PhoneNumber'] ?? '—');
-$photo     = $elder['user_PhotoURL'] ?? '';
-$code      = htmlspecialchars($elder['user_PairingCode'] ?? '');
-$allergyList = array_filter(array_map('trim', explode(',', $elder['user_Allergies'] ?? '')));
+$firstName    = htmlspecialchars($elder['user_FirstName'] ?? '');
+$lastName     = htmlspecialchars($elder['user_LastName']  ?? '');
+$fullName     = trim($firstName . ' ' . $lastName) ?: 'Unknown';
+$blood        = htmlspecialchars($elder['user_BloodType'] ?? '—');
+$allergies    = htmlspecialchars($elder['user_Allergies'] ?? 'None on record');
+$phone        = htmlspecialchars($elder['user_PhoneNumber'] ?? '—');
+$photo        = $elder['user_PhotoURL'] ?? '';
+$code         = htmlspecialchars($elder['user_PairingCode'] ?? '');
+$allergyList  = array_filter(array_map('trim', explode(',', $elder['user_Allergies'] ?? '')));
+$dob          = $elder['user_DateOfBirth'] ?? null;
+$medNotes     = htmlspecialchars($elder['user_MedicalNotes'] ?? '');
+$age          = $dob ? (int)date_diff(date_create($dob), date_create('today'))->y : null;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -294,6 +297,30 @@ $allergyList = array_filter(array_map('trim', explode(',', $elder['user_Allergie
       </div>
     </div>
   </div>
+
+  <!-- Medical Info (DOB + Notes) -->
+  <?php if ($age !== null || !empty($medNotes)): ?>
+  <div class="card">
+    <div class="card-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+      Medical Information
+    </div>
+    <div style="padding:14px 18px;">
+      <?php if ($age !== null): ?>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:<?= !empty($medNotes) ? '12px' : '0' ?>;">
+        <div style="font-size:0.75rem;font-weight:700;color:var(--muted);min-width:80px;">Age</div>
+        <div style="font-size:0.9rem;font-weight:700;color:var(--ink);"><?= $age ?> years old (<?= date('M j, Y', strtotime($dob)) ?>)</div>
+      </div>
+      <?php endif; ?>
+      <?php if (!empty($medNotes)): ?>
+      <div style="display:flex;align-items:flex-start;gap:10px;">
+        <div style="font-size:0.75rem;font-weight:700;color:var(--muted);min-width:80px;padding-top:2px;">Notes</div>
+        <div style="font-size:0.9rem;font-weight:700;color:var(--ink);line-height:1.5;"><?= nl2br($medNotes) ?></div>
+      </div>
+      <?php endif; ?>
+    </div>
+  </div>
+  <?php endif; ?>
 
   <!-- Emergency Contacts -->
   <div class="card">
