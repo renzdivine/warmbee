@@ -44,7 +44,7 @@
     --r-pill: 99px;
 }
 
-/* ══ DARK MODE ══ */
+
 html.dark {
     --surface: #111111;
     --canvas: #0A0A0A;
@@ -82,7 +82,7 @@ html.dark {
     --shadow-hover: 0 20px 40px rgba(0,0,0,0.5);
 }
 
-/* ══ HIGH CONTRAST ══ */
+
 html.high-contrast {
     --rule: #CBD5E1;
     --rule-2: #94A3B8;
@@ -102,7 +102,7 @@ html.high-contrast.dark {
     --rule-2: #555555;
 }
 
-/* ── Dark mode: nav pill overrides ── */
+
 html.dark .mgr-nav-pill {
     background: linear-gradient(135deg, rgba(46,154,184,0.15), rgba(46,154,184,0.06));
     box-shadow: inset 0 0 0 1.5px var(--brand), 0 0 12px rgba(46,154,184,0.1);
@@ -116,6 +116,103 @@ html.dark .m-nav-item.active .m-nav-label {
 }
 html.dark .e-nav-item.active .e-nav-label {
     color: #fff;
+}
+
+
+html.dark [style*="background:#fff"][style*="border-radius:18px"],
+html.dark [style*="background:#fff"][style*="grid-template-columns:repeat(7"] {
+    background: var(--surface) !important;
+}
+html.dark [style*="background:#f8fafb"] {
+    background: var(--canvas-2) !important;
+}
+html.dark [style*="border-right:1px solid #f0f2f4"],
+html.dark [style*="border-bottom:1px solid #f0f2f4"] {
+    border-color: var(--rule) !important;
+}
+html.dark [style*="color:#1a2332"],
+html.dark [style*="color:#0e6b7a"] {
+    color: var(--ink) !important;
+}
+html.dark [style*="color:#c0c8d0"] {
+    color: var(--muted-2) !important;
+}
+html.dark [style*="color:#6b7280"] {
+    color: var(--muted) !important;
+}
+html.dark [style*="background:#fafbfc"] {
+    background: var(--canvas) !important;
+}
+
+html.dark [style*="background:'#f0fafa'"],
+html.dark [onmouseenter*="f0fafa"] {
+    --cal-hover: var(--canvas-2);
+}
+
+html.dark [style*="background:#fff"][style*="border-radius:20px"] {
+    background: var(--surface) !important;
+}
+
+
+html.dark .card {
+    background: var(--surface);
+    border-color: var(--rule);
+}
+html.dark .card-header {
+    background: var(--canvas-2);
+    border-color: var(--rule);
+}
+html.dark .elder-banner {
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+}
+html.dark .form-control {
+    background: var(--canvas);
+    border-color: var(--rule);
+    color: var(--ink);
+}
+html.dark .form-control::placeholder {
+    color: var(--muted-2);
+}
+html.dark .modal {
+    background: var(--surface);
+}
+html.dark .modal-header {
+    background: var(--canvas-2);
+    border-color: var(--rule);
+}
+html.dark .modal-footer {
+    border-color: var(--rule);
+}
+html.dark .table-wrap table {
+    background: var(--surface);
+}
+html.dark table thead {
+    background: var(--canvas-2);
+}
+html.dark table tbody tr {
+    border-color: var(--rule);
+}
+html.dark table tbody tr:hover {
+    background: var(--canvas-2);
+}
+html.dark .btn-ghost {
+    color: var(--ink);
+    border-color: var(--rule);
+}
+html.dark .alert {
+    background: var(--canvas-2);
+    border-color: var(--rule);
+}
+
+html.dark [style*="background:#fff;border:1.5px solid var(--rule)"] {
+    background: var(--surface) !important;
+}
+html.dark [style*="background:#fff;border-radius:16px"] {
+    background: var(--surface) !important;
+}
+
+html.dark [style*="background:#fff"][style*="box-shadow:var(--shadow-xs)"] {
+    background: var(--surface) !important;
 }
 
 *,
@@ -142,7 +239,7 @@ body {
     overflow: hidden;
 }
 
-/* ── Custom scrollbar (uniform across content + modals) ── */
+
 *::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -204,7 +301,7 @@ body {
     stroke: none;
 }
 
-/* ── Focus-visible for keyboard accessibility ── */
+
 :focus-visible {
     outline: 2px solid var(--brand);
     outline-offset: 2px;
@@ -721,7 +818,7 @@ td {
     box-shadow: var(--shadow-sm);
 }
 
-/* Calendar Grid */
+
 .cal-grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
@@ -894,7 +991,7 @@ td {
     overflow-y: auto;
     flex: 1;
     background: var(--surface);
-    /* Custom scrollbar */
+    
     scrollbar-width: thin;
     scrollbar-color: var(--rule-2) transparent;
 }
@@ -942,18 +1039,39 @@ td {
     bottom: 28px;
     left: 50%;
     transform: translateX(-50%) translateY(100px);
-    background: #1A2332;
-    color: #fff;
-    border-radius: var(--r-pill);
-    padding: 16px 24px;
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: var(--r-lg);
+    padding: 14px 20px;
     display: flex;
     align-items: center;
     gap: 12px;
     z-index: 9000;
     transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
     white-space: nowrap;
     max-width: 90vw;
+    border: 1.5px solid var(--rule);
+}
+
+#toast.toast-success {
+    border-color: var(--green);
+    background: var(--green-l);
+}
+
+#toast.toast-error {
+    border-color: var(--red);
+    background: var(--red-l);
+}
+
+#toast.toast-warn {
+    border-color: var(--amber);
+    background: var(--amber-l);
+}
+
+#toast.toast-info {
+    border-color: var(--brand);
+    background: var(--brand-lll);
 }
 
 #toast.show {
@@ -961,9 +1079,9 @@ td {
 }
 
 #toastMsg {
-    font-size: 0.95rem;
+    font-size: 0.88rem;
     font-weight: 700;
-    font-family: 'Nunito', sans-serif;
+    color: var(--ink);
 }
 
 @keyframes slideUpFade {
@@ -977,7 +1095,7 @@ td {
     }
 }
 
-/* Lightbox */
+
 #lightbox {
     position: fixed;
     inset: 0;
@@ -1118,7 +1236,7 @@ td {
 
 
 
-/* Day Picker */
+
 .day-picker {
     display: flex;
     gap: 4px;
@@ -1153,17 +1271,17 @@ td {
     color: #fff;
 }
 
-/* Suppress transition on initial load to prevent flash */
+
 .no-transition, .no-transition * {
     transition: none !important;
 }
 
-/* Page entry animation removed */
+
 .elder-page.active, .page.active {
     opacity: 1;
 }
 
-/* ── Global custom scrollbars ─────────────────────────────── */
+
 * {
     scrollbar-width: thin;
     scrollbar-color: var(--rule-2) transparent;

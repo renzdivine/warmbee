@@ -229,12 +229,10 @@ function previewElderPhoto(input) {
   if (!input.files || !input.files[0]) return;
   const reader = new FileReader();
   reader.onload = function(e) {
-    // Update modal preview
     const preview     = document.getElementById('elderPhotoPreview');
     const placeholder = document.getElementById('elderPhotoPlaceholder');
     if (preview)     { preview.src = e.target.result; preview.style.display = 'block'; }
     if (placeholder) placeholder.style.display = 'none';
-    // Update header avatar in real time
     const headerAvatar   = document.getElementById('elderHeaderAvatar');
     const headerInitials = document.getElementById('elderHeaderInitials');
     if (headerAvatar)   { headerAvatar.src = e.target.result; headerAvatar.style.display = 'block'; }

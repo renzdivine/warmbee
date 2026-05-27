@@ -87,12 +87,10 @@ function mgrNav(el, pageId) {
     if (hasSlide) {
       var fromTop = parseFloat(prevTop);
       var fromH   = parseFloat(prevH || activeH);
-      // Start at old position, CSS transition handles the slide
       pill.style.transition = 'none';
       pill.style.top    = fromTop + 'px';
       pill.style.height = fromH + 'px';
       list.insertBefore(pill, list.firstChild);
-      // Force reflow then animate to new position
       pill.offsetTop;
       pill.style.transition = 'top 0.45s cubic-bezier(0.4, 0, 0.1, 1), height 0.45s cubic-bezier(0.4, 0, 0.1, 1)';
       pill.style.top    = activeTop + 'px';
@@ -100,21 +98,15 @@ function mgrNav(el, pageId) {
     } else {
       list.insertBefore(pill, list.firstChild);
     }
-
-    // Save position on every nav click
     list.querySelectorAll(itemSelector).forEach(function(item) {
       item.addEventListener('click', function() {
         sessionStorage.setItem(storageKey + '_top', active.offsetTop);
         sessionStorage.setItem(storageKey + '_h',   active.offsetHeight);
       });
     });
-
-    // Always save current position so next page load can slide from here
     sessionStorage.setItem(storageKey + '_top', activeTop);
     sessionStorage.setItem(storageKey + '_h',   activeH);
   }
-
-  // Reposition all pills (called when font size changes)
   window.repositionNavPills = function() {
     setTimeout(function() {
       ['.mgr-nav-items', '.elder-nav-items'].forEach(function(sel) {
@@ -137,11 +129,9 @@ function mgrNav(el, pageId) {
       if (mgr && localStorage.getItem('mgrNavCollapsed') === '1') mgr.classList.add('collapsed');
       if (eld && localStorage.getItem('eldNavCollapsed') === '1') eld.classList.add('collapsed');
     }
-    // Remove pre-collapsed classes — real collapsed class is now applied
     document.documentElement.classList.remove('mgr-pre-collapsed', 'eld-pre-collapsed');
     requestAnimationFrame(function() {
       requestAnimationFrame(function() {
-        // Remove both the JS-injected and head style tags to restore all transitions
         var s1 = document.getElementById('nav-init');
         var s2 = document.getElementById('nav-pre-style');
         if (s1) s1.remove();
@@ -368,19 +358,15 @@ function openModal(id)  { document.getElementById(id).classList.remove('hidden')
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Close overlay on backdrop click
   document.querySelectorAll('.overlay').forEach(o => {
     o.addEventListener('click', function(e) {
       if (e.target === o) o.classList.add('hidden');
     });
   });
-  // Close overlay when .modal-close button is clicked (for buttons without explicit onclick)
   document.addEventListener('click', function(e) {
     const closeBtn = e.target.closest('.modal-close');
     if (!closeBtn) return;
-    // Only handle if no onclick already set
     if (closeBtn.getAttribute('onclick')) return;
-    // Don't intercept form submit buttons (used as dismiss in notification pages)
     if (closeBtn.type === 'submit') return;
     const overlay = closeBtn.closest('.overlay');
     if (overlay) overlay.classList.add('hidden');
@@ -391,13 +377,15 @@ function showToast(type, msg) {
   const t = document.getElementById('toast');
   document.getElementById('toastMsg').textContent = msg;
   const icons = {
-    success: '<svg class="icon" style="color:#86EFAC"><use href="#icon-check-circle"/></svg>',
-    error:   '<svg class="icon" style="color:#FCA5A5"><use href="#icon-alert-triangle"/></svg>',
-    warn:    '<svg class="icon" style="color:#FCD34D"><use href="#icon-alert-triangle"/></svg>',
-    info:    '<svg class="icon" style="color:#93C5FD"><use href="#icon-bell"/></svg>',
-    brand:   '<svg class="icon" style="color:#93C5FD"><use href="#icon-star"/></svg>',
+    success: '<svg class="icon" style="color:var(--green)"><use href="#icon-check-circle"/></svg>',
+    error:   '<svg class="icon" style="color:var(--red)"><use href="#icon-alert-triangle"/></svg>',
+    warn:    '<svg class="icon" style="color:var(--amber)"><use href="#icon-alert-triangle"/></svg>',
+    info:    '<svg class="icon" style="color:var(--brand)"><use href="#icon-bell"/></svg>',
+    brand:   '<svg class="icon" style="color:var(--brand)"><use href="#icon-star"/></svg>',
   };
   document.getElementById('toastIcon').innerHTML = icons[type] || icons.success;
+  t.className = '';
+  t.classList.add('toast-' + (type || 'success'));
   t.classList.add('show');
   clearTimeout(t._t);
   t._t = setTimeout(() => t.classList.remove('show'), 3500);

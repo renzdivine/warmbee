@@ -337,7 +337,6 @@ function openEditMedModal(m) {
   document.getElementById('editMedStatus').value  = m.is_active;
   document.getElementById('editMedNotes').value   = m.notes || '';
   document.getElementById('editMedRemovePhoto').value = '0';
-  // Set day picker
   const days = (m.days || 'Mon,Tue,Wed,Thu,Fri,Sat,Sun').split(',').map(d => d.trim());
   document.querySelectorAll('#editDayPicker .day-btn').forEach(btn => {
     btn.classList.toggle('active', days.includes(btn.dataset.day));
@@ -359,8 +358,6 @@ function removeMedPhoto() {
   if (placeholder) placeholder.style.display = 'flex';
   if (removeBtn) removeBtn.style.display = 'none';
 }
-
-// Day picker logic
 function syncDayPicker(pickerId, hiddenId) {
   const active = [...document.querySelectorAll('#' + pickerId + ' .day-btn.active')]
     .map(b => b.dataset.day);

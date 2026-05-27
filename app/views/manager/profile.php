@@ -265,9 +265,6 @@ function scanFrame() {
   if (!code || !code.data) return;
   const raw = code.data.trim();
   let pairingCode = null;
-  // Handle both formats:
-  // 1. Full URL: http://host/index.php?page=medical_id&code=WB-XXXXXX
-  // 2. Plain code: WB-XXXXXX
   if (raw.toUpperCase().startsWith('WB-')) {
     pairingCode = raw.toUpperCase();
   } else {

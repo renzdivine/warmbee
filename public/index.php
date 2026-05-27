@@ -1,25 +1,17 @@
 <?php
 date_default_timezone_set('Asia/Manila');
 session_start();
-
-// ── CSRF Token ──
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
-
-// Helper: generate hidden CSRF input for forms
 function csrf_field(): string {
     return '<input type="hidden" name="_csrf" value="' . htmlspecialchars($_SESSION['csrf_token']) . '">';
 }
-
-// Helper: validate CSRF token on POST requests
 function csrf_verify(): bool {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') return true;
     $token = $_POST['_csrf'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
     return hash_equals($_SESSION['csrf_token'] ?? '', $token);
 }
-
-// Helper: validate uploaded file MIME type
 function validate_image_upload(array $file, int $maxSize = 5242880): ?string {
     if ($file['error'] !== UPLOAD_ERR_OK) return null;
     if ($file['size'] > $maxSize) return null;
@@ -40,8 +32,6 @@ $tab    = $_GET['tab']    ?? null;
 $action = $_GET['action'] ?? 'index';
 $isLoggedIn = isset($_SESSION['user_role']);
 $userRole   = $_SESSION['user_role'] ?? null;
-
-// ── CSRF verification for all POST requests (except API/AJAX) ──
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $page !== 'api') {
     if (!csrf_verify()) {
         $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Session expired. Please try again.'];
@@ -71,7 +61,6 @@ match ($page) {
         };
     })(),
     'manager' => (function () use ($tab) {
-        // Allow access if user has cm_id (auto-switch role if needed)
         if (($_SESSION['user_role'] ?? '') !== 'manager') {
             if (!empty($_SESSION['cm_id'])) {
                 $_SESSION['user_role'] = 'manager';
@@ -191,19 +180,15 @@ match ($page) {
             $selectedElderId = (int) ($_SESSION['mgr_selected_elder_id'] ?? 0);
             if (!$selectedElderId && !empty($elders)) { $selectedElderId = (int) $elders[0]['user_id']; }
             $count = 0;
-            // 2FA unprotected
             $mgr = $cms->findById($cmId);
             if (empty($mgr['cm_2fa_enabled'])) $count++;
             if ($selectedElderId) {
-                // Unacknowledged missed doses
                 $count += $alerts->countUnacknowledgedMissed($selectedElderId);
-                // Low stock (not dismissed)
                 $lowStockMeds = $meds->getLowStock($selectedElderId);
                 foreach ($lowStockMeds as $lm) {
                     $lmId = (int)($lm['mdn_id'] ?? 0);
                     if (empty($_SESSION['dismissed_low_stock_mgr'][$lmId])) $count++;
                 }
-                // Upcoming appointments within 3 days
                 $upcoming = $appts->getUpcoming($selectedElderId);
                 foreach ($upcoming as $a) {
                     $diff = (int)((strtotime($a['apm_DateTime']) - strtotime('today')) / 86400);
@@ -231,7 +216,7 @@ match ($page) {
             if ($dismissed && $showingId > 0) {
                 $_SESSION['sos_dismissed_ids'][$showingId] = true;
                 unset($_SESSION['sos_showing_id']);
-                echo json_encode(['sos' => false]); exit;
+                echo json_encode(['sos' => false, 'all_active_sos' => []]); exit;
             }
 
             $selectedElderId = (int) ($_SESSION['mgr_selected_elder_id'] ?? 0);
@@ -239,6 +224,7 @@ match ($page) {
 
             $allSos = [];
             $allActiveSosElders = [];
+            $dismissedIds = $_SESSION['sos_dismissed_ids'] ?? [];
             foreach ($elders as $elder) {
                 $elderId = (int) $elder['user_id'];
                 $latestSos = $alerts->getLatestSos($elderId);
@@ -246,7 +232,7 @@ match ($page) {
                     $latestSos['elder_name'] = trim(($elder['user_FirstName'] ?? '') . ' ' . ($elder['user_LastName'] ?? ''));
                     $latestSos['elder_id'] = $elderId;
                     $allSos[] = $latestSos;
-                    if (empty($latestSos['sos_CancelledAt'])) {
+                    if (empty($latestSos['sos_CancelledAt']) && empty($dismissedIds[(int)$latestSos['sos_id']])) {
                         $allActiveSosElders[] = $elderId;
                     }
                 }
@@ -324,7 +310,6 @@ match ($page) {
         exit;
     })(),
     'elder' => (function () use ($tab, $action) {
-        // Allow access if user has user_id (auto-switch role if needed)
         if (($_SESSION['user_role'] ?? '') !== 'elder') {
             if (!empty($_SESSION['user_id'])) {
                 $_SESSION['user_role'] = 'elder';
@@ -379,7 +364,6 @@ match ($page) {
         };
     })(),
     'medical_id' => (function () {
-        // Public QR Medical ID — no login required
         $code = strtoupper(trim($_GET['code'] ?? ''));
         require_once BASE_PATH . '/app/models/UserModel.php';
         require_once BASE_PATH . '/app/models/EmergencyContactModel.php';

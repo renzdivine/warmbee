@@ -1,10 +1,7 @@
 
-/* ============================================================
-   WarmBee — Comprehensive Responsive Stylesheet
-   Breakpoints: 1024px | 900px | 768px | 600px | 480px | 360px
-   ============================================================ */
 
-/* ── 1024px: Tablet Landscape ── */
+
+
 @media (max-width: 1024px) {
   .elder-main,
   .mgr-main {
@@ -32,9 +29,9 @@
   }
 }
 
-/* ── 900px: Tablet Portrait / Sidenav breakpoint ── */
+
 @media (max-width: 900px) {
-  /* ── Layout ── */
+  
   html, body {
     overflow: auto;
     height: auto;
@@ -59,7 +56,7 @@
     overflow-x: hidden;
   }
 
-  /* ── Topnav ── */
+  
   .elder-topnav,
   .mgr-topnav {
     padding: 0;
@@ -70,7 +67,7 @@
     font-size: 0.85rem;
   }
 
-  /* ── Stats Row ── */
+  
   .e-stat-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -85,13 +82,13 @@
     font-size: 1.6rem;
   }
 
-  /* ── Medicine Grid ── */
+  
   .e-med-grid {
     grid-template-columns: 1fr;
     gap: 12px;
   }
 
-  /* ── Greeting ── */
+  
   .e-greeting {
     padding: 20px 22px;
   }
@@ -100,7 +97,7 @@
     font-size: 2rem;
   }
 
-  /* ── Appointment items ── */
+  
   .appt-item {
     flex-wrap: wrap;
     gap: 12px;
@@ -111,42 +108,42 @@
     justify-content: flex-end;
   }
 
-  /* ── Cards grid ── */
+  
   .g2 {
     grid-template-columns: 1fr;
   }
 
-  /* ── Elder banner ── */
+  
   .elder-banner {
     flex-wrap: wrap;
     gap: 12px;
     padding: 18px;
   }
 
-  /* ── Manager dashboard grids ── */
+  
   .dash-grid-2,
   .dash-grid-3 {
     grid-template-columns: 1fr;
   }
 
-  /* ── Page title ── */
+  
   .page-title-bar .h2 {
     font-size: 1.2rem;
   }
 
-  /* ── Modals ── */
+  
   .modal {
     max-width: calc(100vw - 24px);
     margin: 0 12px;
   }
 
-  /* ── Table ── */
+  
   .table-wrap {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
   }
 
-  /* ── Calendar ── */
+  
   .cal-head {
     font-size: 0.62rem;
     padding: 6px 0;
@@ -160,14 +157,14 @@
     font-size: 0.78rem;
   }
 
-  /* ── SOS button ── */
+  
   .e-sos-btn {
     font-size: 1.2rem;
     padding: 20px;
     gap: 10px;
   }
 
-  /* ── Affirmation bubble ── */
+  
   .e-affirmation-bubble {
     padding: 18px 20px;
   }
@@ -176,52 +173,52 @@
     font-size: 1rem;
   }
 
-  /* ── History rows ── */
+  
   .e-history-row {
     padding: 14px 16px;
     gap: 12px;
   }
 
-  /* ── Profile ── */
+  
   .e-profile-name {
     font-size: 1.6rem;
   }
 
-  /* ── Pair code ── */
+  
   .e-pair-code {
     font-size: 2rem;
     letter-spacing: 5px;
     padding: 18px;
   }
 
-  /* ── Manager messages / alerts layout ── */
+  
   .flex-between {
     flex-wrap: wrap;
     gap: 8px;
   }
 }
 
-/* ── 768px: Small Tablet ── */
+
 @media (max-width: 768px) {
-  /* ── Nav Clock: hide on very small space ── */
+  
   #mgrClockText,
   #elderClockText {
     display: none;
   }
 
-  /* ── All 2-column grids collapse to 1 column ── */
+  
   [style*="grid-template-columns:1fr 1fr"],
   [style*="grid-template-columns: 1fr 1fr"] {
     grid-template-columns: 1fr !important;
   }
 
-  /* ── Appointment cards: stack vertically ── */
+  
   .page .card > div[style*="display:flex"][style*="gap:16px"],
   .elder-page .card > div[style*="display:flex"][style*="gap:16px"] {
     flex-wrap: wrap !important;
   }
 
-  /* ── Banner stats row: wrap on small screens ── */
+  
   .e-greeting {
     flex-wrap: wrap !important;
     padding: 18px;
@@ -231,14 +228,14 @@
     margin-top: 10px;
   }
 
-  /* ── Elder banner on profile ── */
+  
   .elder-banner {
     flex-wrap: wrap !important;
     gap: 12px !important;
     padding: 18px !important;
   }
 
-  /* ── Greeting ── */
+  
 
   .e-greeting-name {
     font-size: 1.75rem;
@@ -254,7 +251,7 @@
     padding: 5px 10px;
   }
 
-  /* ── Stats ── */
+  
   .e-stat-row {
     grid-template-columns: 1fr 1fr;
   }
@@ -267,7 +264,7 @@
     font-size: 0.72rem;
   }
 
-  /* ── Medicine cards ── */
+  
   .e-med-card {
     padding: 18px;
   }
@@ -276,7 +273,7 @@
     font-size: 1rem;
   }
 
-  /* ── Appointment items ── */
+  
   .e-appt-item {
     flex-wrap: wrap;
     gap: 10px;
@@ -299,7 +296,7 @@
     font-size: 1.5rem;
   }
 
-  /* ── Achievements ── */
+  
   .e-ach-grid {
     gap: 10px;
   }
@@ -309,7 +306,7 @@
     padding: 12px;
   }
 
-  /* ── Modals ── */
+  
   .modal-body {
     padding: 16px 18px;
   }
@@ -328,7 +325,7 @@
     justify-content: center;
   }
 
-  /* ── Cards ── */
+  
   .card-p {
     padding: 14px 16px;
   }
@@ -341,17 +338,17 @@
     padding: 14px 18px;
   }
 
-  /* ── Manager pages ── */
+  
   .mgr-main {
     padding: 16px 14px 60px;
   }
 
-  /* ── Alerts page ── */
+  
   .alert {
     padding: 10px 14px;
   }
 
-  /* ── Profile ── */
+  
   .e-info-row {
     flex-direction: column;
     align-items: flex-start;
@@ -363,7 +360,7 @@
     font-size: 0.95rem;
   }
 
-  /* ── Manager banner ── */
+  
   .elder-banner {
     padding: 14px 16px;
     gap: 10px;
@@ -375,13 +372,13 @@
     height: 40px;
   }
 
-  /* ── Manager schedule page: day badges ── */
+  
   .days-badge {
     font-size: 0.62rem;
     padding: 3px 7px;
   }
 
-  /* ── Toast ── */
+  
   #toast {
     bottom: 16px;
     padding: 12px 18px;
@@ -393,14 +390,14 @@
   }
 }
 
-/* ── 600px: Mobile Landscape / Large Phone ── */
+
 @media (max-width: 600px) {
-  /* ── Base font adjustments ── */
+  
   html {
     font-size: 12px;
   }
 
-  /* ── Action buttons: icon-only on mobile ── */
+  
   .btn-icon-hover {
     max-width: none !important;
     padding: 7px !important;
@@ -414,7 +411,7 @@
     display: none !important;
   }
 
-  /* ── Alarm/SOS modals: fit mobile screen ── */
+  
   #medAlarmModal > div,
   #sosModal > div,
   #sosCountdownModal > div,
@@ -426,7 +423,7 @@
     overflow-y: auto !important;
   }
 
-  /* ── Alarm modal internal sizing ── */
+  
   #medAlarmModal > div > div,
   #sosModal > div > div,
   #sosCountdownModal > div > div {
@@ -437,7 +434,7 @@
     overflow-y: auto !important;
   }
 
-  /* ── Alarm modal header/body: compact padding ── */
+  
   #medAlarmModal [style*="padding:24px 28px"],
   #medAlarmModal [style*="padding:28px"],
   #sosModal [style*="padding:24px 28px"],
@@ -445,7 +442,7 @@
     padding: 18px 20px !important;
   }
 
-  /* ── Medicine alarm photo: smaller on mobile ── */
+  
   #medAlarmPhotoWrap img,
   #medAlarmPhotoPlaceholder {
     width: 60px !important;
@@ -453,7 +450,7 @@
     border-radius: 12px !important;
   }
 
-  /* ── Alarm modal title: smaller ── */
+  
   #medAlarmModal [style*="font-size:1.5rem"],
   #sosModal [style*="font-size:1.4rem"] {
     font-size: 1.15rem !important;
@@ -463,30 +460,30 @@
     font-size: 1.05rem !important;
   }
 
-  /* ── Sidebar overlay: full width on mobile ── */
+  
   .mgr-sidenav,
   .elder-sidenav {
     width: min(280px, calc(100vw - 48px)) !important;
   }
 
-  /* ── Home page: stats row smaller ── */
+  
   .e-greeting [style*="border-radius:var(--r-xl)"] {
     flex-wrap: wrap;
     gap: 0;
   }
 
-  /* ── Appointment cards: wrap actions below ── */
+  
   .page > div > div[style*="border-radius:16px"] > div[style*="display:flex"][style*="gap:16px"] {
     flex-wrap: wrap !important;
     gap: 12px !important;
   }
 
-  /* ── Calendar: smaller cells ── */
+  
   .cal-grid {
     gap: 1px !important;
   }
 
-  /* ── Calendar cells on mobile ── */
+  
   [style*="grid-template-columns:repeat(7,1fr)"] > div {
     min-height: 48px !important;
     padding: 4px 2px !important;
@@ -498,19 +495,19 @@
     padding: 6px 0 !important;
   }
 
-  /* ── Calendar dots smaller ── */
+  
   [style*="grid-template-columns:repeat(7,1fr)"] span[style*="width:9px"] {
     width: 6px !important;
     height: 6px !important;
   }
 
-  /* ── Calendar header gradient: reduce padding ── */
+  
   [style*="linear-gradient(135deg,#2E9AB8"],
   [style*="linear-gradient(135deg,#D4A017"] {
     padding: 14px 16px !important;
   }
 
-  /* ── Tables: horizontal scroll ── */
+  
   .table-wrap {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -519,7 +516,7 @@
     min-width: 500px;
   }
 
-  /* ── Topnav ── */
+  
   .elder-topnav,
   .mgr-topnav {
     height: 56px;
@@ -543,7 +540,7 @@
     font-size: 0.95rem;
   }
 
-  /* ── Greeting ── */
+  
   .e-greeting {
     padding: 16px;
     border-radius: 18px;
@@ -554,7 +551,7 @@
     flex-wrap: wrap;
   }
 
-  /* ── Stats: single column on phones ── */
+  
   .e-stat-row {
     grid-template-columns: 1fr 1fr;
     gap: 8px;
@@ -568,7 +565,7 @@
     font-size: 1.4rem;
   }
 
-  /* ── Medicine grid ── */
+  
   .e-med-grid {
     grid-template-columns: 1fr;
   }
@@ -577,7 +574,7 @@
     padding: 16px;
   }
 
-  /* ── Affirmation ── */
+  
   .e-affirmation-bubble {
     padding: 14px 16px;
     border-radius: 18px;
@@ -587,7 +584,7 @@
     font-size: 0.95rem;
   }
 
-  /* ── SOS Button ── */
+  
   .e-sos-btn {
     font-size: 1.1rem;
     padding: 18px 16px;
@@ -595,7 +592,7 @@
     gap: 8px;
   }
 
-  /* ── Appointment items ── */
+  
   .e-appt-item {
     padding: 14px;
     gap: 10px;
@@ -618,7 +615,7 @@
     font-size: 0.85rem;
   }
 
-  /* ── Manager appointment items ── */
+  
   .appt-item {
     padding: 12px;
     gap: 10px;
@@ -629,20 +626,20 @@
     gap: 6px;
   }
 
-  /* ── Appointment card inner layout: stack on mobile ── */
+  
   [style*="display:flex"][style*="gap:16px"][style*="padding:16px 20px"] {
     flex-wrap: wrap !important;
     padding: 14px !important;
     gap: 12px !important;
   }
 
-  /* ── Profile banner: ensure name doesn't overflow ── */
+  
   .elder-banner [style*="font-size:1.25rem"] {
     font-size: 1.05rem !important;
     white-space: normal !important;
   }
 
-  /* ── Calendar ── */
+  
   .cal-grid {
     gap: 2px;
   }
@@ -660,14 +657,14 @@
     font-size: 0.72rem;
   }
 
-  /* ── Pair code ── */
+  
   .e-pair-code {
     font-size: 1.6rem;
     letter-spacing: 4px;
     padding: 14px;
   }
 
-  /* ── EC items ── */
+  
   .e-ec-item {
     flex-wrap: wrap;
     gap: 10px;
@@ -680,7 +677,7 @@
     margin-left: 0;
   }
 
-  /* ── Profile ── */
+  
   .e-profile-name {
     font-size: 1.4rem;
   }
@@ -690,14 +687,14 @@
     height: 88px;
   }
 
-  /* ── History rows ── */
+  
   .e-history-row {
     padding: 12px;
     gap: 10px;
     flex-wrap: wrap;
   }
 
-  /* ── Notification items ── */
+  
   .e-notif-item {
     padding: 14px;
     gap: 12px;
@@ -711,7 +708,7 @@
     font-size: 0.88rem;
   }
 
-  /* ── Manager main padding ── */
+  
   .mgr-main {
     padding: 14px 12px 64px;
   }
@@ -720,12 +717,12 @@
     padding: 14px 12px 64px;
   }
 
-  /* ── Page title ── */
+  
   .page-title-bar .h2 {
     font-size: 1.1rem;
   }
 
-  /* ── Buttons ── */
+  
   .btn {
     padding: 8px 14px;
     font-size: 0.82rem;
@@ -736,7 +733,7 @@
     font-size: 0.75rem;
   }
 
-  /* ── btn-icon-hover: icon-only on mobile ── */
+  
   .btn-icon-hover {
     max-width: none;
     padding: 7px;
@@ -750,13 +747,13 @@
     display: none;
   }
 
-  /* ── Form controls ── */
+  
   .form-control {
     font-size: 0.88rem;
     padding: 9px 12px;
   }
 
-  /* ── Modals: full-screen feel ── */
+  
   .overlay {
     padding: 0;
     align-items: flex-end;
@@ -775,53 +772,53 @@
     overflow-y: auto;
   }
 
-  /* ── Flex between wraps ── */
+  
   .flex-between {
     flex-wrap: wrap;
     gap: 8px;
   }
 
-  /* ── Manager dashboard stat cards ── */
+  
   .dash-stat-grid {
     grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
 
-  /* ── Manager alerts list ── */
+  
   .alert-item {
     flex-wrap: wrap;
     gap: 8px;
   }
 
-  /* ── Messages page ── */
+  
   .message-item {
     flex-wrap: wrap;
   }
 
-  /* ── Table: make scrollable ── */
+  
   table {
     min-width: 540px;
   }
 
-  /* ── Badge wrap ── */
+  
   .badge {
     font-size: 0.62rem;
     padding: 2px 7px;
   }
 
-  /* ── Divider spacing ── */
+  
   .divider {
     margin: 16px 0;
   }
 }
 
-/* ── 480px: Small Phones ── */
+
 @media (max-width: 480px) {
   html {
     font-size: 11px;
   }
 
-  /* ── Greeting ── */
+  
   .e-greeting-name {
     font-size: 1.4rem;
   }
@@ -831,7 +828,7 @@
     padding: 4px 10px;
   }
 
-  /* ── Greeting banner: stack vertically ── */
+  
   .e-greeting {
     flex-direction: column !important;
     align-items: flex-start !important;
@@ -844,7 +841,7 @@
     overflow-x: auto;
   }
 
-  /* ── Stats: 2 column still ── */
+  
   .e-stat-row {
     grid-template-columns: 1fr 1fr;
     gap: 8px;
@@ -859,7 +856,7 @@
     border-radius: 16px;
   }
 
-  /* ── Achievement badges ── */
+  
   .e-ach-badge {
     min-width: 68px;
     padding: 10px 8px;
@@ -869,25 +866,25 @@
     font-size: 0.68rem;
   }
 
-  /* ── Pair code ── */
+  
   .e-pair-code {
     font-size: 1.3rem;
     letter-spacing: 3px;
     padding: 12px;
   }
 
-  /* ── SOS ── */
+  
   .e-sos-btn {
     font-size: 1rem;
     padding: 16px;
   }
 
-  /* ── Appointment ── */
+  
   .e-appt-day {
     font-size: 1.4rem;
   }
 
-  /* ── Manager: elder banner ── */
+  
   .elder-banner {
     padding: 12px !important;
     gap: 10px !important;
@@ -900,7 +897,7 @@
     height: 52px !important;
   }
 
-  /* ── Cards ── */
+  
   .card-p {
     padding: 12px 14px;
   }
@@ -909,13 +906,13 @@
     padding: 14px;
   }
 
-  /* ── History ── */
+  
   .e-history-dot {
     width: 10px;
     height: 10px;
   }
 
-  /* ── Topnav height ── */
+  
   .elder-topnav,
   .mgr-topnav {
     height: 52px;
@@ -927,7 +924,7 @@
     overflow-x: hidden;
   }
 
-  /* ── Calendar ── */
+  
   .cal-day-num {
     font-size: 0.68rem;
   }
@@ -936,7 +933,7 @@
     font-size: 0.55rem;
   }
 
-  /* ── Profile avatar ── */
+  
   .e-profile-avatar {
     width: 76px;
     height: 76px;
@@ -946,7 +943,7 @@
     font-size: 1.25rem;
   }
 
-  /* ── Modal ── */
+  
   .modal-title {
     font-size: 0.92rem;
   }
@@ -955,18 +952,18 @@
     padding: 14px;
   }
 
-  /* ── Form ── */
+  
   .form-control {
     font-size: 0.85rem;
   }
 
-  /* ── Buttons ── */
+  
   .btn {
     padding: 7px 12px;
     font-size: 0.8rem;
   }
 
-  /* ── Toast ── */
+  
   #toast {
     padding: 10px 14px;
     bottom: 12px;
@@ -976,13 +973,13 @@
     font-size: 0.82rem;
   }
 
-  /* ── Appointment card date block: smaller on phones ── */
+  
   [style*="min-width:58px"] {
     min-width: 48px !important;
     padding: 8px 10px !important;
   }
 
-  /* ── Inline stats in greeting: smaller text ── */
+  
   .e-greeting [style*="font-size:1.4rem"] {
     font-size: 1.1rem !important;
   }
@@ -993,7 +990,7 @@
     padding: 10px 12px !important;
   }
 
-  /* ── Page title bar ── */
+  
   .page-title-bar {
     margin-bottom: 12px !important;
   }
@@ -1002,12 +999,12 @@
     font-size: 1rem;
   }
 
-  /* ── Flex-between: tighter ── */
+  
   .flex-between {
     gap: 6px;
   }
 
-  /* ── Card headers ── */
+  
   .card-header {
     padding: 10px 14px !important;
   }
@@ -1017,7 +1014,7 @@
   }
 }
 
-/* ── 360px: Very Small Phones ── */
+
 @media (max-width: 360px) {
   html {
     font-size: 10px;
@@ -1061,7 +1058,7 @@
     padding: 12px 14px;
   }
 
-  /* ── Profile banner: tighter on tiny phones ── */
+  
   .elder-banner {
     padding: 10px !important;
     gap: 8px !important;
@@ -1073,7 +1070,7 @@
     height: 44px !important;
   }
 
-  /* ── Greeting stats: single row scroll ── */
+  
   .e-greeting [style*="display:flex"][style*="gap:1px"] {
     gap: 0 !important;
   }
@@ -1082,7 +1079,7 @@
     padding: 8px 10px !important;
   }
 
-  /* ── SOS button: compact ── */
+  
   [onclick="openSosModal()"] {
     padding: 16px 18px !important;
     gap: 14px !important;
@@ -1101,29 +1098,29 @@
     font-size: 0.72rem !important;
   }
 
-  /* ── Appointment cards: tighter padding ── */
+  
   [style*="padding:16px 20px"] {
     padding: 12px 14px !important;
   }
 
-  /* ── Medicine alarm modal ── */
+  
   #medAlarmModal > div > div {
     width: 98% !important;
   }
 
-  /* ── Card internal padding ── */
+  
   .card-header {
     padding: 8px 12px !important;
   }
 
-  /* ── Main content padding ── */
+  
   .mgr-main,
   .elder-main {
     padding: 10px 8px 60px !important;
   }
 }
 
-/* ── Touch-friendly tap targets ── */
+
 @media (hover: none) and (pointer: coarse) {
   .btn,
   .e-nav-item,
@@ -1144,50 +1141,50 @@
   }
 }
 
-/* ── Utility: hide on mobile ── */
+
 @media (max-width: 600px) {
   .hide-mobile {
     display: none !important;
   }
 
-  /* ── Inline 2-col grids (profile pages): collapse to 1 column ── */
+  
   [style*="grid-template-columns:1fr 1fr"],
   [style*="grid-template-columns: 1fr 1fr"] {
     grid-template-columns: 1fr !important;
   }
 
-  /* ── Inline g2 grids in modals ── */
+  
   .g2 {
     grid-template-columns: 1fr !important;
   }
 }
 
-/* ── Utility: hide on desktop ── */
+
 @media (min-width: 601px) {
   .hide-desktop {
     display: none !important;
   }
 }
 
-/* ── Smooth scrolling for touch ── */
+
 .elder-main,
 .mgr-main,
 .modal-body {
   -webkit-overflow-scrolling: touch;
 }
 
-/* ── Prevent horizontal overflow ── */
+
 html, body {
   overflow-x: hidden;
 }
 
-/* ── Ensure images are responsive ── */
+
 img {
   max-width: 100%;
   height: auto;
 }
 
-/* ── Make tables scrollable horizontally on mobile ── */
+
 @media (max-width: 768px) {
   .table-wrap {
     overflow-x: auto;
@@ -1200,7 +1197,7 @@ img {
   }
 }
 
-/* ── Fix overlays on mobile ── */
+
 @media (max-width: 600px) {
   .overlay {
     padding: 0;
@@ -1229,7 +1226,7 @@ img {
   }
 }
 
-/* ── Manager nav: hamburger always visible on mobile ── */
+
 @media (max-width: 900px) {
   .mgr-topnav .nav-toggle,
   .elder-topnav .nav-toggle {

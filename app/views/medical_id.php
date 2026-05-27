@@ -39,7 +39,7 @@ $age          = $dob ? (int)date_diff(date_create($dob), date_create('today'))->
       padding-bottom: 48px;
     }
 
-    /* ── HERO HEADER ── */
+    
     .hero {
       background: linear-gradient(145deg, #7f1d1d 0%, #991b1b 40%, #EF4444 100%);
       padding: 28px 20px 56px;
@@ -75,7 +75,7 @@ $age          = $dob ? (int)date_diff(date_create($dob), date_create('today'))->
     .hero-title { font-size: 1.7rem; font-weight: 900; color: #fff; letter-spacing: -0.5px; position: relative; z-index: 1; }
     .hero-sub   { font-size: 0.82rem; color: rgba(255,255,255,0.7); font-weight: 600; margin-top: 4px; position: relative; z-index: 1; }
 
-    /* ── 911 CALL BUTTON ── */
+    
     .call-911 {
       display: flex; align-items: center; justify-content: center; gap: 10px;
       background: #fff; color: var(--red-d);
@@ -91,7 +91,7 @@ $age          = $dob ? (int)date_diff(date_create($dob), date_create('today'))->
       background: var(--red-l); display: flex; align-items: center; justify-content: center;
     }
 
-    /* ── CARDS ── */
+    
     .wrap { padding: 16px; margin-top: 16px; display: flex; flex-direction: column; gap: 14px; }
     .card {
       background: var(--surface); border-radius: 20px;
@@ -106,7 +106,7 @@ $age          = $dob ? (int)date_diff(date_create($dob), date_create('today'))->
       display: flex; align-items: center; gap: 8px;
     }
 
-    /* ── PERSON ── */
+    
     .person-row {
       display: flex; align-items: center; gap: 16px; padding: 18px;
     }
@@ -128,7 +128,7 @@ $age          = $dob ? (int)date_diff(date_create($dob), date_create('today'))->
     }
     .person-code { font-size: 0.7rem; color: var(--muted); font-family: 'DM Mono', monospace; margin-top: 6px; }
 
-    /* ── BLOOD TYPE ── */
+    
     .blood-row { display: flex; align-items: center; gap: 18px; padding: 18px; }
     .blood-badge {
       width: 84px; height: 84px; border-radius: 20px;
@@ -140,7 +140,7 @@ $age          = $dob ? (int)date_diff(date_create($dob), date_create('today'))->
     .blood-label { font-size: 0.7rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
     .blood-value { font-size: 2rem; font-weight: 900; color: var(--ink); line-height: 1.1; margin-top: 2px; }
 
-    /* ── ALLERGY PILLS ── */
+    
     .allergy-wrap { padding: 10px 18px 18px; display: flex; flex-wrap: wrap; gap: 8px; }
     .allergy-pill {
       display: inline-flex; align-items: center; gap: 6px;
@@ -149,7 +149,7 @@ $age          = $dob ? (int)date_diff(date_create($dob), date_create('today'))->
       font-size: 0.84rem; font-weight: 700; color: #92400E;
     }
 
-    /* ── EC ROWS ── */
+    
     .ec-row {
       display: flex; align-items: center; gap: 14px;
       padding: 14px 18px; border-bottom: 1.5px solid var(--rule);
@@ -172,7 +172,7 @@ $age          = $dob ? (int)date_diff(date_create($dob), date_create('today'))->
     }
     .ec-call:hover { opacity: 0.85; }
 
-    /* ── FOOTER ── */
+    
     .footer {
       text-align: center; padding: 20px 20px 0;
       font-size: 0.75rem; color: #a8a29e; font-weight: 600; line-height: 1.8;
@@ -180,7 +180,7 @@ $age          = $dob ? (int)date_diff(date_create($dob), date_create('today'))->
     .footer strong { color: #fff; }
     .footer .warn { color: #fca5a5; font-weight: 700; }
 
-    /* ── NOT FOUND ── */
+    
     .nf-wrap { max-width: 380px; margin: 60px auto 0; text-align: center; padding: 0 24px; }
     .nf-icon {
       width: 80px; height: 80px; border-radius: 50%; background: var(--red-l);

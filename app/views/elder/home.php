@@ -409,8 +409,6 @@ function sendSosAlert(lat, lon) {
     .then(() => { if (typeof showToast === 'function') showToast('error', 'Emergency SOS sent! Family alerted!'); })
     .catch(() => {});
 }
-
-// Step 1: Show countdown
 window.openSosModal = function() {
   var countdownModal = document.getElementById('sosCountdownModal');
   if (!countdownModal) return;
@@ -437,8 +435,6 @@ window.cancelSosCountdown = function() {
   if (navigator.vibrate) navigator.vibrate(0);
   if (typeof showToast === 'function') showToast('info', 'SOS cancelled.');
 };
-
-// Step 2: Actually trigger the alarm
 function triggerSosAlarm() {
   const sosModal = document.getElementById('sosModal');
   if (!sosModal) return;
@@ -450,30 +446,23 @@ function triggerSosAlarm() {
   if (sosAudio) { sosAudio.pause(); sosAudio.currentTime = 0; }
   var sosSoundKey = localStorage.getItem('warmbee_sos_sound') || 'sos_sos';
   sosAudio = new Audio('assets/sounds/' + sosSoundKey + '.wav');
-  sosAudio.loop = true; sosAudio.volume = 0.8;
+  sosAudio.loop = true;
+  sosAudio.volume = (parseFloat(localStorage.getItem('warmbee_sos_vol') || '90')) / 100;
   sosAudio.play().catch(() => {});
   if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500, 200, 500]);
-
-  // Check if location sharing is pre-enabled (from profile page toggle)
   const locEnabled = localStorage.getItem('wb_loc_enabled') === '1';
   const storedLat  = localStorage.getItem('wb_loc_lat');
   const storedLon  = localStorage.getItem('wb_loc_lon');
 
   if (locEnabled && storedLat && storedLon) {
-    // Use pre-stored location immediately
     if (locStat)    locStat.innerHTML = '<svg class="icon icon-sm" style="color:var(--green)"><use href="#icon-check-circle"/></svg> Location captured — family notified!';
     if (locDisplay) locDisplay.textContent = storedLat + ', ' + storedLon;
     sendSosAlert(storedLat, storedLon);
     showElderSosMap(parseFloat(storedLat), parseFloat(storedLon));
     return;
   }
-
-  // No pre-stored location — send SOS immediately without coords, then try to update with location
-  // Step 1: Send alert right away so family is notified instantly
   sendSosAlert(null, null);
   if (locStat) locStat.innerHTML = '<svg class="icon icon-sm" style="color:var(--amber)"><use href="#icon-alert-triangle"/></svg> Alert sent! Trying to get location...';
-
-  // Step 2: Try to get location and update the SOS record if successful
   if (!navigator.geolocation) {
     if (locStat) locStat.innerHTML = '<svg class="icon icon-sm" style="color:var(--amber)"><use href="#icon-alert-triangle"/></svg> GPS not supported on this device.';
     if (locDisplay) locDisplay.textContent = 'Enable location sharing in Profile for better accuracy';
@@ -487,7 +476,6 @@ function triggerSosAlarm() {
       if (locStat)    locStat.innerHTML = '<svg class="icon icon-sm" style="color:var(--green)"><use href="#icon-check-circle"/></svg> Location captured — updating family!';
       if (locDisplay) locDisplay.textContent = lat + ', ' + lon;
       showElderSosMap(parseFloat(lat), parseFloat(lon));
-      // Update the SOS record with the now-available location
       sendSosAlert(lat, lon);
     },
     function() {
@@ -503,12 +491,9 @@ window.cancelSos = function() {
   try { if (sosAudio) { sosAudio.pause(); sosAudio.currentTime = 0; sosAudio = null; } } catch (e) {}
   if (navigator.vibrate) navigator.vibrate(0);
   fetch('index.php?page=elder&action=cancel_sos', { method: 'POST' }).catch(() => {});
-  // Clean up map
   if (window._elderSosMap) { window._elderSosMap.remove(); window._elderSosMap = null; }
   document.getElementById('sosElderMapWrap').style.display = 'none';
 };
-
-// Show elder's location on a mini map
 var _leafletLoaded = false;
 function showElderSosMap(lat, lon) {
   var wrap = document.getElementById('sosElderMapWrap');
@@ -604,17 +589,16 @@ function triggerMedAlarm(med) {
   if (medAlarmAudio) { medAlarmAudio.pause(); medAlarmAudio.currentTime = 0; }
   var medSoundKey = localStorage.getItem('warmbee_med_sound') || 'medicine_warm_chime';
   medAlarmAudio = new Audio('assets/sounds/' + medSoundKey + '.wav');
-  medAlarmAudio.volume = 0.7; medAlarmAudio.loop = true;
+  medAlarmAudio.volume = (parseFloat(localStorage.getItem('warmbee_med_vol') || '70')) / 100;
+  medAlarmAudio.loop = true;
   medAlarmAudio.play().catch(() => {});
   if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500]);
   startAutoSnooze();
 }
-
-// Auto-snooze after 6 minutes
 var autoSnoozeTimer = null, autoSnoozeCountdown = null;
 function startAutoSnooze() {
   clearAutoSnooze();
-  var seconds = 360; // 6 minutes
+  var seconds = 360;
   var countdownEl = document.getElementById('medAlarmCountdown');
   autoSnoozeCountdown = setInterval(function() {
     seconds--;
@@ -742,8 +726,6 @@ try {
     window._medAlarmInterval = setInterval(checkMedAlarms, 5000);
   }
 } catch (e) {}
-
-// Clear triggered alarms at midnight
 (function() {
   const now = new Date();
   const msUntilMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5).getTime() - now.getTime();

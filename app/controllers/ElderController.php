@@ -143,7 +143,6 @@ class ElderController {
                 $firstDose = false;
                 if ($status !== 'taken') {
                     $this->doseLogs->markTaken($dlId);
-                    // Decrement stock by 1 for the medicine linked to this dose log
                     $medRow = Database::getInstance()->prepare(
                         'SELECT m.mdn_id, m.mdn_StockCount
                          FROM tbl_doselog dl
@@ -259,16 +258,12 @@ class ElderController {
         $lon = $_POST['lon'] ?? null;
         $latVal = ($lat !== null && $lat !== '') ? (float)$lat : null;
         $lonVal = ($lon !== null && $lon !== '') ? (float)$lon : null;
-
-        // If coords are provided, try to update the latest SOS record first
-        // (second call after location is obtained)
         if ($latVal !== null && $lonVal !== null) {
             $latest = $this->alerts->getLatestSos($this->userId);
             if ($latest && empty($latest['sos_CancelledAt'])
                 && empty($latest['sos_GpsLatitude'])
                 && strtotime($latest['sos_TriggeredAt']) >= time() - 30
             ) {
-                // Update existing SOS with location instead of creating a duplicate
                 $this->alerts->updateSosLocation((int)$latest['sos_id'], $latVal, $lonVal);
                 if (isset($_POST['ajax'])) {
                     header('Content-Type: application/json');
@@ -490,7 +485,6 @@ class ElderController {
                 $id = $_POST['alert_id'] ?? '';
                 $type = $_POST['type'] ?? '';
                 if ($id && strpos($id, 'ls_') === 0) {
-                    // Low stock dismiss
                     $medId = (int)substr($id, 3);
                     $_SESSION['dismissed_low_stock'][$medId] = true;
                 } elseif ((int)$id > 0) {
@@ -502,7 +496,6 @@ class ElderController {
                 } else {
                     $this->alerts->acknowledgeAllMissed($this->userId);
                     $this->messages->markAllRead($this->userId);
-                    // Dismiss all low stock
                     foreach ($this->medicines->getLowStock($this->userId) as $m) {
                         $_SESSION['dismissed_low_stock'][(int)($m['mdn_id'] ?? 0)] = true;
                     }
@@ -515,7 +508,6 @@ class ElderController {
             $this->redirectTab('notifications');
             return;
         }
-        // Taken doses for confirmation notifications (last 30 days)
         $takenToday = $this->doseLogs->getTakenDoses($this->userId, 30);
         $data = [
             'elder'          => $this->elder,
@@ -577,7 +569,6 @@ class ElderController {
                     $this->redirectTab('profile');
                     return;
                 }
-                // Handle photo upload if included
                 if (isset($_FILES['profile_photo']) && $_FILES['profile_photo']['error'] === UPLOAD_ERR_OK) {
                     if (validate_image_upload($_FILES['profile_photo'])) {
                         $base64 = $this->resizeAndEncodeImage($_FILES['profile_photo']['tmp_name'], 400);

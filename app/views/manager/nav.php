@@ -1,5 +1,4 @@
 <?php
-// Gather elder data for the switcher
 $navAllElders = $all_elders ?? [];
 $navCurrentElder = $elder ?? null;
 $navCurrentElderId = $navCurrentElder ? ($navCurrentElder['user_id'] ?? $navCurrentElder['id'] ?? 0) : 0;

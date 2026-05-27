@@ -16,27 +16,21 @@ $totalCount   = count($missedAlerts) + count($sosAlerts);
 $unackedCount = count(array_filter($missedAlerts, fn($a) => !($a['mds_Acknowledged'] ?? false)));
 
 $allNotifs = [];
-
-// 2FA warning
 if (!$twoFaEnabled) {
     $allNotifs[] = ['type'=>'security','timestamp'=>date('Y-m-d H:i:s'),'title'=>'Account Unprotected','body'=>'Login verification (2FA) is not enabled. Enable it to keep your account secure.','is_read'=>0,'id'=>0,'link'=>'index.php?page=manager&tab=settings#security','extra'=>''];
 }
-// SOS
 foreach ($sosAlerts as $s) {
     $allNotifs[] = ['type'=>'sos','timestamp'=>$s['sos_TriggeredAt'],'title'=>'Emergency Alert','body'=>'Triggered '.date('M j, Y',strtotime($s['sos_TriggeredAt'])).' at '.date('g:i A',strtotime($s['sos_TriggeredAt'])),'is_read'=>1,'id'=>0,'link'=>null,
         'extra'=>($s['sos_GpsLatitude']&&$s['sos_GpsLongitude'])?'<a href="https://maps.google.com/?q='.$s['sos_GpsLatitude'].','.$s['sos_GpsLongitude'].'" target="_blank" style="font-size:0.78rem;font-weight:700;color:var(--brand);display:inline-flex;align-items:center;gap:4px;text-decoration:none;margin-top:4px;"><svg class="icon icon-sm"><use href="#icon-map-pin"/></svg> View GPS Location</a>':''];
 }
-// Missed doses
 foreach ($missedAlerts as $a) {
     $allNotifs[] = ['type'=>'missed','timestamp'=>$a['mds_AlertSentAt'],'title'=>'Missed Dose — '.htmlspecialchars($a['mdn_Name']??'Medicine'),'body'=>'Scheduled '.date('M j',strtotime($a['dl_ScheduledDate'])).' at '.(isset($a['ms_ScheduledTime'])?date('g:i A',strtotime($a['ms_ScheduledTime'])):'—'),'is_read'=>(int)($a['mds_Acknowledged']??0),'id'=>$a['mds_id']??0,'link'=>'index.php?page=manager&tab=medicines','extra'=>'','data'=>$a];
 }
-// Low stock
 foreach ($lowStock as $m) {
     $medId = (int)($m['mdn_id'] ?? 0);
     $dismissed = !empty($_SESSION['dismissed_low_stock_mgr'][$medId]);
     $allNotifs[] = ['type'=>'low_stock','timestamp'=>date('Y-m-d H:i:s'),'title'=>'Low Stock — '.htmlspecialchars($m['mdn_Name']??'Medicine'),'body'=>'Only '.(int)$m['mdn_StockCount'].' '.htmlspecialchars($m['mdn_Dosage']??'').' remaining.','is_read'=>$dismissed?1:0,'id'=>'ls_'.$medId,'link'=>'index.php?page=manager&tab=medicines','extra'=>''];
 }
-// Upcoming appointments (next 3 days)
 foreach ($upcomingAppts as $a) {
     $dt = strtotime($a['apm_DateTime']);
     $diffDays = (int)(($dt - strtotime('today')) / 86400);
@@ -44,14 +38,11 @@ foreach ($upcomingAppts as $a) {
     $when = $diffDays===0?'Today':($diffDays===1?'Tomorrow':'In '.$diffDays.' days');
     $allNotifs[] = ['type'=>'appointment','timestamp'=>$a['apm_DateTime'],'title'=>'Appointment — '.htmlspecialchars($a['apm_DoctorName']),'body'=>$when.' · '.date('g:i A',$dt).($a['apm_Location']?' · '.htmlspecialchars($a['apm_Location']):''),'is_read'=>1,'id'=>0,'link'=>'index.php?page=manager&tab=appointments','extra'=>''];
 }
-// Medicines taken today
 foreach ($takenToday as $log) {
     $allNotifs[] = ['type'=>'taken','timestamp'=>$log['dl_ActionTimestamp']??date('Y-m-d H:i:s'),'title'=>'Medicine Taken — '.htmlspecialchars($log['mdn_Name']??'Medicine'),'body'=>'Taken '.($log['dl_ActionTimestamp']?date('M j',strtotime($log['dl_ActionTimestamp'])).' at '.date('g:i A',strtotime($log['dl_ActionTimestamp'])):'today'),'is_read'=>1,'id'=>0,'link'=>null,'extra'=>''];
 }
 
 usort($allNotifs, function($x,$y){ if($x['is_read']!==$y['is_read']) return $x['is_read']-$y['is_read']; return strtotime($y['timestamp'])-strtotime($x['timestamp']); });
-
-// type → [icon, iconBg, iconColor, accentColor]
 $typeConfig = [
     'security'    => ['icon'=>'icon-shield',         'iconBg'=>'#fef2f2', 'iconColor'=>'#dc2626', 'accent'=>'#dc2626'],
     'sos'         => ['icon'=>'icon-alert-triangle',  'iconBg'=>'#fef2f2', 'iconColor'=>'#dc2626', 'accent'=>'#dc2626'],
@@ -186,10 +177,7 @@ $typeConfig = [
 <?php require __DIR__ . '/../partials/logout_modal.php'; ?>
 <script src="assets/js/app.js?v=<?= APP_VER ?>"></script>
 <script>
-// Store 2FA status in localStorage so global_alerts.php can read it on any page
 localStorage.setItem('wb_2fa_unprotected', '<?= $twoFaEnabled ? '0' : '1' ?>');
-
-// Show "New" badge only on first appearance
 (function(){
   var seen = JSON.parse(localStorage.getItem('wb_seen_notifs') || '[]');
   var badges = document.querySelectorAll('.notif-new-badge');
@@ -201,11 +189,9 @@ localStorage.setItem('wb_2fa_unprotected', '<?= $twoFaEnabled ? '0' : '1' ?>');
       newKeys.push(key);
     }
   });
-  // Mark all current as seen
   var allKeys = [];
   badges.forEach(function(b){ var k = b.getAttribute('data-nkey'); if(k) allKeys.push(k); });
   var updated = seen.concat(allKeys).filter(function(v,i,a){return a.indexOf(v)===i;});
-  // Keep only last 100 to prevent bloat
   if(updated.length > 100) updated = updated.slice(-100);
   localStorage.setItem('wb_seen_notifs', JSON.stringify(updated));
 })();

@@ -20,6 +20,8 @@ CREATE TABLE `tbl_user` (
   `user_id` int(11) NOT NULL AUTO_INCREMENT,
   `user_FirstName` varchar(100) NOT NULL,
   `user_LastName` varchar(100) NOT NULL,
+  `user_Email` varchar(150) DEFAULT NULL,
+  `user_Password` varchar(255) DEFAULT NULL,
   `user_PhoneNumber` varchar(20) DEFAULT NULL,
   `user_PIN` varchar(255) DEFAULT NULL,
   `user_PairingCode` varchar(50) DEFAULT NULL,
@@ -33,7 +35,8 @@ CREATE TABLE `tbl_user` (
   `user_LastAppActivity` datetime DEFAULT NULL,
   `user_DateAdded` datetime DEFAULT current_timestamp(),
   PRIMARY KEY (`user_id`),
-  UNIQUE KEY `user_PairingCode` (`user_PairingCode`)
+  UNIQUE KEY `user_PairingCode` (`user_PairingCode`),
+  UNIQUE KEY `user_Email` (`user_Email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE `tbl_eldercomanagerlink` (
@@ -177,17 +180,9 @@ ALTER TABLE `tbl_affirmationmessage`
 
 ALTER TABLE `tbl_sosalert`
   ADD CONSTRAINT `tbl_sosalert_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `tbl_user` (`user_id`) ON DELETE CASCADE;
-
--- ── Performance Indexes ──
--- Composite index for dose log queries (user + date lookups)
 CREATE INDEX idx_doselog_user_date ON tbl_doselog (user_id, dl_ScheduledDate);
--- Index for dose log status filtering
 CREATE INDEX idx_doselog_status ON tbl_doselog (dl_Status);
--- Composite index for missed dose alerts (unacknowledged lookups)
 CREATE INDEX idx_misseddose_user_ack ON tbl_misseddosealert (user_id, mds_Acknowledged);
--- Index for appointment date lookups
 CREATE INDEX idx_appointment_datetime ON tbl_appointment (user_id, apm_DateTime);
--- Index for SOS alert lookups (latest active)
 CREATE INDEX idx_sosalert_user_triggered ON tbl_sosalert (user_id, sos_TriggeredAt);
--- Index for medication schedule active status
 CREATE INDEX idx_medschedule_active ON tbl_medicationschedule (mdn_id, ms_IsActive);

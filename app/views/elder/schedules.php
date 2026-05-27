@@ -38,14 +38,14 @@
             </thead>
             <tbody>
               <?php foreach ($medicines as $m):
-                $stock      = (int)($m['mdn_StockCount'] ?? $m['stock'] ?? 0);
-                $isActive   = (int)($m['ms_IsActive'] ?? $m['is_active'] ?? 1);
-                $schedTime  = $m['ms_ScheduledTime'] ?? $m['scheduled_time'] ?? '';
-                $name       = $m['mdn_Name'] ?? $m['name'] ?? 'Unknown';
-                $dosage     = $m['mdn_Dosage'] ?? $m['dosage'] ?? '';
-                $notes      = $m['mdn_Notes'] ?? $m['notes'] ?? '';
-                $photo      = $m['mdn_PhotoURL'] ?? $m['photo_url'] ?? '';
-                $daysStr    = $m['ms_DaysOfWeek'] ?? $m['days'] ?? 'Mon,Tue,Wed,Thu,Fri,Sat,Sun';
+                $stock      = (int)($m['stock'] ?? 0);
+                $isActive   = (int)($m['is_active'] ?? 1);
+                $schedTime  = $m['scheduled_time'] ?? '';
+                $name       = $m['name'] ?? 'Unknown';
+                $dosage     = $m['dosage'] ?? '';
+                $notes      = $m['notes'] ?? '';
+                $photo      = $m['photo_url'] ?? '';
+                $daysStr    = $m['days_of_week'] ?? 'Mon,Tue,Wed,Thu,Fri,Sat,Sun';
                 $days       = array_map('trim', explode(',', $daysStr));
                 $stockColor = $stock <= 10 ? 'var(--red)' : ($stock <= 15 ? 'var(--amber)' : 'var(--green)');
                 $stockBg    = $stock <= 10 ? 'var(--red-l)' : ($stock <= 15 ? 'var(--amber-l)' : 'var(--green-l)');

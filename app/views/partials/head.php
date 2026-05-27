@@ -19,19 +19,17 @@
   <link rel="stylesheet" href="assets/css/alarm.css?v=<?= APP_VER ?>">
   <link rel="stylesheet" href="assets/css/responsive.css?v=<?= APP_VER ?>">
   <style id="nav-pre-style">
-    /* Suppress sidenav WIDTH transition on initial load only */
+    
     .mgr-sidenav, .elder-sidenav { transition: none !important; }
     html.mgr-pre-collapsed .mgr-sidenav { width: 76px; }
     html.eld-pre-collapsed .elder-sidenav { width: 76px; }
   </style>
   <script>
     (function() {
-      // Apply dark mode and high contrast before paint to prevent flash
       if (localStorage.getItem('warmbee_dark') === '1')
         document.documentElement.classList.add('dark');
       if (localStorage.getItem('warmbee_contrast') === '1')
         document.documentElement.classList.add('high-contrast');
-      // Apply saved font size
       var fs = localStorage.getItem('warmbee_font_scale');
       var sizes = ['11px','12px','13px','14px','15px'];
       if (fs && sizes[fs-1]) document.documentElement.style.fontSize = sizes[fs-1];
@@ -46,7 +44,6 @@
 </head>
 <body>
 <script>
-// Auto-inject CSRF token into all forms
 document.addEventListener('DOMContentLoaded', function() {
   var token = '<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>';
   document.querySelectorAll('form').forEach(function(form) {
@@ -56,7 +53,6 @@ document.addEventListener('DOMContentLoaded', function() {
       form.appendChild(input);
     }
   });
-  // Also inject into dynamically created forms via MutationObserver
   var observer = new MutationObserver(function(mutations) {
     mutations.forEach(function(m) {
       m.addedNodes.forEach(function(node) {

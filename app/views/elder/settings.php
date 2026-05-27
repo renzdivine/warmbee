@@ -155,9 +155,33 @@
     <form method="POST" action="index.php?page=elder&tab=settings" data-guard>
       <input type="hidden" name="_action" value="change_password">
       <div class="modal-body">
-        <div class="form-group"><label class="form-label">Current Password <span class="req">*</span></label><input class="form-control" type="password" name="current_password" placeholder="Your current password" required></div>
-        <div class="form-group"><label class="form-label">New Password <span class="req">*</span></label><input class="form-control" type="password" name="new_password" placeholder="At least 4 characters" minlength="4" required></div>
-        <div class="form-group" style="margin-bottom:0;"><label class="form-label">Confirm New Password <span class="req">*</span></label><input class="form-control" type="password" name="confirm_password" placeholder="Repeat new password" required></div>
+        <div class="form-group">
+          <label class="form-label">Current Password <span class="req">*</span></label>
+          <div style="position:relative;">
+            <input class="form-control" type="password" name="current_password" id="eldCurPw" placeholder="Your current password" required style="padding-right:42px;">
+            <button type="button" tabindex="-1" onclick="togglePw('eldCurPw',this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:none;cursor:pointer;padding:4px;display:flex;align-items:center;color:var(--muted-2);">
+              <svg class="icon icon-sm"><use href="#icon-eye"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">New Password <span class="req">*</span></label>
+          <div style="position:relative;">
+            <input class="form-control" type="password" name="new_password" id="eldNewPw" placeholder="At least 4 characters" minlength="4" required style="padding-right:42px;">
+            <button type="button" tabindex="-1" onclick="togglePw('eldNewPw',this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:none;cursor:pointer;padding:4px;display:flex;align-items:center;color:var(--muted-2);">
+              <svg class="icon icon-sm"><use href="#icon-eye"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label class="form-label">Confirm New Password <span class="req">*</span></label>
+          <div style="position:relative;">
+            <input class="form-control" type="password" name="confirm_password" id="eldConfPw" placeholder="Repeat new password" required style="padding-right:42px;">
+            <button type="button" tabindex="-1" onclick="togglePw('eldConfPw',this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:none;cursor:pointer;padding:4px;display:flex;align-items:center;color:var(--muted-2);">
+              <svg class="icon icon-sm"><use href="#icon-eye"/></svg>
+            </button>
+          </div>
+        </div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-ghost" onclick="document.getElementById('changePwModal').classList.add('hidden')">Cancel</button>
@@ -190,35 +214,26 @@ input[type=range]::-webkit-slider-thumb:active{transform:scale(1.15);}
 <?php require __DIR__ . '/../partials/logout_modal.php'; ?>
 <script src="assets/js/app.js?v=<?= APP_VER ?>"></script>
 <script>
-// Font size slider
 var scales=[{label:'Extra Small',title:'12px',sub:'10.5px',root:'11px'},{label:'Small',title:'13px',sub:'11px',root:'12px'},{label:'Medium',title:'14px',sub:'12px',root:'13px'},{label:'Large',title:'16px',sub:'13.5px',root:'14px'},{label:'Extra Large',title:'18.5px',sub:'15px',root:'15px'}];
 var fontSlider=document.getElementById('fontSlider');
 var savedFont=localStorage.getItem('warmbee_font_scale') || '2';
 fontSlider.value=savedFont;
 var si=scales[savedFont-1];document.getElementById('fpTitle').style.fontSize=si.title;document.getElementById('fpSub').style.fontSize=si.sub;document.getElementById('fontPill').textContent=si.label;document.documentElement.style.fontSize=si.root;
 fontSlider.addEventListener('input',function(){var s=scales[this.value-1];document.getElementById('fpTitle').style.fontSize=s.title;document.getElementById('fpSub').style.fontSize=s.sub;document.getElementById('fontPill').textContent=s.label;document.documentElement.style.fontSize=s.root;localStorage.setItem('warmbee_font_scale',this.value);if(typeof repositionNavPills==='function')repositionNavPills();});
-
-// Dark mode
 var dmToggle=document.getElementById('dmToggle'),dmTrack=document.getElementById('dmTrack'),dmThumb=document.getElementById('dmThumb');
 function updateDm(){if(dmToggle.checked){dmTrack.style.background='var(--bee)';dmThumb.style.transform='translateX(20px)';}else{dmTrack.style.background='var(--rule-2)';dmThumb.style.transform='translateX(0)';}}
 if(localStorage.getItem('warmbee_dark')==='1'){dmToggle.checked=true;document.documentElement.classList.add('dark');}
 updateDm();
 dmToggle.addEventListener('change',function(){document.documentElement.classList.toggle('dark',this.checked);localStorage.setItem('warmbee_dark',this.checked?'1':'0');updateDm();});
-
-// High contrast
 var ctToggle=document.getElementById('contrastToggle'),ctTrack=document.getElementById('contrastTrack'),ctThumb=document.getElementById('contrastThumb');
 function updateCt(){if(ctToggle.checked){ctTrack.style.background='var(--bee)';ctThumb.style.transform='translateX(20px)';}else{ctTrack.style.background='var(--rule-2)';ctThumb.style.transform='translateX(0)';}}
 if(localStorage.getItem('warmbee_contrast')==='1'){ctToggle.checked=true;document.documentElement.classList.add('high-contrast');}
 updateCt();
 ctToggle.addEventListener('change',function(){document.documentElement.classList.toggle('high-contrast',this.checked);localStorage.setItem('warmbee_contrast',this.checked?'1':'0');updateCt();});
-
-// Volume sliders
 document.getElementById('medVol').addEventListener('input',function(){document.getElementById('medVolVal').textContent=Math.round(this.value)+'%';localStorage.setItem('warmbee_med_vol',this.value);});
 document.getElementById('sosVol').addEventListener('input',function(){document.getElementById('sosVolVal').textContent=Math.round(this.value)+'%';localStorage.setItem('warmbee_sos_vol',this.value);});
 var savedMedVol=localStorage.getItem('warmbee_med_vol');if(savedMedVol){document.getElementById('medVol').value=savedMedVol;document.getElementById('medVolVal').textContent=Math.round(savedMedVol)+'%';}
 var savedSosVol=localStorage.getItem('warmbee_sos_vol');if(savedSosVol){document.getElementById('sosVol').value=savedSosVol;document.getElementById('sosVolVal').textContent=Math.round(savedSosVol)+'%';}
-
-// Sound selection
 function selectSound(group,el,key){
   var id=group==='med'?'medSoundList':'sosSoundList';
   document.querySelectorAll('#'+id+' .snd-row').forEach(function(r){r.classList.remove('sel');});
@@ -230,18 +245,17 @@ var savedMedSnd=localStorage.getItem('warmbee_med_sound');
 var savedSosSnd=localStorage.getItem('warmbee_sos_sound');
 if(savedMedSnd){document.querySelectorAll('#medSoundList .snd-row').forEach(function(r){r.classList.remove('sel');if(r.getAttribute('onclick')&&r.getAttribute('onclick').indexOf("'"+savedMedSnd+"'")>-1)r.classList.add('sel');});}
 if(savedSosSnd){document.querySelectorAll('#sosSoundList .snd-row').forEach(function(r){r.classList.remove('sel');if(r.getAttribute('onclick')&&r.getAttribute('onclick').indexOf("'"+savedSosSnd+"'")>-1)r.classList.add('sel');});}
-
-// Play sound file
 var previewAudio=null;
-function playSound(key){
+function playSound(key, type){
   if(previewAudio){previewAudio.pause();previewAudio.currentTime=0;}
   previewAudio=new Audio('assets/sounds/'+key+'.wav');
-  previewAudio.volume=0.6;
+  var vol = 0.6;
+  if (type === 'med') vol = (parseFloat(localStorage.getItem('warmbee_med_vol') || '70')) / 100;
+  else if (type === 'sos') vol = (parseFloat(localStorage.getItem('warmbee_sos_vol') || '90')) / 100;
+  previewAudio.volume = vol;
   previewAudio.play().catch(function(){});
   setTimeout(function(){if(previewAudio){previewAudio.pause();previewAudio.currentTime=0;}},4000);
 }
-
-// ── Location Sharing ──
 var locWatchId = null;
 function applyLocUI(enabled, lat, lon) {
   var badge = document.getElementById('locBadge');
@@ -323,5 +337,13 @@ function startLocationWatch() {
   applyLocUI(enabled, lat, lon);
   if (enabled) startLocationWatch();
 })();
+function togglePw(id, btn) {
+  var input = document.getElementById(id);
+  var icon = btn.querySelector('use');
+  if (!input || !icon) return;
+  var isHidden = input.type === 'password';
+  input.type = isHidden ? 'text' : 'password';
+  icon.setAttribute('href', isHidden ? '#icon-eye-off' : '#icon-eye');
+}
 </script>
 </body></html>

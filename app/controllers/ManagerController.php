@@ -233,9 +233,7 @@ class ManagerController {
             $this->redirectTab('alerts');
             return;
         }
-        // Taken doses (last 30 days)
         $takenToday = $elderId ? $this->doseLogs->getTakenDoses($elderId, 30) : [];
-        // 2FA status
         $mgrRaw       = $this->cms->findById($this->cmId) ?: [];
         $twoFaEnabled = !empty($mgrRaw['cm_2fa_enabled']);
         $data = [

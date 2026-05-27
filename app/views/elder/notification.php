@@ -16,10 +16,7 @@
         </div>
 
         <?php
-        // Build unified notification list
         $allNotifs = [];
-
-        // SOS alerts
         foreach ($sos_alerts ?? [] as $s) {
             $allNotifs[] = [
                 'type'      => 'sos',
@@ -31,8 +28,6 @@
                 'link'      => null,
             ];
         }
-
-        // Missed dose alerts
         foreach ($missed_alerts ?? [] as $m) {
             $allNotifs[] = [
                 'type'      => 'missed',
@@ -45,8 +40,6 @@
                 'link'      => 'index.php?page=elder&tab=schedules',
             ];
         }
-
-        // Family messages (last 24h, non-appointment)
         $now = time();
         foreach ($home_messages ?? [] as $msg) {
             if (!empty($msg['apm_id'])) continue;
@@ -62,8 +55,6 @@
                 'link'      => null,
             ];
         }
-
-        // Low stock warnings
         foreach ($low_stock ?? [] as $m) {
             $medId = (int)($m['mdn_id'] ?? 0);
             $dismissed = !empty($_SESSION['dismissed_low_stock'][$medId]);
@@ -77,8 +68,6 @@
                 'link'      => 'index.php?page=elder&tab=schedules',
             ];
         }
-
-        // Upcoming appointments (next 3 days)
         foreach ($upcoming_appts ?? [] as $a) {
             $dt = strtotime($a['apm_DateTime']);
             $diffDays = (int)(($dt - strtotime('today')) / 86400);
@@ -94,8 +83,6 @@
                 'link'      => 'index.php?page=elder&tab=appointments',
             ];
         }
-
-        // Medicines taken today (positive reinforcement)
         foreach ($taken_today ?? [] as $log) {
             $allNotifs[] = [
                 'type'      => 'taken',

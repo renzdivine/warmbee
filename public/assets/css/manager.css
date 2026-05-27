@@ -83,7 +83,7 @@
     flex-shrink: 0;
     background: var(--surface);
     overflow: hidden;
-    /* Stays below scroll area, never moves */
+    
     position: relative;
     z-index: 2;
 }
@@ -304,7 +304,7 @@
     }
 }
 
-/* Icon Hover Buttons */
+
 .btn-icon-hover {
   display: inline-flex;
   align-items: center;
@@ -357,7 +357,7 @@
   flex-shrink: 0;
 }
 
-/* Sliding pill indicator */
+
 .mgr-nav-items { position: relative; }
 .mgr-nav-pill {
     position: absolute;
@@ -390,7 +390,7 @@
     border-radius: 50%;
 }
 
-/* ── Elder Switcher ───────────────────────────────────────────── */
+
 .elder-switcher-btn {
   display: flex;
   align-items: center;
@@ -458,7 +458,7 @@
   50% { box-shadow: 0 0 0 5px rgba(239,68,68,0); }
 }
 
-/* Dropdown */
+
 .elder-switcher-dropdown {
   position: absolute;
   top: calc(100% + 8px);
