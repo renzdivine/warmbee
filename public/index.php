@@ -1,31 +1,8 @@
 <?php
 date_default_timezone_set('Asia/Manila');
 session_start();
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
-function csrf_field(): string {
-    return '<input type="hidden" name="_csrf" value="' . htmlspecialchars($_SESSION['csrf_token']) . '">';
-}
-function csrf_verify(): bool {
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') return true;
-    $token = $_POST['_csrf'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
-    return hash_equals($_SESSION['csrf_token'] ?? '', $token);
-}
-function validate_image_upload(array $file, int $maxSize = 5242880): ?string {
-    if ($file['error'] !== UPLOAD_ERR_OK) return null;
-    if ($file['size'] > $maxSize) return null;
-    $allowedMimes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif'];
-    $mime = mime_content_type($file['tmp_name']);
-    if (!in_array($mime, $allowedMimes, true)) return null;
-    $allowedExts = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif'];
-    $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-    if (!in_array($ext, $allowedExts, true)) return null;
-    return $ext;
-}
-
 define('BASE_PATH', dirname(__DIR__));
-require_once BASE_PATH . '/config/Database.php';
+require_once BASE_PATH . '/config/database.php';
 require_once BASE_PATH . '/vendor/autoload.php';
 $page   = $_GET['page']   ?? 'welcome';
 $tab    = $_GET['tab']    ?? null;
@@ -85,6 +62,7 @@ match ($page) {
     })(),
     'api' => (function () use ($action) {
         if ($action === 'qr') {
+            ob_clean();
             $code = strtoupper(trim($_GET['code'] ?? ''));
             if (!$code) { http_response_code(400); exit; }
             $scheme  = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
