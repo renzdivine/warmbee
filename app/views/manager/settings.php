@@ -198,7 +198,7 @@ input[type=range]::-webkit-slider-thumb:active{transform:scale(1.15);}
 
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
 <?php require __DIR__ . '/../partials/logout_modal.php'; ?>
-<script src="assets/js/app.js?v=<?= time() ?>"></script>
+<script src="assets/js/app.js?v=<?= APP_VER ?>"></script>
 <script>
 // Font size slider
 var scales=[{label:'Extra Small',title:'12px',sub:'10.5px',root:'11px'},{label:'Small',title:'13px',sub:'11px',root:'12px'},{label:'Medium',title:'14px',sub:'12px',root:'13px'},{label:'Large',title:'16px',sub:'13.5px',root:'14px'},{label:'Extra Large',title:'18.5px',sub:'15px',root:'15px'}];

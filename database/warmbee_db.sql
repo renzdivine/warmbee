@@ -177,3 +177,17 @@ ALTER TABLE `tbl_affirmationmessage`
 
 ALTER TABLE `tbl_sosalert`
   ADD CONSTRAINT `tbl_sosalert_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `tbl_user` (`user_id`) ON DELETE CASCADE;
+
+-- ── Performance Indexes ──
+-- Composite index for dose log queries (user + date lookups)
+CREATE INDEX idx_doselog_user_date ON tbl_doselog (user_id, dl_ScheduledDate);
+-- Index for dose log status filtering
+CREATE INDEX idx_doselog_status ON tbl_doselog (dl_Status);
+-- Composite index for missed dose alerts (unacknowledged lookups)
+CREATE INDEX idx_misseddose_user_ack ON tbl_misseddosealert (user_id, mds_Acknowledged);
+-- Index for appointment date lookups
+CREATE INDEX idx_appointment_datetime ON tbl_appointment (user_id, apm_DateTime);
+-- Index for SOS alert lookups (latest active)
+CREATE INDEX idx_sosalert_user_triggered ON tbl_sosalert (user_id, sos_TriggeredAt);
+-- Index for medication schedule active status
+CREATE INDEX idx_medschedule_active ON tbl_medicationschedule (mdn_id, ms_IsActive);

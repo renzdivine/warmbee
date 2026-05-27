@@ -325,7 +325,7 @@ $elderName   = htmlspecialchars($elderFull);
 </div>
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
 <?php require __DIR__ . '/../partials/logout_modal.php'; ?>
-<script src="assets/js/app.js?v=<?= time() ?>"></script>
+<script src="assets/js/app.js?v=<?= APP_VER ?>"></script>
 <script>
 function openEditMedModal(m) {
   document.getElementById('editMedId').value      = m.id;

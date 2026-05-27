@@ -311,10 +311,12 @@ class ElderController {
             $action = $_POST['_action'] ?? '';
             $photoUrl = null;
             if (isset($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK) {
-                $ext = pathinfo($_FILES['photo']['name'], PATHINFO_EXTENSION);
-                $filename = uniqid('med_') . '.' . $ext;
-                $target = __DIR__ . '/../../public/assets/images/' . $filename;
-                if (move_uploaded_file($_FILES['photo']['tmp_name'], $target)) { $photoUrl = 'assets/images/' . $filename; }
+                $ext = validate_image_upload($_FILES['photo']);
+                if ($ext) {
+                    $filename = uniqid('med_') . '.' . $ext;
+                    $target = __DIR__ . '/../../public/assets/images/' . $filename;
+                    if (move_uploaded_file($_FILES['photo']['tmp_name'], $target)) { $photoUrl = 'assets/images/' . $filename; }
+                }
             }
             if ($action === 'add_med') {
                 $name   = ucwords(strtolower(trim($_POST['name'] ?? '')));
@@ -554,11 +556,13 @@ class ElderController {
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Profile photo removed.'];
             } elseif ($action === 'update_photo') {
                 if (isset($_FILES['profile_photo']) && $_FILES['profile_photo']['error'] === UPLOAD_ERR_OK) {
-                    $base64 = $this->resizeAndEncodeImage($_FILES['profile_photo']['tmp_name'], 400);
-                    if ($base64) {
-                        $this->users->update($this->userId, ['photo_url' => $base64]);
-                        $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Profile photo updated!'];
-                    } else { $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Failed to process image.']; }
+                    if (validate_image_upload($_FILES['profile_photo'])) {
+                        $base64 = $this->resizeAndEncodeImage($_FILES['profile_photo']['tmp_name'], 400);
+                        if ($base64) {
+                            $this->users->update($this->userId, ['photo_url' => $base64]);
+                            $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Profile photo updated!'];
+                        } else { $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Failed to process image.']; }
+                    } else { $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Invalid image file. Use JPG, PNG, GIF, or WebP.']; }
                 }
             } elseif ($action === 'update_info') {
                 $firstName    = ucwords(strtolower(trim($_POST['first_name'] ?? '')));
@@ -575,8 +579,10 @@ class ElderController {
                 }
                 // Handle photo upload if included
                 if (isset($_FILES['profile_photo']) && $_FILES['profile_photo']['error'] === UPLOAD_ERR_OK) {
-                    $base64 = $this->resizeAndEncodeImage($_FILES['profile_photo']['tmp_name'], 400);
-                    if ($base64) $this->users->update($this->userId, ['photo_url' => $base64]);
+                    if (validate_image_upload($_FILES['profile_photo'])) {
+                        $base64 = $this->resizeAndEncodeImage($_FILES['profile_photo']['tmp_name'], 400);
+                        if ($base64) $this->users->update($this->userId, ['photo_url' => $base64]);
+                    }
                 }
                 $this->users->update($this->userId, [
                     'first_name'    => $firstName,

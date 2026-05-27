@@ -184,7 +184,7 @@ $typeConfig = [
 </div>
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
 <?php require __DIR__ . '/../partials/logout_modal.php'; ?>
-<script src="assets/js/app.js?v=<?= time() ?>"></script>
+<script src="assets/js/app.js?v=<?= APP_VER ?>"></script>
 <script>
 // Store 2FA status in localStorage so global_alerts.php can read it on any page
 localStorage.setItem('wb_2fa_unprotected', '<?= $twoFaEnabled ? '0' : '1' ?>');

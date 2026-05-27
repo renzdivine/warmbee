@@ -102,10 +102,12 @@ class ManagerController {
             $action = $_POST['_action'] ?? '';
             $photoUrl = null;
             if (isset($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK) {
-                $ext = pathinfo($_FILES['photo']['name'], PATHINFO_EXTENSION);
-                $filename = uniqid('med_') . '.' . $ext;
-                $target = __DIR__ . '/../../public/assets/images/' . $filename;
-                if (move_uploaded_file($_FILES['photo']['tmp_name'], $target)) { $photoUrl = 'assets/images/' . $filename; }
+                $ext = validate_image_upload($_FILES['photo']);
+                if ($ext) {
+                    $filename = uniqid('med_') . '.' . $ext;
+                    $target = __DIR__ . '/../../public/assets/images/' . $filename;
+                    if (move_uploaded_file($_FILES['photo']['tmp_name'], $target)) { $photoUrl = 'assets/images/' . $filename; }
+                }
             }
             if ($action === 'add' && $elderId) {
                 $name   = ucwords(strtolower(trim($_POST['name'] ?? '')));
@@ -427,8 +429,10 @@ class ManagerController {
             }
             $updateData = [ 'first_name' => $firstName, 'last_name'  => $lastName, 'email' => $email, 'phone' => $phone ];
             if (isset($_FILES['profile_photo']) && $_FILES['profile_photo']['error'] === UPLOAD_ERR_OK) {
-                $base64 = $this->resizeAndEncodeImage($_FILES['profile_photo']['tmp_name'], 400);
-                if ($base64) $updateData['photo_url'] = $base64;
+                if (validate_image_upload($_FILES['profile_photo'])) {
+                    $base64 = $this->resizeAndEncodeImage($_FILES['profile_photo']['tmp_name'], 400);
+                    if ($base64) $updateData['photo_url'] = $base64;
+                }
             }
             $this->cms->update($this->cmId, $updateData);
             $_SESSION['user_name'] = trim("{$firstName} {$lastName}");

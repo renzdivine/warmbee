@@ -1,6 +1,37 @@
 <?php
 date_default_timezone_set('Asia/Manila');
 session_start();
+
+// ── CSRF Token ──
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
+// Helper: generate hidden CSRF input for forms
+function csrf_field(): string {
+    return '<input type="hidden" name="_csrf" value="' . htmlspecialchars($_SESSION['csrf_token']) . '">';
+}
+
+// Helper: validate CSRF token on POST requests
+function csrf_verify(): bool {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') return true;
+    $token = $_POST['_csrf'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+    return hash_equals($_SESSION['csrf_token'] ?? '', $token);
+}
+
+// Helper: validate uploaded file MIME type
+function validate_image_upload(array $file, int $maxSize = 5242880): ?string {
+    if ($file['error'] !== UPLOAD_ERR_OK) return null;
+    if ($file['size'] > $maxSize) return null;
+    $allowedMimes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif'];
+    $mime = mime_content_type($file['tmp_name']);
+    if (!in_array($mime, $allowedMimes, true)) return null;
+    $allowedExts = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif'];
+    $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    if (!in_array($ext, $allowedExts, true)) return null;
+    return $ext;
+}
+
 define('BASE_PATH', dirname(__DIR__));
 require_once BASE_PATH . '/config/Database.php';
 require_once BASE_PATH . '/vendor/autoload.php';
@@ -9,6 +40,16 @@ $tab    = $_GET['tab']    ?? null;
 $action = $_GET['action'] ?? 'index';
 $isLoggedIn = isset($_SESSION['user_role']);
 $userRole   = $_SESSION['user_role'] ?? null;
+
+// ── CSRF verification for all POST requests (except API/AJAX) ──
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $page !== 'api') {
+    if (!csrf_verify()) {
+        $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Session expired. Please try again.'];
+        header('Location: ' . $_SERVER['REQUEST_URI']);
+        exit;
+    }
+}
+
 if (!$isLoggedIn && !in_array($page, ['welcome', 'auth', '2fa', 'forgot', 'medical_id', 'api'])) {
     header('Location: index.php?page=welcome');
     exit;

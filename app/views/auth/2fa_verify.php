@@ -50,7 +50,7 @@ body {
     </div>
   </div>
 </div>
-<script src="assets/js/app.js?v=<?= time() ?>"></script>
+<script src="assets/js/app.js?v=<?= APP_VER ?>"></script>
 <script>
 document.querySelector('[name="otp"]').addEventListener('input', function() {
   this.value = this.value.replace(/\D/g, '').slice(0, 6);

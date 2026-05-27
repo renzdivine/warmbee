@@ -140,7 +140,6 @@
               </div>
             </div>
           </div>
-        </div>
 
       </div>
     </div>
@@ -207,7 +206,7 @@
   </div>
 </div>
 
-<script src="assets/js/app.js?v=<?= time() ?>"></script>
+<script src="assets/js/app.js?v=<?= APP_VER ?>"></script>
 <script>
 function copyPairCode() {
   const code = document.getElementById('pairCodeText')?.textContent?.trim();
