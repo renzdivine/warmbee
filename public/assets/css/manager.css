@@ -194,6 +194,9 @@
 
 .page.active {
     display: block;
+    animation: none;
+}
+.page.active.animate-in {
     animation: pageSlideUp 0.4s ease both;
 }
 

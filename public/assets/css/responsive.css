@@ -1239,3 +1239,242 @@ img {
     top: 72px;
   }
 }
+
+
+/* ===== MOBILE VIEW FIXES FOR ANDROID ===== */
+
+/* Fix: UI elements too close to edge — add safe padding */
+@media (max-width: 600px) {
+  .elder-main,
+  .mgr-main {
+    padding: 16px 16px 80px !important;
+  }
+
+  /* Cards and content need breathing room */
+  .card,
+  .e-card,
+  .card-p,
+  .e-card-p {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  /* Fix modals on mobile — ensure padding from edges */
+  .overlay .modal {
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .modal-body {
+    padding: 18px 20px !important;
+  }
+}
+
+/* Fix: Sidebar overflow — ensure Log Out button is always visible */
+@media (max-width: 900px) {
+  .mgr-sidenav,
+  .elder-sidenav {
+    display: flex !important;
+    flex-direction: column !important;
+    max-height: calc(100vh - 96px) !important;
+    overflow: hidden !important;
+  }
+
+  .mgr-nav-items,
+  .elder-nav-items {
+    flex: 1 !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+  }
+
+  .mgr-sidenav-footer,
+  .elder-sidenav-footer {
+    flex-shrink: 0 !important;
+    padding: 10px 0 16px !important;
+    margin-top: auto !important;
+  }
+}
+
+/* Fix: Banners on mobile — prevent overflow and ensure proper wrapping */
+@media (max-width: 600px) {
+  .elder-banner {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    padding: 16px 18px !important;
+    gap: 14px !important;
+  }
+
+  .elder-banner > div:last-child {
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .e-greeting {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    padding: 16px 18px !important;
+    gap: 14px !important;
+  }
+
+  .e-greeting > div:last-child {
+    width: 100% !important;
+    overflow-x: auto !important;
+  }
+
+  /* Stats row inside banners — make scrollable on very small screens */
+  .elder-banner [style*="display:flex"][style*="gap:1px"],
+  .e-greeting [style*="display:flex"][style*="gap:1px"] {
+    width: 100% !important;
+    overflow-x: auto !important;
+    flex-shrink: 0 !important;
+  }
+}
+
+/* Fix: Landing page on mobile */
+@media (max-width: 600px) {
+  #welcomeScreen {
+    padding-bottom: 40px;
+  }
+
+  .wl-container {
+    padding: 0 16px;
+  }
+
+  .wl-header {
+    padding: 16px 0;
+  }
+
+  .wl-top-grid {
+    margin-top: 10px;
+    gap: 20px;
+  }
+
+  .wl-hero-title {
+    font-size: 1.6rem !important;
+    line-height: 1.2;
+  }
+
+  .wl-hero-desc {
+    font-size: 0.88rem;
+    margin-bottom: 24px;
+  }
+
+  .wl-hero-btn {
+    padding: 14px 28px;
+    font-size: 0.95rem;
+  }
+
+  .wl-bento-grid {
+    padding: 0;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .wl-card {
+    padding: 18px;
+    border-radius: 20px;
+  }
+}
+
+/* ===== RESPONSIVE TABLES: Collapsible Rows for Mobile ===== */
+@media (max-width: 768px) {
+  /* Transform tables into card-based collapsible rows */
+  .table-wrap.table-responsive-collapse {
+    border: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .table-responsive-collapse table {
+    min-width: unset !important;
+  }
+
+  .table-responsive-collapse table,
+  .table-responsive-collapse thead,
+  .table-responsive-collapse tbody,
+  .table-responsive-collapse th,
+  .table-responsive-collapse td,
+  .table-responsive-collapse tr {
+    display: block;
+  }
+
+  .table-responsive-collapse thead {
+    display: none;
+  }
+
+  .table-responsive-collapse tbody tr {
+    background: var(--surface);
+    border: 1.5px solid var(--rule);
+    border-radius: 16px;
+    margin-bottom: 10px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow-xs);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .table-responsive-collapse tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+    text-align: left;
+    border: none;
+    font-size: 0.85rem;
+  }
+
+  .table-responsive-collapse tbody td::before {
+    content: attr(data-label);
+    font-weight: 800;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--muted);
+    flex-shrink: 0;
+    margin-right: 12px;
+    min-width: 80px;
+  }
+
+  /* First cell (medicine name) takes full width */
+  .table-responsive-collapse tbody td:first-child {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-bottom: 10px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .table-responsive-collapse tbody td:first-child::before {
+    display: none;
+  }
+
+  /* Collapsible detail rows */
+  .table-responsive-collapse tbody tr .td-collapse {
+    display: none;
+    padding: 4px 0;
+  }
+
+  .table-responsive-collapse tbody tr.expanded .td-collapse {
+    display: flex;
+  }
+
+  /* Expand indicator */
+  .table-responsive-collapse tbody tr::after {
+    content: '';
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 32px;
+    height: 3px;
+    background: var(--rule-2);
+    border-radius: 2px;
+    opacity: 0.6;
+  }
+
+  .table-responsive-collapse tbody tr.expanded::after {
+    opacity: 0;
+  }
+}

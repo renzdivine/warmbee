@@ -374,4 +374,18 @@ function initDayPicker(pickerId, hiddenId) {
 }
 initDayPicker('addDayPicker', 'addDaysValue');
 initDayPicker('editDayPicker', 'editDaysValue');
+
+// Validate days of week on medicine form submit
+document.querySelectorAll('#addMedModal form, #editMedModal form').forEach(function(form) {
+  form.addEventListener('submit', function(e) {
+    var isAdd = this.closest('#addMedModal');
+    var hiddenId = isAdd ? 'addDaysValue' : 'editDaysValue';
+    var val = document.getElementById(hiddenId).value.trim();
+    if (!val) {
+      e.preventDefault();
+      if (typeof showToast === 'function') showToast('error', 'Please select at least one day of the week.');
+      return false;
+    }
+  });
+});
 </script></body></html>

@@ -205,6 +205,9 @@
 
 .elder-page.active {
     display: block;
+    animation: none;
+}
+.elder-page.active.animate-in {
     animation: pageSlideUp 0.4s ease both;
 }
 

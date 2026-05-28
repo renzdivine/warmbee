@@ -19,10 +19,12 @@
   <link rel="stylesheet" href="assets/css/alarm.css?v=<?= APP_VER ?>">
   <link rel="stylesheet" href="assets/css/responsive.css?v=<?= APP_VER ?>">
   <style id="nav-pre-style">
-    
+    /* Prevent sidebar flash/blink on page load */
     .mgr-sidenav, .elder-sidenav { transition: none !important; }
     html.mgr-pre-collapsed .mgr-sidenav { width: 76px; }
     html.eld-pre-collapsed .elder-sidenav { width: 76px; }
+    /* Suppress page animation on initial load */
+    .page.active, .elder-page.active { opacity: 1 !important; }
   </style>
   <script>
     (function() {

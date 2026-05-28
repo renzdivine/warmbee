@@ -443,7 +443,7 @@ function triggerSosAlarm() {
   const locDisplay = document.getElementById('sosLocationDisplay');
   if (locStat)    locStat.innerHTML = '<svg class="icon icon-sm"><use href="#icon-map-pin"/></svg> Getting your location...';
   if (locDisplay) locDisplay.textContent = '';
-  if (sosAudio) { sosAudio.pause(); sosAudio.currentTime = 0; }
+  if (sosAudio) { try { sosAudio.pause(); sosAudio.currentTime = 0; } catch(e){} sosAudio = null; }
   var sosSoundKey = localStorage.getItem('warmbee_sos_sound') || 'sos_sos';
   sosAudio = new Audio('assets/sounds/' + sosSoundKey + '.wav');
   sosAudio.loop = true;
@@ -586,7 +586,8 @@ function triggerMedAlarm(med) {
     if (photoPlaceholder) photoPlaceholder.style.display = 'flex';
   }
   if (modal) modal.style.display = 'flex';
-  if (medAlarmAudio) { medAlarmAudio.pause(); medAlarmAudio.currentTime = 0; }
+  // Always create a fresh audio instance to ensure sound plays every time
+  if (medAlarmAudio) { try { medAlarmAudio.pause(); medAlarmAudio.currentTime = 0; } catch(e){} medAlarmAudio = null; }
   var medSoundKey = localStorage.getItem('warmbee_med_sound') || 'medicine_warm_chime';
   medAlarmAudio = new Audio('assets/sounds/' + medSoundKey + '.wav');
   medAlarmAudio.volume = (parseFloat(localStorage.getItem('warmbee_med_vol') || '70')) / 100;

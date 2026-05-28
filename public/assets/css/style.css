@@ -46,9 +46,9 @@
 
 
 html.dark {
-    --surface: #111111;
+    --surface: #1A1A1A;
     --canvas: #0A0A0A;
-    --canvas-2: #1A1A1A;
+    --canvas-2: #222222;
     --rule: #2A2A2A;
     --rule-2: #3A3A3A;
     --ink: #F0F0F0;
@@ -1315,3 +1315,140 @@ td {
     height: 0;
 }
 
+
+
+/* ===== DARK MODE FIXES: Elder Dropdown, Modals, All Overlays ===== */
+
+/* Elder switcher dropdown in dark mode */
+html.dark .elder-switcher-dropdown {
+    background: #1A1A1A;
+    border-color: var(--rule);
+}
+html.dark .elder-switcher-dropdown-header {
+    border-color: var(--rule);
+}
+html.dark .elder-switcher-item:hover {
+    background: #222222;
+}
+html.dark .elder-switcher-item.active {
+    background: var(--brand-lll);
+}
+html.dark .elder-switcher-btn {
+    background: #1A1A1A;
+    border-color: var(--rule);
+}
+html.dark .elder-switcher-btn:hover,
+html.dark .elder-switcher-btn.open {
+    background: var(--brand-lll);
+    border-color: var(--brand);
+}
+
+/* Elder selector bar (select dropdown) in dark mode */
+html.dark .elder-selector-bar {
+    background: #1A1A1A !important;
+    border-color: var(--rule) !important;
+}
+html.dark .elder-selector-bar select {
+    background: #1A1A1A !important;
+    border-color: var(--rule) !important;
+    color: var(--ink) !important;
+}
+
+/* All modals and overlays in dark mode */
+html.dark .overlay {
+    background: rgba(0, 0, 0, 0.7);
+}
+html.dark #globalConfirmModal > div > div,
+html.dark #logoutModal > div,
+html.dark #unsavedChangesModal > div,
+html.dark #elderInfoModal > div > div,
+html.dark #dayDetailsModal > div > div,
+html.dark #forgotModal > div > div {
+    background: #1A1A1A !important;
+}
+html.dark #globalConfirmModal > div,
+html.dark #logoutModal,
+html.dark #unsavedChangesModal,
+html.dark #elderInfoModal > div,
+html.dark #dayDetailsModal > div,
+html.dark #forgotModal > div {
+    background: rgba(0, 0, 0, 0.7);
+}
+
+/* Fixed modals (non-overlay class) in dark mode */
+html.dark [style*="position:fixed"][style*="z-index:10000"] > div[style*="background:#fff"],
+html.dark [style*="position:fixed"][style*="z-index:10001"] > div[style*="background:#fff"],
+html.dark [style*="position:fixed"][style*="z-index:9999"] > div[style*="background:#fff"] {
+    background: #1A1A1A !important;
+}
+
+/* Inline white backgrounds in dark mode */
+html.dark [style*="background:#fff"][style*="border-radius:16px"],
+html.dark [style*="background:#fff"][style*="border-radius:20px"],
+html.dark [style*="background:#fff"][style*="border-radius:24px"],
+html.dark [style*="background:#fff"][style*="border-radius:28px"],
+html.dark [style*="background:#fff"][style*="border-radius:var(--r-xl)"] {
+    background: #1A1A1A !important;
+}
+
+/* Cards with inline background:#fff in dark mode */
+html.dark [style*="background:#fff"][style*="box-shadow:var(--shadow-xs)"],
+html.dark [style*="background:#fff"][style*="border:1.5px solid var(--rule)"] {
+    background: #1A1A1A !important;
+}
+
+/* Calendar card in dark mode */
+html.dark .card[style*="background:#fff"] {
+    background: #1A1A1A !important;
+}
+
+/* Confirm modal, logout modal, unsaved changes modal backgrounds */
+html.dark #globalConfirmModal [style*="background:#fff"],
+html.dark #logoutModal [style*="background:#fff"],
+html.dark #unsavedChangesModal [style*="background:#fff"],
+html.dark #elderInfoModal [style*="background:#fff"],
+html.dark #dayDetailsModal [style*="background:#fff"],
+html.dark #forgotModal [style*="background:#fff"],
+html.dark #medAlarmModal [style*="background:#fff"],
+html.dark #missReasonModal [style*="background:#fff"],
+html.dark #sosModal [style*="background:#fff"],
+html.dark #sosCountdownModal [style*="background:#fff"],
+html.dark #affirmationModal [style*="background:#fff"] {
+    background: #1A1A1A !important;
+}
+
+/* Modal header backgrounds in dark mode */
+html.dark [style*="background:var(--canvas-2)"][style*="border-bottom"] {
+    background: #111111 !important;
+}
+html.dark [style*="background:#f3f4f6"] {
+    background: #222222 !important;
+}
+
+/* Select dropdown options in dark mode */
+html.dark select,
+html.dark select option {
+    background: #1A1A1A;
+    color: var(--ink);
+}
+
+/* Day picker buttons in dark mode */
+html.dark .day-btn {
+    background: #1A1A1A;
+    border-color: var(--rule);
+    color: var(--muted);
+}
+html.dark .day-btn:hover {
+    background: var(--brand-lll);
+}
+html.dark .day-btn.active {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+}
+
+/* Toast in dark mode */
+html.dark #toast {
+    background: #1A1A1A;
+    border-color: var(--rule);
+}

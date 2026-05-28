@@ -827,3 +827,169 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 });
+
+
+// ===== RESPONSIVE TABLE: Collapsible Rows for Mobile =====
+(function() {
+  function initResponsiveTables() {
+    if (window.innerWidth > 768) return;
+
+    document.querySelectorAll('.table-wrap').forEach(function(wrap) {
+      if (wrap.classList.contains('table-responsive-collapse')) return;
+      
+      var table = wrap.querySelector('table');
+      if (!table) return;
+
+      var headers = [];
+      table.querySelectorAll('thead th').forEach(function(th) {
+        headers.push(th.textContent.trim());
+      });
+
+      if (headers.length === 0) return;
+
+      // Add responsive class
+      wrap.classList.add('table-responsive-collapse');
+
+      // Add data-label attributes to cells
+      table.querySelectorAll('tbody tr').forEach(function(row) {
+        var cells = row.querySelectorAll('td');
+        cells.forEach(function(cell, idx) {
+          if (headers[idx]) {
+            cell.setAttribute('data-label', headers[idx]);
+          }
+          // Hide non-priority columns (keep first 3 visible, collapse rest)
+          if (idx >= 3 && idx < cells.length - 1) {
+            cell.classList.add('td-collapse');
+          }
+        });
+
+        // Make row expandable
+        row.style.cursor = 'pointer';
+        row.addEventListener('click', function(e) {
+          // Don't toggle if clicking a button or link
+          if (e.target.closest('button, a, form, input, select')) return;
+          this.classList.toggle('expanded');
+        });
+      });
+    });
+  }
+
+  // Run on load and resize
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initResponsiveTables);
+  } else {
+    initResponsiveTables();
+  }
+
+  var resizeTimer;
+  window.addEventListener('resize', function() {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function() {
+      document.querySelectorAll('.table-responsive-collapse').forEach(function(wrap) {
+        if (window.innerWidth > 768) {
+          wrap.classList.remove('table-responsive-collapse');
+          wrap.querySelectorAll('td.td-collapse').forEach(function(td) {
+            td.classList.remove('td-collapse');
+          });
+          wrap.querySelectorAll('tr.expanded').forEach(function(tr) {
+            tr.classList.remove('expanded');
+          });
+        }
+      });
+      if (window.innerWidth <= 768) initResponsiveTables();
+    }, 250);
+  });
+})();
+
+// ===== QR SCANNER (Generic — used where no page-specific scanner exists) =====
+function openGenericQrScanner(callback) {
+  // Create scanner modal
+  var existing = document.getElementById('qrScannerModal');
+  if (existing) existing.remove();
+
+  var modal = document.createElement('div');
+  modal.id = 'qrScannerModal';
+  modal.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;';
+  modal.innerHTML = '<div style="background:var(--surface);border-radius:20px;max-width:420px;width:100%;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.3);animation:slideUpFade 0.2s ease;">'
+    + '<div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1.5px solid var(--rule);">'
+    + '<div style="font-size:0.95rem;font-weight:700;color:var(--ink);">Scan QR Code</div>'
+    + '<button onclick="closeQrScanner()" style="background:transparent;border:none;cursor:pointer;color:var(--muted);width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;" title="Close">'
+    + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+    + '</button></div>'
+    + '<div style="padding:20px;text-align:center;">'
+    + '<div id="qrScannerVideo" style="width:100%;aspect-ratio:1/1;background:#000;border-radius:14px;overflow:hidden;position:relative;">'
+    + '<video id="qrVideo" style="width:100%;height:100%;object-fit:cover;" playsinline></video>'
+    + '<div style="position:absolute;inset:20%;border:3px solid var(--brand);border-radius:12px;pointer-events:none;animation:sosBtnPulse 2s infinite;"></div>'
+    + '</div>'
+    + '<div id="qrScannerStatus" style="margin-top:14px;font-size:0.82rem;color:var(--muted);font-weight:600;">Point camera at a QR code...</div>'
+    + '<div style="margin-top:14px;display:flex;gap:10px;">'
+    + '<button onclick="closeQrScanner()" class="btn btn-ghost" style="flex:1;">Cancel</button>'
+    + '</div></div></div>';
+  document.body.appendChild(modal);
+  modal.addEventListener('click', function(e) { if (e.target === modal) closeQrScanner(); });
+
+  // Store callback
+  window._qrScanCallback = callback;
+
+  // Start camera
+  startQrCamera();
+}
+
+function startQrCamera() {
+  var video = document.getElementById('qrVideo');
+  if (!video) return;
+
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+    .then(function(stream) {
+      video.srcObject = stream;
+      video.play();
+      window._qrStream = stream;
+      // Start scanning with BarcodeDetector if available, otherwise use interval-based canvas approach
+      if ('BarcodeDetector' in window) {
+        var detector = new BarcodeDetector({ formats: ['qr_code'] });
+        window._qrScanInterval = setInterval(function() {
+          if (video.readyState < 2) return;
+          detector.detect(video).then(function(codes) {
+            if (codes.length > 0) {
+              handleQrResult(codes[0].rawValue);
+            }
+          }).catch(function() {});
+        }, 300);
+      } else {
+        // Fallback: prompt user to enter code manually
+        var status = document.getElementById('qrScannerStatus');
+        if (status) status.innerHTML = 'Camera active. If scanning doesn\'t work, <a href="#" onclick="event.preventDefault();promptManualCode()" style="color:var(--brand);font-weight:700;">enter code manually</a>';
+      }
+    })
+    .catch(function(err) {
+      var status = document.getElementById('qrScannerStatus');
+      if (status) status.innerHTML = 'Camera not available. <a href="#" onclick="event.preventDefault();promptManualCode()" style="color:var(--brand);font-weight:700;">Enter code manually</a>';
+    });
+}
+
+function handleQrResult(value) {
+  closeQrScanner();
+  if (window._qrScanCallback) {
+    window._qrScanCallback(value);
+  }
+}
+
+function promptManualCode() {
+  closeQrScanner();
+  var code = prompt('Enter the pairing code (e.g., WB-MS1234):');
+  if (code && code.trim()) {
+    if (window._qrScanCallback) {
+      window._qrScanCallback(code.trim());
+    }
+  }
+}
+
+function closeQrScanner() {
+  if (window._qrScanInterval) { clearInterval(window._qrScanInterval); window._qrScanInterval = null; }
+  if (window._qrStream) {
+    window._qrStream.getTracks().forEach(function(t) { t.stop(); });
+    window._qrStream = null;
+  }
+  var modal = document.getElementById('qrScannerModal');
+  if (modal) modal.remove();
+}
