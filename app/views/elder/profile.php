@@ -209,21 +209,48 @@
 <script src="assets/js/app.js?v=<?= APP_VER ?>"></script>
 <script>
 function copyPairCode() {
-  const code = document.getElementById('pairCodeText')?.textContent?.trim();
+  var codeEl = document.getElementById('pairCodeText');
+  if (!codeEl) return;
+  var code = codeEl.textContent.trim();
   if (!code) return;
-  navigator.clipboard.writeText(code).then(() => {
-    const icon  = document.getElementById('copyCodeIcon');
-    const label = document.getElementById('copyCodeLabel');
-    const btn   = document.getElementById('copyCodeBtn');
-    if (icon)  icon.querySelector('use').setAttribute('href', '#icon-check');
-    if (label) label.textContent = 'Copied!';
-    if (btn)   { btn.style.background = 'var(--brand-ll)'; btn.style.color = 'var(--brand-dd)'; btn.style.borderColor = 'var(--brand-l)'; }
-    setTimeout(() => {
-      if (icon)  icon.querySelector('use').setAttribute('href', '#icon-copy');
-      if (label) label.textContent = 'Copy Code';
-      if (btn)   { btn.style.background = 'var(--canvas-2)'; btn.style.color = 'var(--muted)'; btn.style.borderColor = 'var(--rule)'; }
-    }, 2000);
-  }).catch(() => showToast('error', 'Could not copy. Please copy manually.'));
+
+  // Try modern clipboard API first, fallback to execCommand
+  function onSuccess() {
+    if (typeof showToast === 'function') showToast('success', 'Pairing code copied!');
+    codeEl.style.background = 'var(--bee-l)';
+    codeEl.style.borderColor = 'var(--bee)';
+    setTimeout(function() {
+      codeEl.style.background = 'var(--canvas-2)';
+      codeEl.style.borderColor = 'var(--bee-l)';
+    }, 1500);
+  }
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(code).then(onSuccess).catch(function() {
+      // Fallback for clipboard API failure
+      fallbackCopy(code, onSuccess);
+    });
+  } else {
+    fallbackCopy(code, onSuccess);
+  }
+}
+
+function fallbackCopy(text, callback) {
+  var textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.left = '-9999px';
+  textarea.style.top = '-9999px';
+  document.body.appendChild(textarea);
+  textarea.focus();
+  textarea.select();
+  try {
+    document.execCommand('copy');
+    if (callback) callback();
+  } catch (e) {
+    if (typeof showToast === 'function') showToast('error', 'Could not copy. Please copy manually: ' + text);
+  }
+  document.body.removeChild(textarea);
 }
 function previewElderPhoto(input) {
   if (!input.files || !input.files[0]) return;

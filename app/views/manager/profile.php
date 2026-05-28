@@ -159,15 +159,17 @@
 
 <!-- QR Scanner Modal -->
 <div id="qrScanModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(15,25,35,0.55);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:20px;">
-  <div style="background:#fff;border-radius:20px;max-width:360px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.3);animation:slideUpFade 0.2s ease;overflow:hidden;">
+  <div style="background:#fff;border-radius:20px;max-width:380px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.3);animation:slideUpFade 0.2s ease;overflow:hidden;">
     <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--canvas-2);border-bottom:1.5px solid var(--rule);">
       <div style="font-size:0.95rem;font-weight:700;color:var(--ink-3);">Scan Elder's QR Code</div>
       <button onclick="closeQrScanner()" style="background:transparent;border:none;cursor:pointer;color:var(--muted);width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;transition:background 0.15s,color 0.15s;" onmouseenter="this.style.background='var(--red-l)';this.style.color='var(--red)'" onmouseleave="this.style.background='transparent';this.style.color='var(--muted)'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
     </div>
     <div style="padding:16px;text-align:center;">
-      <div style="position:relative;border-radius:12px;overflow:hidden;background:#000;margin-bottom:14px;"><video id="qrVideo" style="width:100%;display:block;" autoplay playsinline></video><div style="position:absolute;inset:0;border:3px solid var(--brand);border-radius:12px;pointer-events:none;"></div></div>
-      <div id="qrStatus" style="font-size:0.85rem;color:var(--muted);font-weight:600;">Point camera at the elder's QR code</div>
-      <canvas id="qrCanvas" style="display:none;"></canvas>
+      <div id="qrReaderContainer" style="width:100%;border-radius:12px;overflow:hidden;margin-bottom:14px;min-height:280px;background:#000;"></div>
+      <div id="qrStatus" style="font-size:0.85rem;color:var(--muted);font-weight:600;">Initializing camera...</div>
+      <button onclick="manualCodeEntry()" class="btn btn-ghost btn-sm" style="margin-top:12px;width:100%;">
+        <svg class="icon icon-sm"><use href="#icon-edit"/></svg> Enter code manually
+      </button>
     </div>
   </div>
 </div>
@@ -240,78 +242,80 @@
 </div>
 
 <script src="assets/js/app.js?v=<?= APP_VER ?>"></script>
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
 <script>
-let qrStream = null, qrInterval = null, scannedCode = null;
+var html5QrScanner = null, scannedCode = null;
+
+function loadQrLibrary(callback) {
+  if (typeof Html5Qrcode !== 'undefined') { callback(); return; }
+  var script = document.createElement('script');
+  script.src = 'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
+  script.onload = callback;
+  script.onerror = function() {
+    showToast('error', 'QR scanner library failed to load. Please check your internet connection.');
+  };
+  document.head.appendChild(script);
+}
+
 function openQrScanner() {
   document.getElementById('qrScanModal').style.display = 'flex';
-  document.getElementById('qrStatus').textContent = "Starting camera...";
-  navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function(s) {
-    qrStream = s;
-    const v = document.getElementById('qrVideo');
-    v.srcObject = s;
-    v.setAttribute('playsinline', '');
-    v.play();
-    document.getElementById('qrStatus').textContent = "Point camera at the elder's QR code";
+  document.getElementById('qrStatus').textContent = 'Loading scanner...';
 
-    // Try native BarcodeDetector first (Chrome 83+, Android)
-    if ('BarcodeDetector' in window) {
-      var detector = new BarcodeDetector({ formats: ['qr_code'] });
-      qrInterval = setInterval(function() {
-        if (v.readyState < v.HAVE_ENOUGH_DATA) return;
-        detector.detect(v).then(function(codes) {
-          if (codes.length > 0) {
-            processQrResult(codes[0].rawValue);
-          }
-        }).catch(function() {});
-      }, 300);
-    } else if (typeof jsQR !== 'undefined') {
-      // Fallback to jsQR library
-      qrInterval = setInterval(scanFrameJsQR, 300);
-    } else {
-      // jsQR not loaded yet, wait and retry
-      var retryCount = 0;
-      var waitForJsQR = setInterval(function() {
-        retryCount++;
-        if (typeof jsQR !== 'undefined') {
-          clearInterval(waitForJsQR);
-          qrInterval = setInterval(scanFrameJsQR, 300);
-        } else if (retryCount > 20) {
-          clearInterval(waitForJsQR);
-          document.getElementById('qrStatus').innerHTML = 'QR library failed to load. <a href="#" onclick="event.preventDefault();manualCodeEntry()" style="color:var(--brand);font-weight:700;">Enter code manually</a>';
-        }
-      }, 250);
+  loadQrLibrary(function() {
+    document.getElementById('qrStatus').textContent = 'Initializing camera...';
+
+    var container = document.getElementById('qrReaderContainer');
+    if (html5QrScanner) {
+      try { html5QrScanner.stop(); } catch(e) {}
+      html5QrScanner = null;
     }
-  }).catch(function(err) {
-    console.error('Camera error:', err);
-    document.getElementById('qrStatus').innerHTML = 'Camera access denied or unavailable. <a href="#" onclick="event.preventDefault();manualCodeEntry()" style="color:var(--brand);font-weight:700;">Enter code manually</a>';
+    container.innerHTML = '';
+
+    try {
+      html5QrScanner = new Html5Qrcode('qrReaderContainer');
+      html5QrScanner.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 200, height: 200 } },
+        function(decodedText) {
+          processQrResult(decodedText.trim());
+        },
+        function() {}
+      ).then(function() {
+        document.getElementById('qrStatus').textContent = "Point camera at the elder's QR code";
+      }).catch(function(err) {
+        var msg = String(err);
+        if (msg.indexOf('NotAllowedError') !== -1) {
+          document.getElementById('qrStatus').textContent = 'Camera permission denied. Please allow camera access.';
+        } else if (msg.indexOf('NotFoundError') !== -1) {
+          document.getElementById('qrStatus').textContent = 'No camera found on this device.';
+        } else {
+          document.getElementById('qrStatus').textContent = 'Camera error. Try "Enter code manually" below.';
+        }
+      });
+    } catch(e) {
+      document.getElementById('qrStatus').textContent = 'Scanner error: ' + e.message;
+    }
   });
 }
-function scanFrameJsQR() {
-  const v = document.getElementById('qrVideo'), c = document.getElementById('qrCanvas');
-  if (!v || !c || v.readyState !== v.HAVE_ENOUGH_DATA) return;
-  c.width = v.videoWidth; c.height = v.videoHeight;
-  const ctx = c.getContext('2d'); ctx.drawImage(v, 0, 0, c.width, c.height);
-  const img = ctx.getImageData(0, 0, c.width, c.height);
-  const code = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
-  if (!code || !code.data) return;
-  processQrResult(code.data.trim());
-}
+
 function processQrResult(raw) {
-  let pairingCode = null;
+  var pairingCode = null;
   if (raw.toUpperCase().startsWith('WB-')) {
     pairingCode = raw.toUpperCase();
   } else {
     try {
-      const url = new URL(raw);
-      const param = url.searchParams.get('code');
+      var url = new URL(raw);
+      var param = url.searchParams.get('code');
       if (param && param.toUpperCase().startsWith('WB-')) {
         pairingCode = param.toUpperCase();
       }
     } catch (_) {}
   }
-  if (pairingCode) { closeQrScanner(); lookupElder(pairingCode); }
+  if (pairingCode) {
+    closeQrScanner();
+    lookupElder(pairingCode);
+  }
 }
+
 function manualCodeEntry() {
   closeQrScanner();
   var code = prompt('Enter the pairing code (e.g., WB-MS1234):');
@@ -319,12 +323,21 @@ function manualCodeEntry() {
     lookupElder(code.trim().toUpperCase());
   }
 }
+
 function closeQrScanner() {
-  if (qrInterval) { clearInterval(qrInterval); qrInterval = null; }
-  if (qrStream) { qrStream.getTracks().forEach(function(t) { t.stop(); }); qrStream = null; }
+  if (html5QrScanner) {
+    try {
+      html5QrScanner.stop().catch(function() {});
+    } catch(e) {}
+    html5QrScanner = null;
+  }
   var modal = document.getElementById('qrScanModal');
   if (modal) modal.style.display = 'none';
+  // Clear the container to remove any leftover video elements
+  var container = document.getElementById('qrReaderContainer');
+  if (container) setTimeout(function() { container.innerHTML = ''; }, 300);
 }
+
 function lookupElder(code) {
   fetch('index.php?page=api&action=elder_lookup&code=' + encodeURIComponent(code))
     .then(function(r) { return r.json(); })
@@ -345,6 +358,7 @@ function lookupElder(code) {
       document.getElementById('qrConfirmModal').style.display = 'flex';
     }).catch(function() { showToast('error', 'Failed to look up elder.'); });
 }
+
 function dismissQrConfirm() { document.getElementById('qrConfirmModal').style.display = 'none'; scannedCode = null; }
 function confirmQrLink() {
   if (!scannedCode) return;
@@ -352,6 +366,7 @@ function confirmQrLink() {
   document.getElementById('qrConfirmModal').style.display = 'none';
   document.getElementById('linkElderForm').submit();
 }
+
 var qrScanEl = document.getElementById('qrScanModal');
 var qrConfirmEl = document.getElementById('qrConfirmModal');
 if (qrScanEl) qrScanEl.addEventListener('click', function(e) { if (e.target === this) closeQrScanner(); });
