@@ -51,6 +51,11 @@ class CoManagerModel {
         );
         $stmt->execute([$userId, $cmId]);
     }
+    public function isAlreadyLinked(int $cmId, int $userId): bool {
+        $stmt = $this->db->prepare('SELECT COUNT(*) FROM tbl_eldercomanagerlink WHERE cm_id = ? AND user_id = ?');
+        $stmt->execute([$cmId, $userId]);
+        return (int)$stmt->fetchColumn() > 0;
+    }
     public function unlinkElder(int $cmId, int $userId): void {
         $stmt = $this->db->prepare('DELETE FROM tbl_eldercomanagerlink WHERE cm_id = ? AND user_id = ?');
         $stmt->execute([$cmId, $userId]);

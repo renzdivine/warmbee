@@ -913,7 +913,7 @@ function openGenericQrScanner(callback) {
   modal.innerHTML = '<div style="background:var(--surface);border-radius:20px;max-width:420px;width:100%;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,0.3);animation:slideUpFade 0.2s ease;">'
     + '<div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1.5px solid var(--rule);">'
     + '<div style="font-size:0.95rem;font-weight:700;color:var(--ink);">Scan QR Code</div>'
-    + '<button onclick="closeQrScanner()" style="background:transparent;border:none;cursor:pointer;color:var(--muted);width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;" title="Close">'
+    + '<button onclick="closeGenericQrScanner()" style="background:transparent;border:none;cursor:pointer;color:var(--muted);width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;" title="Close">'
     + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
     + '</button></div>'
     + '<div style="padding:20px;text-align:center;">'
@@ -923,10 +923,10 @@ function openGenericQrScanner(callback) {
     + '</div>'
     + '<div id="qrScannerStatus" style="margin-top:14px;font-size:0.82rem;color:var(--muted);font-weight:600;">Point camera at a QR code...</div>'
     + '<div style="margin-top:14px;display:flex;gap:10px;">'
-    + '<button onclick="closeQrScanner()" class="btn btn-ghost" style="flex:1;">Cancel</button>'
+    + '<button onclick="closeGenericQrScanner()" class="btn btn-ghost" style="flex:1;">Cancel</button>'
     + '</div></div></div>';
   document.body.appendChild(modal);
-  modal.addEventListener('click', function(e) { if (e.target === modal) closeQrScanner(); });
+  modal.addEventListener('click', function(e) { if (e.target === modal) closeGenericQrScanner(); });
 
   // Store callback
   window._qrScanCallback = callback;
@@ -968,14 +968,14 @@ function startQrCamera() {
 }
 
 function handleQrResult(value) {
-  closeQrScanner();
+  closeGenericQrScanner();
   if (window._qrScanCallback) {
     window._qrScanCallback(value);
   }
 }
 
 function promptManualCode() {
-  closeQrScanner();
+  closeGenericQrScanner();
   var code = prompt('Enter the pairing code (e.g., WB-MS1234):');
   if (code && code.trim()) {
     if (window._qrScanCallback) {
@@ -984,7 +984,7 @@ function promptManualCode() {
   }
 }
 
-function closeQrScanner() {
+function closeGenericQrScanner() {
   if (window._qrScanInterval) { clearInterval(window._qrScanInterval); window._qrScanInterval = null; }
   if (window._qrStream) {
     window._qrStream.getTracks().forEach(function(t) { t.stop(); });

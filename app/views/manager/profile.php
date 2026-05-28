@@ -239,31 +239,65 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 <script src="assets/js/app.js?v=<?= APP_VER ?>"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
 <script>
 let qrStream = null, qrInterval = null, scannedCode = null;
 function openQrScanner() {
   document.getElementById('qrScanModal').style.display = 'flex';
-  document.getElementById('qrStatus').textContent = "Point camera at the elder's QR code";
+  document.getElementById('qrStatus').textContent = "Starting camera...";
   navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }).then(function(s) {
     qrStream = s;
     const v = document.getElementById('qrVideo');
-    v.srcObject = s; v.play();
-    qrInterval = setInterval(scanFrame, 300);
-  }).catch(function() {
-    document.getElementById('qrStatus').textContent = 'Camera access denied. Please enter the code manually.';
+    v.srcObject = s;
+    v.setAttribute('playsinline', '');
+    v.play();
+    document.getElementById('qrStatus').textContent = "Point camera at the elder's QR code";
+
+    // Try native BarcodeDetector first (Chrome 83+, Android)
+    if ('BarcodeDetector' in window) {
+      var detector = new BarcodeDetector({ formats: ['qr_code'] });
+      qrInterval = setInterval(function() {
+        if (v.readyState < v.HAVE_ENOUGH_DATA) return;
+        detector.detect(v).then(function(codes) {
+          if (codes.length > 0) {
+            processQrResult(codes[0].rawValue);
+          }
+        }).catch(function() {});
+      }, 300);
+    } else if (typeof jsQR !== 'undefined') {
+      // Fallback to jsQR library
+      qrInterval = setInterval(scanFrameJsQR, 300);
+    } else {
+      // jsQR not loaded yet, wait and retry
+      var retryCount = 0;
+      var waitForJsQR = setInterval(function() {
+        retryCount++;
+        if (typeof jsQR !== 'undefined') {
+          clearInterval(waitForJsQR);
+          qrInterval = setInterval(scanFrameJsQR, 300);
+        } else if (retryCount > 20) {
+          clearInterval(waitForJsQR);
+          document.getElementById('qrStatus').innerHTML = 'QR library failed to load. <a href="#" onclick="event.preventDefault();manualCodeEntry()" style="color:var(--brand);font-weight:700;">Enter code manually</a>';
+        }
+      }, 250);
+    }
+  }).catch(function(err) {
+    console.error('Camera error:', err);
+    document.getElementById('qrStatus').innerHTML = 'Camera access denied or unavailable. <a href="#" onclick="event.preventDefault();manualCodeEntry()" style="color:var(--brand);font-weight:700;">Enter code manually</a>';
   });
 }
-function scanFrame() {
+function scanFrameJsQR() {
   const v = document.getElementById('qrVideo'), c = document.getElementById('qrCanvas');
-  if (v.readyState !== v.HAVE_ENOUGH_DATA) return;
+  if (!v || !c || v.readyState !== v.HAVE_ENOUGH_DATA) return;
   c.width = v.videoWidth; c.height = v.videoHeight;
   const ctx = c.getContext('2d'); ctx.drawImage(v, 0, 0, c.width, c.height);
   const img = ctx.getImageData(0, 0, c.width, c.height);
-  const code = jsQR(img.data, img.width, img.height);
+  const code = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
   if (!code || !code.data) return;
-  const raw = code.data.trim();
+  processQrResult(code.data.trim());
+}
+function processQrResult(raw) {
   let pairingCode = null;
   if (raw.toUpperCase().startsWith('WB-')) {
     pairingCode = raw.toUpperCase();
@@ -278,30 +312,38 @@ function scanFrame() {
   }
   if (pairingCode) { closeQrScanner(); lookupElder(pairingCode); }
 }
+function manualCodeEntry() {
+  closeQrScanner();
+  var code = prompt('Enter the pairing code (e.g., WB-MS1234):');
+  if (code && code.trim()) {
+    lookupElder(code.trim().toUpperCase());
+  }
+}
 function closeQrScanner() {
-  clearInterval(qrInterval);
-  if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; }
-  document.getElementById('qrScanModal').style.display = 'none';
+  if (qrInterval) { clearInterval(qrInterval); qrInterval = null; }
+  if (qrStream) { qrStream.getTracks().forEach(function(t) { t.stop(); }); qrStream = null; }
+  var modal = document.getElementById('qrScanModal');
+  if (modal) modal.style.display = 'none';
 }
 function lookupElder(code) {
   fetch('index.php?page=api&action=elder_lookup&code=' + encodeURIComponent(code))
-    .then(r => r.json())
-    .then(data => {
-      if (!data.found) { showToast('error', 'No elder found with that QR code.'); return; }
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (!data.found) { showToast('error', 'No elder found with that code.'); return; }
       scannedCode = data.code;
       document.getElementById('qcName').textContent    = data.name       || '—';
       document.getElementById('qcCode').textContent    = data.code       || '—';
       document.getElementById('qcPhone').textContent   = data.phone      || '—';
       document.getElementById('qcBlood').textContent   = data.blood_type || '—';
       document.getElementById('qcAllergy').textContent = data.allergies  || '—';
-      const av = document.getElementById('qcAvatar');
+      var av = document.getElementById('qcAvatar');
       if (data.photo) {
-        av.innerHTML = `<img src="${data.photo}" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid var(--brand);">`;
+        av.innerHTML = '<img src="' + data.photo + '" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:3px solid var(--brand);">';
       } else {
-        av.innerHTML = `<div style="width:60px;height:60px;border-radius:50%;background:var(--bee-ll);border:3px solid var(--bee);display:flex;align-items:center;justify-content:center;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--bee-d)" stroke-width="1.8" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>`;
+        av.innerHTML = '<div style="width:60px;height:60px;border-radius:50%;background:var(--bee-ll);border:3px solid var(--bee);display:flex;align-items:center;justify-content:center;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--bee-d)" stroke-width="1.8" stroke-linecap="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>';
       }
       document.getElementById('qrConfirmModal').style.display = 'flex';
-    }).catch(() => showToast('error', 'Failed to look up elder.'));
+    }).catch(function() { showToast('error', 'Failed to look up elder.'); });
 }
 function dismissQrConfirm() { document.getElementById('qrConfirmModal').style.display = 'none'; scannedCode = null; }
 function confirmQrLink() {

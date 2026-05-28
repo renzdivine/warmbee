@@ -360,6 +360,7 @@ class ManagerController {
                 $code  = strtoupper(trim($_POST['pairing_code'] ?? ''));
                 $elder = $this->users->findByPairingCode($code);
                 if (!$elder) { $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Pairing code not found. Ask your elder for their WB-XXXXXX code.']; }
+                elseif ($this->cms->isAlreadyLinked($this->cmId, (int)$elder['user_id'])) { $_SESSION['flash'] = ['type' => 'warn', 'msg' => 'This elder is already linked to your account.']; }
                 else { $this->cms->linkElder($this->cmId, $elder['user_id']); $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Elder account linked successfully!']; }
                 $this->redirectTab('profile'); return;
             }
