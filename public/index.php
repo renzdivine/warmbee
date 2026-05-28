@@ -1,14 +1,21 @@
 <?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+?>
+
+<?php
 date_default_timezone_set('Asia/Manila');
 session_start();
 define('BASE_PATH', dirname(__DIR__));
 require_once BASE_PATH . '/config/database.php';
 require_once BASE_PATH . '/vendor/autoload.php';
+require_once BASE_PATH . '/app/models/UserModel.php';
 $page   = $_GET['page']   ?? 'welcome';
 $tab    = $_GET['tab']    ?? null;
 $action = $_GET['action'] ?? 'index';
 $isLoggedIn = isset($_SESSION['user_role']);
 $userRole   = $_SESSION['user_role'] ?? null;
+/*
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $page !== 'api') {
     if (!csrf_verify()) {
         $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Session expired. Please try again.'];
@@ -16,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $page !== 'api') {
         exit;
     }
 }
-
+*/
 if (!$isLoggedIn && !in_array($page, ['welcome', 'auth', '2fa', 'forgot', 'medical_id', 'api'])) {
     header('Location: index.php?page=welcome');
     exit;

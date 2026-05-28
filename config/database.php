@@ -3,11 +3,13 @@ class Database {
     /*
     
     private string $username = 'root';
-    
+    private int    $port     = 3306;
+    private string $charset  = 'utf8mb4';
     private string $host     = '127.0.0.1';
     private string $dbname   = 'warmbee_db';
-     
+     private static ?PDO $instance = null;
     */
+   
     private static ?PDO $instance = null;
     private string $host     = 'localhost';
     private string $username = 'u536627044_warmbee';
