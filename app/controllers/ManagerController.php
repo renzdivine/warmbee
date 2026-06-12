@@ -43,26 +43,32 @@ class ManagerController {
         }
     }
     private function normalizeManager(array $raw): array {
-        $first = ucwords(strtolower(trim($raw['cm_FirstName'] ?? '')));
-        $last  = ucwords(strtolower(trim($raw['cm_LastName']  ?? '')));
+        $first  = ucwords(strtolower(trim($raw['cm_FirstName'] ?? '')));
+        $middle = ucwords(strtolower(trim($raw['cm_MiddleName'] ?? '')));
+        $last   = ucwords(strtolower(trim($raw['cm_LastName']  ?? '')));
         return array_merge($raw, [
-            'id'         => $raw['cm_id']          ?? $raw['id']         ?? 0,
-            'first_name' => $first,
-            'last_name'  => $last,
-            'name'       => trim("{$first} {$last}"),
-            'email'      => $raw['cm_Email']        ?? $raw['email']      ?? '',
-            'phone'      => $raw['cm_PhoneNumber']  ?? $raw['phone']      ?? '',
-            'photo_url'  => $raw['cm_PhotoURL']    ?? $raw['photo_url']   ?? '',
+            'id'          => $raw['cm_id']          ?? $raw['id']         ?? 0,
+            'first_name'  => $first,
+            'middle_name' => $middle,
+            'last_name'   => $last,
+            'name'        => trim("{$first} {$last}"),
+            'full_name'   => trim("{$first}" . ($middle ? " {$middle}" : "") . " {$last}"),
+            'email'       => $raw['cm_Email']        ?? $raw['email']      ?? '',
+            'phone'       => $raw['cm_PhoneNumber']  ?? $raw['phone']      ?? '',
+            'photo_url'   => $raw['cm_PhotoURL']    ?? $raw['photo_url']   ?? '',
         ]);
     }
     private function normalizeElderData(?array $raw): ?array {
         if (!$raw) return null;
-        $first = ucwords(strtolower(trim($raw['user_FirstName'] ?? $raw['first_name'] ?? '')));
-        $last  = ucwords(strtolower(trim($raw['user_LastName']  ?? $raw['last_name']  ?? '')));
+        $first  = ucwords(strtolower(trim($raw['user_FirstName'] ?? $raw['first_name'] ?? '')));
+        $middle = ucwords(strtolower(trim($raw['user_MiddleName'] ?? $raw['middle_name'] ?? '')));
+        $last   = ucwords(strtolower(trim($raw['user_LastName']  ?? $raw['last_name']  ?? '')));
         return array_merge($raw, [
             'id'           => $raw['user_id']         ?? $raw['id']          ?? 0,
             'name'         => trim($first . ' ' . $last),
+            'full_name'    => trim($first . ($middle ? ' ' . $middle : '') . ' ' . $last),
             'first_name'   => $first,
+            'middle_name'  => $middle,
             'last_name'    => $last,
             'phone'        => $raw['user_PhoneNumber']  ?? $raw['phone']        ?? '',
             'pairing_code' => $raw['user_PairingCode']  ?? $raw['pairing_code'] ?? '',
@@ -131,6 +137,8 @@ class ManagerController {
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Medicine added!'];
             }
             if ($action === 'edit') {
+                $med = $this->medicines->findById((int) $_POST['id']);
+                if (!$med || (int)($med['user_id'] ?? 0) !== $elderId) { $this->redirectTab('medicines'); return; }
                 $name   = ucwords(strtolower(trim($_POST['name'] ?? '')));
                 $dosage = trim($_POST['dosage'] ?? '');
                 if (empty($name) || empty($dosage)) {
@@ -150,12 +158,20 @@ class ManagerController {
                 ];
                 if ($photoUrl) { $updateData['photo_url'] = $photoUrl; }
                 elseif (!empty($_POST['remove_photo']) && $_POST['remove_photo'] === '1') { $updateData['photo_url'] = null; }
-                $this->medicines->update((int) $_POST['id'], $updateData);
-                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Medicine updated!'];
+                if (!empty($_POST['expected_updated_at'])) { $updateData['expected_updated_at'] = $_POST['expected_updated_at']; }
+                $result = $this->medicines->update((int) $_POST['id'], $updateData);
+                if ($result === 'conflict') {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'This medicine was modified by another caregiver. Please refresh and try again.'];
+                } else {
+                    $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Medicine updated!'];
+                }
             }
             if ($action === 'delete') {
-                $this->medicines->delete((int) $_POST['id']);
-                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Medicine removed.'];
+                $med = $this->medicines->findById((int) $_POST['id']);
+                if ($med && (int)($med['user_id'] ?? 0) === $elderId) {
+                    $this->medicines->delete((int) $_POST['id']);
+                    $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Medicine removed.'];
+                }
             }
             $this->redirectTab('medicines');
             return;
@@ -212,7 +228,12 @@ class ManagerController {
                     $medId = (int)substr($id, 3);
                     $_SESSION['dismissed_low_stock_mgr'][$medId] = true;
                 } else {
+                    // Try marking as missed dose alert first
                     $this->alerts->acknowledgeMissed((int)$id);
+                    // Also try marking as affirmation message (thank-you / missed-appt)
+                    $db = \Database::getInstance();
+                    $db->prepare('UPDATE tbl_affirmationmessage SET am_IsRead = 1, am_ReadAt = NOW() WHERE am_id = ? AND am_IsRead = 0')
+                       ->execute([(int)$id]);
                 }
             }
             if ($action === 'ack_all') {
@@ -220,6 +241,14 @@ class ManagerController {
                 foreach ($this->medicines->getLowStock($elderId) as $m) {
                     $_SESSION['dismissed_low_stock_mgr'][(int)($m['mdn_id'] ?? 0)] = true;
                 }
+                // Also mark thank-you and missed-appt notifications as read
+                $db = \Database::getInstance();
+                $db->prepare(
+                    "UPDATE tbl_affirmationmessage SET am_IsRead = 1, am_ReadAt = NOW()
+                     WHERE cm_id = ? AND am_IsRead = 0
+                     AND (am_MessageContent LIKE '%said \"Thank you!\" for your message%'
+                          OR am_MessageContent LIKE '%did not attend their appointment%')"
+                )->execute([$this->cmId]);
             }
             if ($action === 'delete_all') {
                 $this->alerts->deleteAllByUser($elderId);
@@ -236,6 +265,30 @@ class ManagerController {
         $takenToday = $elderId ? $this->doseLogs->getTakenDoses($elderId, 30) : [];
         $mgrRaw       = $this->cms->findById($this->cmId) ?: [];
         $twoFaEnabled = !empty($mgrRaw['cm_2fa_enabled']);
+        // Get thank-you messages from elders (messages with 💛 pattern sent back)
+        $thankYouMessages = [];
+        $missedApptMessages = [];
+        if ($elderId) {
+            $db = \Database::getInstance();
+            $stmt = $db->prepare(
+                "SELECT am_id, am_MessageContent, am_DateAdded, am_IsRead, user_id
+                 FROM tbl_affirmationmessage
+                 WHERE cm_id = ? AND am_MessageContent LIKE '%said \"Thank you!\" for your message%'
+                 AND am_DateAdded >= DATE_SUB(NOW(), INTERVAL 7 DAY)
+                 ORDER BY am_DateAdded DESC"
+            );
+            $stmt->execute([$this->cmId]);
+            $thankYouMessages = $stmt->fetchAll();
+            $stmt3 = $db->prepare(
+                "SELECT am_id, am_MessageContent, am_DateAdded, am_IsRead, user_id
+                 FROM tbl_affirmationmessage
+                 WHERE cm_id = ? AND am_MessageContent LIKE '%did not attend their appointment%'
+                 AND am_DateAdded >= DATE_SUB(NOW(), INTERVAL 7 DAY)
+                 ORDER BY am_DateAdded DESC"
+            );
+            $stmt3->execute([$this->cmId]);
+            $missedApptMessages = $stmt3->fetchAll();
+        }
         $data = [
             'manager'        => $this->manager,
             'elder'          => $this->elder,
@@ -246,6 +299,8 @@ class ManagerController {
             'upcoming_appts' => $elderId ? $this->appointments->getUpcoming($elderId) : [],
             'taken_today'    => $takenToday,
             'twofa_enabled'  => $twoFaEnabled,
+            'thank_you_msgs' => $thankYouMessages,
+            'missed_appt_msgs' => $missedApptMessages,
             'tab'            => 'alerts',
         ];
         $this->render('manager/alerts', $data);
@@ -274,6 +329,8 @@ class ManagerController {
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment saved!'];
             }
             if ($action === 'edit') {
+                $appt = $this->appointments->findById((int) $_POST['id']);
+                if (!$appt || (int)($appt['user_id'] ?? 0) !== $elderId) { $this->redirectTab('appointments'); return; }
                 $docName  = ucwords(strtolower(trim($_POST['doctor_name'] ?? '')));
                 $location = trim($_POST['location'] ?? '');
                 $datetime = trim($_POST['datetime'] ?? '');
@@ -290,7 +347,13 @@ class ManagerController {
                 ]);
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment updated!'];
             }
-            if ($action === 'delete') { $this->appointments->delete((int) $_POST['id']); $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment removed.']; }
+            if ($action === 'delete') {
+                $appt = $this->appointments->findById((int) $_POST['id']);
+                if ($appt && (int)($appt['user_id'] ?? 0) === $elderId) {
+                    $this->appointments->delete((int) $_POST['id']);
+                    $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment removed.'];
+                }
+            }
             $this->redirectTab('appointments');
             return;
         }
@@ -348,7 +411,10 @@ class ManagerController {
             'manager'    => $this->manager,
             'elder'      => $this->elder,
             'all_elders' => $this->allElders,
-            'messages'   => $elderId ? $this->messages->getSentByManager($this->cmId, $elderId) : [],
+            'messages'   => $elderId ? array_values(array_filter($this->messages->getSentByManager($this->cmId, $elderId), function($m) {
+                return strpos($m['am_MessageContent'] ?? '', 'said "Thank you!" for your message') === false
+                    && strpos($m['am_MessageContent'] ?? '', 'did not attend their appointment') === false;
+            })) : [],
             'tab'        => 'messages',
         ];
         $this->render('manager/messages', $data);
@@ -361,7 +427,7 @@ class ManagerController {
                 $elder = $this->users->findByPairingCode($code);
                 if (!$elder) { $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Pairing code not found. Ask your elder for their WB-XXXXXX code.']; }
                 elseif ($this->cms->isAlreadyLinked($this->cmId, (int)$elder['user_id'])) { $_SESSION['flash'] = ['type' => 'warn', 'msg' => 'This elder is already linked to your account.']; }
-                else { $this->cms->linkElder($this->cmId, $elder['user_id']); $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Elder account linked successfully!']; }
+                else { $this->cms->linkElder($this->cmId, $elder['user_id']); $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Link request sent! Waiting for elder to accept.']; }
                 $this->redirectTab('profile'); return;
             }
             if ($action === 'unlink_elder') {
@@ -412,7 +478,8 @@ class ManagerController {
                 }
                 $this->redirectTab('profile'); return;
             }
-            $firstName = ucwords(strtolower(trim($_POST['first_name'] ?? '')));
+            $firstName  = ucwords(strtolower(trim($_POST['first_name'] ?? '')));
+            $middleName = ucwords(strtolower(trim($_POST['middle_name'] ?? '')));
             $lastName  = ucwords(strtolower(trim($_POST['last_name']  ?? '')));
             $email     = trim($_POST['email'] ?? '');
             $phone     = trim($_POST['phone'] ?? '');
@@ -426,7 +493,7 @@ class ManagerController {
                 $this->redirectTab('profile');
                 return;
             }
-            $updateData = [ 'first_name' => $firstName, 'last_name'  => $lastName, 'email' => $email, 'phone' => $phone ];
+            $updateData = [ 'first_name' => $firstName, 'middle_name' => $middleName, 'last_name' => $lastName, 'email' => $email, 'phone' => $phone ];
             if (isset($_FILES['profile_photo']) && $_FILES['profile_photo']['error'] === UPLOAD_ERR_OK) {
                 if (validate_image_upload($_FILES['profile_photo'])) {
                     $base64 = $this->resizeAndEncodeImage($_FILES['profile_photo']['tmp_name'], 400);
@@ -489,6 +556,14 @@ class ManagerController {
                 $this->cms->disable2fa($this->cmId); unset($_SESSION['2fa_setup_secret']);
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Two-factor authentication disabled.'];
                 $this->redirectTab('settings'); return;
+            }
+            if ($action === 'delete_account') {
+                // Delete all linked data and the account
+                $db = \Database::getInstance();
+                $db->prepare('DELETE FROM tbl_eldercomanagerlink WHERE cm_id = ?')->execute([$this->cmId]);
+                $db->prepare('DELETE FROM tbl_caregiver WHERE cm_id = ?')->execute([$this->cmId]);
+                session_destroy();
+                header('Location: index.php?page=welcome'); exit;
             }
             $this->redirectTab('settings'); return;
         }

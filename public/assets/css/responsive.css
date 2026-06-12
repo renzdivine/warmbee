@@ -411,16 +411,26 @@
     display: none !important;
   }
 
-  
+  /* SOS modals — keep centered on mobile, override general overlay rules */
+  #medAlarmModal,
+  #sosModal,
+  #sosCountdownModal,
+  #missReasonModal {
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 16px !important;
+  }
+
   #medAlarmModal > div,
   #sosModal > div,
   #sosCountdownModal > div,
   #missReasonModal > div {
     max-width: 100% !important;
-    width: 92% !important;
+    width: calc(100% - 32px) !important;
     border-radius: 20px !important;
     max-height: 85vh !important;
     overflow-y: auto !important;
+    margin: 0 auto !important;
   }
 
   
@@ -428,10 +438,10 @@
   #sosModal > div > div,
   #sosCountdownModal > div > div {
     max-width: 100% !important;
-    width: 92% !important;
-    border-radius: 20px !important;
-    max-height: 85vh !important;
-    overflow-y: auto !important;
+    width: 100% !important;
+    border-radius: 0 !important;
+    max-height: none !important;
+    overflow-y: visible !important;
   }
 
   
@@ -753,18 +763,48 @@
     padding: 9px 12px;
   }
 
+  .form-control[type="date"],
+  .form-control[type="time"],
+  .form-control[type="datetime-local"],
+  input[type="date"],
+  input[type="time"],
+  input[type="datetime-local"] {
+    padding-right: 40px !important;
+    -webkit-appearance: none;
+    appearance: none;
+    position: relative;
+  }
+  .form-control[type="date"]::-webkit-calendar-picker-indicator,
+  .form-control[type="time"]::-webkit-calendar-picker-indicator,
+  .form-control[type="datetime-local"]::-webkit-calendar-picker-indicator,
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator,
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    position: absolute !important;
+    right: 12px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: 20px !important;
+    height: 20px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    opacity: 0.5 !important;
+    cursor: pointer !important;
+  }
+
   
   .overlay {
-    padding: 0;
-    align-items: flex-end;
+    padding: 16px;
+    align-items: center;
   }
 
   .modal {
-    max-width: 100%;
-    width: 100%;
-    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    max-width: calc(100% - 32px);
+    width: calc(100% - 32px);
+    border-radius: var(--r-xl);
     max-height: 85vh;
     overflow-y: auto;
+    margin: 0 auto;
   }
 
   .modal-body {
@@ -1070,6 +1110,23 @@
     height: 44px !important;
   }
 
+  .elder-banner [style*="padding:14px 22px"],
+  .elder-banner [style*="padding:12px 18px"] {
+    padding: 8px 8px !important;
+    min-width: 55px !important;
+  }
+
+  .elder-banner [style*="font-size:1.4rem"] {
+    font-size: 1rem !important;
+  }
+
+  .elder-banner [style*="font-size:0.6rem"],
+  .elder-banner [style*="font-size:0.58rem"] {
+    font-size: 0.48rem !important;
+    white-space: nowrap !important;
+    letter-spacing: 0 !important;
+  }
+
   
   .e-greeting [style*="display:flex"][style*="gap:1px"] {
     gap: 0 !important;
@@ -1187,42 +1244,247 @@ img {
 
 @media (max-width: 768px) {
   .table-wrap {
-    overflow-x: auto;
+    overflow-x: visible;
     -webkit-overflow-scrolling: touch;
     border-radius: var(--r-lg);
   }
 
-  table {
-    min-width: 600px;
+  /* Elder & Manager medicine page — card layout on mobile */
+  .elder-main .table-wrap,
+  .mgr-main .table-wrap {
+    overflow: visible !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+  .elder-main .table-wrap table,
+  .mgr-main .table-wrap table {
+    display: block !important;
+    min-width: unset !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .elder-main .table-wrap thead,
+  .mgr-main .table-wrap thead {
+    display: none !important;
+  }
+  .elder-main .table-wrap tbody,
+  .mgr-main .table-wrap tbody {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+  }
+  .elder-main .table-wrap tbody tr,
+  .mgr-main .table-wrap tbody tr {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    background: var(--surface) !important;
+    border: 1.5px solid var(--rule) !important;
+    border-radius: 18px !important;
+    padding: 18px !important;
+    box-shadow: var(--shadow-xs) !important;
+    opacity: 1 !important;
+    gap: 12px !important;
+    position: relative !important;
+    overflow: visible !important;
+  }
+  .elder-main .table-wrap tbody td,
+  .mgr-main .table-wrap tbody td {
+    display: block !important;
+    border: none !important;
+    padding: 0 !important;
+    text-align: left !important;
+  }
+  /* Medicine name — column 1 row 1 full width */
+  .elder-main .table-wrap tbody td:nth-child(1),
+  .mgr-main .table-wrap tbody td:nth-child(1) {
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+    padding-bottom: 14px !important;
+    padding-right: 96px !important;
+    border-bottom: 1px solid var(--rule) !important;
+    display: block !important;
+    width: 100% !important;
+    text-align: left !important;
+  }
+  .elder-main .table-wrap tbody td:nth-child(1) > div,
+  .mgr-main .table-wrap tbody td:nth-child(1) > div {
+    justify-content: flex-start !important;
+  }
+  /* Schedule — left half row 2 */
+  .elder-main .table-wrap tbody td:nth-child(2),
+  .mgr-main .table-wrap tbody td:nth-child(2) {
+    background: var(--canvas-2) !important;
+    border-radius: 12px !important;
+    padding: 12px 14px !important;
+    grid-row: 2 !important;
+    grid-column: 1 !important;
+  }
+  .elder-main .table-wrap tbody td:nth-child(2)::before,
+  .mgr-main .table-wrap tbody td:nth-child(2)::before {
+    content: 'SCHEDULE' !important;
+    display: block !important;
+    font-size: 0.65rem !important;
+    font-weight: 800 !important;
+    color: var(--muted) !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    margin-bottom: 4px !important;
+  }
+  /* Stock — right half row 2 */
+  .elder-main .table-wrap tbody td:nth-child(4),
+  .mgr-main .table-wrap tbody td:nth-child(4) {
+    background: var(--canvas-2) !important;
+    border-radius: 12px !important;
+    padding: 12px 14px !important;
+    grid-row: 2 !important;
+    grid-column: 2 !important;
+  }
+  .elder-main .table-wrap tbody td:nth-child(4)::before,
+  .mgr-main .table-wrap tbody td:nth-child(4)::before {
+    content: 'STOCK' !important;
+    display: block !important;
+    font-size: 0.65rem !important;
+    font-weight: 800 !important;
+    color: var(--muted) !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    margin-bottom: 4px !important;
+  }
+  /* Days — full width row 3 */
+  .elder-main .table-wrap tbody td:nth-child(3),
+  .mgr-main .table-wrap tbody td:nth-child(3) {
+    grid-column: 1 / -1 !important;
+    grid-row: 3 !important;
+  }
+  .elder-main .table-wrap tbody td:nth-child(3)::before,
+  .mgr-main .table-wrap tbody td:nth-child(3)::before {
+    content: 'DAYS' !important;
+    display: block !important;
+    font-size: 0.65rem !important;
+    font-weight: 800 !important;
+    color: var(--muted) !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    margin-bottom: 8px !important;
+  }
+  .elder-main .table-wrap tbody td:nth-child(3) > div,
+  .mgr-main .table-wrap tbody td:nth-child(3) > div {
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+  }
+  .elder-main .table-wrap tbody td:nth-child(3) span,
+  .mgr-main .table-wrap tbody td:nth-child(3) span {
+    width: 40px !important;
+    height: 36px !important;
+    font-size: 0.75rem !important;
+    border-radius: 10px !important;
+    flex: 1 !important;
+    max-width: 52px !important;
+  }
+  /* Status — full width row 4 */
+  .elder-main .table-wrap tbody td:nth-child(5),
+  .mgr-main .table-wrap tbody td:nth-child(5) {
+    grid-column: 1 / -1 !important;
+    grid-row: 4 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding-top: 12px !important;
+    border-top: 1px solid var(--rule) !important;
+  }
+  .elder-main .table-wrap tbody td:nth-child(5)::before,
+  .mgr-main .table-wrap tbody td:nth-child(5)::before {
+    content: 'STATUS' !important;
+    font-size: 0.65rem !important;
+    font-weight: 800 !important;
+    color: var(--muted) !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+  }
+  /* Actions — absolute, aligned to top-right corner */
+  .elder-main .table-wrap tbody td:nth-child(6),
+  .mgr-main .table-wrap tbody td:nth-child(6) {
+    position: absolute !important;
+    top: 18px !important;
+    right: 18px !important;
+    left: auto !important;
+    width: auto !important;
+    grid-column: unset !important;
+    grid-row: unset !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    border: none !important;
+    padding: 0 !important;
+    background: none !important;
+    z-index: 2 !important;
+  }
+  .elder-main .table-wrap tbody td:nth-child(6)::before,
+  .mgr-main .table-wrap tbody td:nth-child(6)::before {
+    display: none !important;
+    content: none !important;
+  }
+  .elder-main .table-wrap tbody td:nth-child(6) > div,
+  .mgr-main .table-wrap tbody td:nth-child(6) > div {
+    display: flex !important;
+    gap: 8px !important;
+  }
+  .elder-main .table-wrap tbody td:nth-child(6) .btn-icon-hover,
+  .mgr-main .table-wrap tbody td:nth-child(6) .btn-icon-hover {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    border-radius: 12px !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 1.5px solid var(--rule) !important;
+    background: var(--canvas-2) !important;
+  }
+  .elder-main .table-wrap tbody td:nth-child(6) .btn-icon-hover[style*="--btn-bg:var(--red-l)"],
+  .mgr-main .table-wrap tbody td:nth-child(6) .btn-icon-hover[style*="--btn-bg:var(--red-l)"] {
+    background: var(--red-l) !important;
+    border-color: #FECACA !important;
+  }
+  .elder-main .table-wrap tbody td:nth-child(6) .btn-icon-hover span,
+  .mgr-main .table-wrap tbody td:nth-child(6) .btn-icon-hover span {
+    display: none !important;
+  }
+  /* Remove expand indicator */
+  .elder-main .table-wrap tbody tr::after,
+  .mgr-main .table-wrap tbody tr::after {
+    display: none !important;
   }
 }
 
 
 @media (max-width: 600px) {
   .overlay {
-    padding: 0;
-    align-items: flex-end !important;
+    padding: 16px !important;
+    align-items: center !important;
+    justify-content: center !important;
   }
 
   .overlay .modal {
-    max-width: 100% !important;
-    width: 100% !important;
-    border-radius: var(--r-xl) var(--r-xl) 0 0 !important;
+    max-width: calc(100% - 32px) !important;
+    width: calc(100% - 32px) !important;
+    border-radius: var(--r-xl) !important;
     max-height: 85vh;
-    margin: 0;
+    margin: 0 auto !important;
     overflow-y: auto;
   }
 
   #globalConfirmModal > div,
   #logoutModal > div,
   #unsavedChangesModal > div {
-    border-radius: var(--r-xl) var(--r-xl) 0 0 !important;
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    max-width: 100% !important;
-    width: 100% !important;
+    border-radius: var(--r-xl) !important;
+    max-width: calc(100% - 32px) !important;
+    width: calc(100% - 32px) !important;
+    margin: 0 auto !important;
   }
 }
 
@@ -1243,31 +1505,75 @@ img {
 
 /* ===== MOBILE VIEW FIXES FOR ANDROID ===== */
 
-/* Fix: UI elements too close to edge — add safe padding */
+/* Fix: Center all modals on mobile (not bottom-aligned) */
 @media (max-width: 600px) {
-  .elder-main,
-  .mgr-main {
-    padding: 16px 16px 80px !important;
+  .overlay {
+    padding: 16px !important;
+    align-items: center !important;
+    justify-content: center !important;
   }
 
-  /* Cards and content need breathing room */
-  .card,
-  .e-card,
-  .card-p,
-  .e-card-p {
-    margin-left: 0;
-    margin-right: 0;
-  }
-
-  /* Fix modals on mobile — ensure padding from edges */
   .overlay .modal {
-    margin: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
+    max-width: calc(100% - 32px) !important;
+    width: calc(100% - 32px) !important;
+    border-radius: var(--r-xl) !important;
+    max-height: 85vh;
+    margin: 0 auto !important;
+    overflow-y: auto;
   }
 
-  .modal-body {
-    padding: 18px 20px !important;
+  /* Action buttons — rounded square on mobile */
+  .btn-icon-hover {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    padding: 0 !important;
+    border-radius: 10px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+  }
+  .btn-icon-hover span {
+    display: none !important;
+  }
+
+  /* Navbar icons — smaller on mobile */
+  .mgr-topnav > a[title="Profile"],
+  .mgr-topnav > a[href*="profile"],
+  .elder-topnav > a[title="Profile"],
+  .elder-topnav > a[href*="profile"] {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .mgr-topnav > a[title="Profile"] img,
+  .mgr-topnav > a[href*="profile"] img,
+  .elder-topnav > a[title="Profile"] img,
+  .elder-topnav > a[href*="profile"] img {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .mgr-topnav > button:first-child,
+  .elder-topnav > button:first-child {
+    width: 34px !important;
+    height: 34px !important;
+  }
+  .mgr-topnav > button:first-child .icon,
+  .elder-topnav > button:first-child .icon {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  /* Medicine cards — better spacing on mobile */
+  .log-row {
+    padding: 14px 0 !important;
+    gap: 14px !important;
+  }
+  .log-row img,
+  .log-row > div:first-child:not([style*="flex"]) {
+    width: 38px !important;
+    height: 38px !important;
   }
 }
 
@@ -1300,7 +1606,7 @@ img {
 @media (max-width: 600px) {
   .elder-banner {
     flex-direction: column !important;
-    align-items: flex-start !important;
+    align-items: stretch !important;
     padding: 16px 18px !important;
     gap: 14px !important;
   }
@@ -1309,6 +1615,8 @@ img {
     width: 100% !important;
     overflow-x: auto !important;
     -webkit-overflow-scrolling: touch;
+    align-self: center !important;
+    justify-content: center !important;
   }
 
   .e-greeting {
@@ -1476,5 +1784,378 @@ img {
 
   .table-responsive-collapse tbody tr.expanded::after {
     opacity: 0;
+  }
+}
+
+
+/* ===== MOBILE SIDEBAR FIX: Compact layout, visible Log Out ===== */
+@media (max-width: 900px) {
+  .mgr-sidenav,
+  .elder-sidenav {
+    top: 68px !important;
+    bottom: 12px !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 10px 10px 0 !important;
+  }
+
+  .mgr-nav-items,
+  .elder-nav-items {
+    gap: 1px !important;
+    padding: 4px 0 !important;
+    flex: 1 !important;
+    overflow-y: auto !important;
+    min-height: 0 !important;
+  }
+
+  .m-nav-item,
+  .e-nav-item {
+    padding: 10px 12px !important;
+    gap: 12px !important;
+    min-height: 38px !important;
+    border-radius: 14px !important;
+  }
+
+  .m-nav-label,
+  .e-nav-label {
+    font-size: 0.88rem !important;
+  }
+
+  .m-nav-icon .icon,
+  .e-nav-icon .icon {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  /* Log Out pinned at bottom — always visible */
+  .mgr-sidenav-footer,
+  .elder-sidenav-footer {
+    flex-shrink: 0 !important;
+    padding: 10px 0 14px !important;
+    border-top: 1.5px solid var(--rule) !important;
+    margin-top: auto !important;
+    position: sticky !important;
+    bottom: 0 !important;
+    background: var(--surface) !important;
+    z-index: 5 !important;
+  }
+
+  .mgr-sidenav-footer .m-nav-item,
+  .elder-sidenav-footer .e-nav-item {
+    background: rgba(239, 68, 68, 0.06) !important;
+    border: 1.5px solid rgba(239, 68, 68, 0.15) !important;
+    color: var(--red) !important;
+  }
+
+  .mgr-sidenav-footer .m-nav-icon,
+  .elder-sidenav-footer .e-nav-icon {
+    color: var(--red) !important;
+  }
+
+  .mgr-sidenav-footer .m-nav-label,
+  .mgr-sidenav-footer .mgr-logout-label,
+  .elder-sidenav-footer .e-nav-label,
+  .elder-sidenav-footer .elder-logout-label {
+    color: var(--red) !important;
+    font-weight: 800 !important;
+  }
+
+  /* Nav pill sizing for mobile */
+  .mgr-nav-pill,
+  .elder-nav-pill {
+    border-radius: 14px !important;
+  }
+}
+
+
+/* ===== FIX: Manager Dashboard Banner on Mobile ===== */
+@media (max-width: 600px) {
+  /* Force the banner to stack vertically */
+  .elder-banner {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    padding: 18px !important;
+    gap: 16px !important;
+  }
+
+  /* Name + photo row */
+  .elder-banner > div:first-child {
+    display: flex !important;
+    align-items: center !important;
+    gap: 14px !important;
+  }
+
+  /* Photo smaller on mobile */
+  .elder-banner > div:first-child img,
+  .elder-banner > div:first-child > div:first-child {
+    width: 56px !important;
+    height: 56px !important;
+  }
+
+  .elder-banner > div:first-child [style*="width:72px"],
+  .elder-banner > div:first-child [style*="width:56px"] {
+    width: 52px !important;
+    height: 52px !important;
+  }
+
+  /* Name text */
+  .elder-banner > div:first-child [style*="font-size:1.45rem"],
+  .elder-banner > div:first-child [style*="font-size:1.25rem"] {
+    font-size: 1.1rem !important;
+    white-space: normal !important;
+    word-break: break-word !important;
+  }
+
+  /* Stats row — full width, scrollable if needed */
+  .elder-banner > div:last-child {
+    width: 100% !important;
+    flex-shrink: 0 !important;
+    border-radius: 14px !important;
+    overflow-x: auto !important;
+    justify-content: center !important;
+  }
+
+  /* Individual stat cells — smaller on mobile */
+  .elder-banner [style*="padding:14px 22px"],
+  .elder-banner [style*="padding:12px 18px"] {
+    padding: 10px 14px !important;
+    min-width: 70px !important;
+  }
+
+  .elder-banner [style*="font-size:1.4rem"] {
+    font-size: 1.15rem !important;
+  }
+
+  .elder-banner [style*="font-size:0.6rem"],
+  .elder-banner [style*="font-size:0.58rem"] {
+    font-size: 0.55rem !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* ===== FIX: Elder Home Greeting Banner on Mobile ===== */
+@media (max-width: 600px) {
+  .e-greeting {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    padding: 18px !important;
+    gap: 14px !important;
+  }
+
+  .e-greeting-name {
+    font-size: 1.6rem !important;
+    word-break: break-word !important;
+  }
+
+  .e-greeting > div:last-child {
+    width: 100% !important;
+    border-radius: 14px !important;
+    overflow-x: auto !important;
+  }
+
+  /* Stats cells in banners — equal width on mobile */
+  .e-greeting [style*="padding:12px 18px"],
+  .e-greeting [style*="padding:14px 22px"] {
+    padding: 10px 12px !important;
+    min-width: 65px !important;
+    flex: 1 !important;
+  }
+
+  .e-greeting [style*="font-size:1.4rem"] {
+    font-size: 1.1rem !important;
+  }
+}
+
+
+/* ===== FIX: Manager Profile Banner on Mobile ===== */
+@media (max-width: 600px) {
+  /* Profile page banner — compact horizontal layout (both manager and elder) */
+  .page.active > .elder-banner[style*="flex-direction:row"],
+  .elder-page.active > .elder-banner[style*="flex-direction:row"] {
+    flex-direction: row !important;
+    padding: 16px 18px !important;
+    gap: 14px !important;
+    align-items: center !important;
+    position: relative !important;
+  }
+
+  /* Profile avatar in banner */
+  .page.active > .elder-banner [style*="width:68px"][style*="height:68px"],
+  .page.active > .elder-banner img[style*="width:68px"],
+  .elder-page.active > .elder-banner [style*="width:68px"][style*="height:68px"],
+  .elder-page.active > .elder-banner img[style*="width:68px"] {
+    width: 52px !important;
+    height: 52px !important;
+  }
+
+  /* Name text in profile banner */
+  .page.active > .elder-banner [style*="font-size:1.25rem"],
+  .elder-page.active > .elder-banner [style*="font-size:1.25rem"] {
+    font-size: 1rem !important;
+  }
+
+  /* Edit button — rounded square on profile banner */
+  .page.active > .elder-banner .btn-icon-hover,
+  .elder-page.active > .elder-banner .btn-icon-hover {
+    position: absolute !important;
+    top: 50% !important;
+    right: 12px !important;
+    transform: translateY(-50%) !important;
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    padding: 0 !important;
+    border-radius: 10px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+
+  /* Profile page 2-column grid → single column */
+  .page.active > div[style*="grid-template-columns:1fr 1fr"],
+  .elder-page.active > div[style*="grid-template-columns:1fr 1fr"] {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+
+/* Elder profile fix covered by the combined manager/elder profile banner fix above */
+
+
+/* ===== FIX: Forgot Password Pages on Mobile ===== */
+@media (max-width: 600px) {
+  /* Make the forgot password card smaller and scrollable */
+  .auth-card {
+    padding: 20px 18px !important;
+    border-radius: 20px !important;
+  }
+
+  /* Auth logo smaller */
+  .auth-card .auth-logo {
+    margin-bottom: 14px !important;
+  }
+
+  .auth-card .auth-logo-name {
+    font-size: 1.3rem !important;
+  }
+
+  /* Auth inputs smaller */
+  .auth-card .auth-input {
+    padding: 10px 12px !important;
+    font-size: 0.88rem !important;
+  }
+
+  /* Auth button smaller */
+  .auth-card .auth-btn {
+    padding: 12px !important;
+    font-size: 0.88rem !important;
+  }
+
+  /* Auth labels */
+  .auth-card .auth-label {
+    font-size: 0.68rem !important;
+    margin-bottom: 5px !important;
+  }
+
+  /* Fixed back button on auth pages — ensure it's always visible */
+  body > a[style*="position:fixed"][style*="top:16px"][style*="left:16px"] {
+    position: absolute !important;
+    top: 12px !important;
+    left: 12px !important;
+    padding: 8px 14px 8px 10px !important;
+    font-size: 0.75rem !important;
+    z-index: 200 !important;
+  }
+
+  /* Auth page container — allow scrolling and show back button */
+  body > div[style*="min-height:100vh"][style*="display:flex"] {
+    min-height: auto !important;
+    padding: 60px 16px 32px !important;
+  }
+}
+
+
+/* ===== FIX: SOS Modals on Mobile — red header fills full width, content centered ===== */
+#sosCountdownModal > div,
+#sosModal > div {
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+
+#sosCountdownModal > div > div:first-child,
+#sosModal > div > div:first-child {
+  border-radius: 0 !important;
+  width: 100% !important;
+}
+
+/* Body section — center everything */
+#sosCountdownModal > div > div:last-child,
+#sosCountdownModal > div > div:nth-child(2),
+#sosModal > div > div:last-child,
+#sosModal > div > div:nth-child(2) {
+  text-align: center !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  padding: 24px 20px !important;
+}
+
+#sosModal > div > div:last-child > div,
+#sosModal > div > div:last-child > button,
+#sosModal > div > div:nth-child(2) > div,
+#sosModal > div > div:nth-child(2) > button {
+  width: 100% !important;
+}
+
+#sosCountdownModal > div > div:last-child > div,
+#sosCountdownModal > div > div:last-child > button,
+#sosCountdownModal > div > div:nth-child(2) > div,
+#sosCountdownModal > div > div:nth-child(2) > button {
+  width: 100% !important;
+}
+
+@media (max-width: 600px) {
+  #sosCountdownModal > div {
+    width: 92% !important;
+    max-width: 380px !important;
+  }
+
+  #sosModal > div {
+    width: 92% !important;
+    max-width: 440px !important;
+  }
+
+  #sosCountdownModal > div > div:last-child,
+  #sosModal > div > div:last-child {
+    padding: 20px !important;
+    text-align: center !important;
+  }
+
+  #sosModal > div > div:last-child > * {
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+}
+
+
+/* ===== FIX: SOS Modals centering on mobile ===== */
+@media (max-width: 600px) {
+  #sosCountdownModal,
+  #sosModal {
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 16px !important;
+  }
+
+  #sosCountdownModal > div,
+  #sosModal > div {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    border-radius: 24px !important;
   }
 }

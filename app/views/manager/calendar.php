@@ -78,9 +78,12 @@ $adherencePct = ($totalTaken + $totalMissed) > 0
 
         <?php if (!$elder): ?>
           <div class="page-title-bar"><div class="h2">Calendar</div></div>
-          <div class="alert alert-warn mb-14">
-            <svg class="icon icon-sm" style="flex-shrink:0;"><use href="#icon-alert-triangle"/></svg>
-            <div>No elder linked to your account. Link an elder first to view the calendar.</div>
+          <div class="card card-p" style="text-align:center;padding:48px;">
+            <svg class="icon icon-xl" style="color:var(--muted);margin-bottom:12px;"><use href="#icon-calendar"/></svg>
+            <div class="h3">No calendar data yet</div>
+            <div class="small text-muted mt-6">
+              <a href="index.php?page=manager&tab=profile" style="color:var(--brand);text-decoration:underline;text-underline-offset:3px;font-weight:700;">Link an elder</a> to view their schedule and appointments here.
+            </div>
           </div>
 
         <?php else: ?>

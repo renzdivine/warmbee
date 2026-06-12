@@ -48,7 +48,7 @@
           <div style="display:flex;align-items:center;gap:5px;font-family:'Nunito',sans-serif;font-size:0.8rem;font-weight:700;color:var(--muted);"><div style="width:10px;height:10px;border-radius:3px;background:var(--canvas-2);border:1.5px solid var(--rule);"></div> No Meds</div>
           <div style="display:flex;align-items:center;gap:5px;font-family:'Nunito',sans-serif;font-size:0.8rem;font-weight:700;color:var(--brand);"><div style="width:10px;height:10px;border-radius:3px;border:2.5px solid var(--brand);"></div> Today</div>
         </div>
-        <div class="card" style="padding:16px 12px;background:#fff;border-radius:16px;border:1.5px solid var(--rule);">
+        <div class="card" style="padding:16px 12px;background:var(--surface);border-radius:16px;border:1.5px solid var(--rule);">
           <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:8px;text-align:center;">
             <?php foreach (['S','M','T','W','T','F','S'] as $dh): ?><div style="font-family:'Nunito',sans-serif;font-size:0.75rem;font-weight:900;color:var(--muted);padding:4px 0;"><?= $dh ?></div><?php endforeach; ?>
           </div>
@@ -105,7 +105,7 @@
         <?php endif; ?>
         <style>#detailsContent::-webkit-scrollbar { width: 6px; } #detailsContent::-webkit-scrollbar-track { background: transparent; } #detailsContent::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; } #detailsContent::-webkit-scrollbar-thumb:hover { background: #9ca3af; }</style>
         <div id="dayDetailsModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.6);backdrop-filter:blur(10px);align-items:center;justify-content:center;" onclick="if(event.target===this)this.style.display='none'">
-          <div style="background:#fff;border-radius:24px;padding:32px 28px;width:92%;max-width:440px;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,0.3);animation:slideUpFade 0.2s ease;">
+          <div style="background:var(--surface);border-radius:24px;padding:32px 28px;width:92%;max-width:440px;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,0.3);animation:slideUpFade 0.2s ease;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-shrink:0;">
               <div id="detailsTitle" style="font-size:1.4rem;font-weight:900;color:var(--ink);font-family:'Nunito',sans-serif;"></div>
               <div onclick="document.getElementById('dayDetailsModal').style.display='none'" style="cursor:pointer;width:36px;height:36px;border-radius:50%;background:#f3f4f6;border:1.5px solid #d1d5db;display:flex;align-items:center;justify-content:center;transition:all 0.2s;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4b5563" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg></div>

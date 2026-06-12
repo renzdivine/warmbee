@@ -197,6 +197,7 @@
           </div><!-- end right column -->
         </div><!-- end 2-col grid -->
 
+        <?php if (empty($self_managed)): ?>
         <!-- Emergency SOS — full-width banner, single instance -->
         <div style="margin-top:40px;display:flex;align-items:center;gap:12px;margin-bottom:12px;">
           <div style="flex:1;height:2px;background:linear-gradient(90deg,var(--red-l),transparent);border-radius:2px;"></div>
@@ -237,6 +238,7 @@
           50%       { box-shadow: 0 0 0 8px rgba(255,255,255,0); }
         }
         </style>
+        <?php endif; ?>
 
       </div>
     </div>
@@ -245,7 +247,7 @@
 
 <!-- Medicine Alarm Modal -->
 <div id="medAlarmModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);align-items:center;justify-content:center;">
-  <div style="background:#fff;border-radius:var(--r-xl);padding:0;max-width:440px;width:94%;box-shadow:0 24px 80px rgba(245,158,11,0.3);overflow:hidden;animation:slideUpFade 0.2s ease;border:2px solid var(--bee-l);">
+  <div style="background:var(--surface);border-radius:var(--r-xl);padding:0;max-width:440px;width:94%;box-shadow:0 24px 80px rgba(245,158,11,0.3);overflow:hidden;animation:slideUpFade 0.2s ease;border:2px solid var(--bee-l);">
     <!-- Header -->
     <div style="background:linear-gradient(135deg,var(--bee) 0%,var(--bee-d) 100%);padding:24px 28px;text-align:center;">
       <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,0.7);margin-bottom:5px;">Medicine Reminder</div>
@@ -283,7 +285,7 @@
 
 <!-- Skip Reason Modal -->
 <div id="missReasonModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);align-items:center;justify-content:center;">
-  <div style="background:#fff;border-radius:var(--r-xl);max-width:400px;width:92%;box-shadow:0 24px 80px rgba(0,0,0,0.3);overflow:hidden;animation:slideUpFade 0.2s ease;">
+  <div style="background:var(--surface);border-radius:var(--r-xl);max-width:400px;width:92%;box-shadow:0 24px 80px rgba(0,0,0,0.3);overflow:hidden;animation:slideUpFade 0.2s ease;">
     <!-- Header -->
     <div style="background:var(--red-l);padding:20px 24px;border-bottom:1px solid rgba(239,68,68,0.15);">
       <div style="display:flex;align-items:center;gap:10px;">
@@ -297,13 +299,14 @@
     <!-- Body -->
     <div style="padding:24px;">
       <label style="font-size:0.78rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;display:block;">Reason</label>
-      <select id="missReasonInput" style="width:100%;padding:12px 14px;border-radius:var(--r-md);border:1.5px solid var(--rule-2);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;color:var(--ink);margin-bottom:20px;outline:none;cursor:pointer;">
+      <select id="missReasonInput" onchange="toggleOtherReason()" style="width:100%;padding:12px 36px 12px 14px;border-radius:var(--r-md);border:1.5px solid var(--rule-2);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;color:var(--ink);margin-bottom:12px;outline:none;cursor:pointer;appearance:none;-webkit-appearance:none;background:var(--surface) url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%2364748B%22 stroke-width=%222.5%22 stroke-linecap=%22round%22><polyline points=%226 9 12 15 18 9%22/></svg>') no-repeat right 14px center;">
         <option value="I ran out of medicine">I ran out of medicine</option>
         <option value="It makes me feel sick">It makes me feel sick</option>
         <option value="I already took it earlier">I already took it earlier</option>
         <option value="I'm away from home">I'm away from home</option>
         <option value="Other">Other</option>
       </select>
+      <input type="text" id="missReasonOther" placeholder="Type your reason..." style="display:none;width:100%;padding:12px 14px;border-radius:var(--r-md);border:1.5px solid var(--rule-2);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.9rem;color:var(--ink);margin-bottom:20px;outline:none;">
       <div style="display:flex;gap:10px;">
         <button onclick="cancelMissPrompt()" style="flex:1;padding:13px;border-radius:var(--r-md);border:1.5px solid var(--rule);background:var(--surface);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.88rem;font-weight:700;color:var(--muted);cursor:pointer;">Back</button>
         <button onclick="submitMissDose()" style="flex:2;padding:13px;border-radius:var(--r-md);border:none;background:var(--red);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.88rem;font-weight:800;color:#fff;cursor:pointer;">Skip Medicine</button>
@@ -312,31 +315,94 @@
   </div>
 </div>
 
-<!-- Affirmation Modal -->
-<div id="affirmationModal" style="display:none;position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,0.6);backdrop-filter:blur(10px);align-items:center;justify-content:center;">
-  <div style="background:#fff;border-radius:28px;padding:40px 28px;max-width:360px;width:92%;box-shadow:0 24px 80px rgba(245,158,11,0.35);text-align:center;animation:slideUpFade 0.3s ease;border:3px solid var(--bee);">
-    <div style="margin-bottom:12px;display:flex;justify-content:center;">
-      <svg class="icon icon-xl" style="color:var(--brand);animation:floatBobSlow 1.5s ease-in-out infinite alternate;width:56px;height:56px;"><use href="#icon-flower"/></svg>
+<?php if (empty($self_managed)): ?>
+<!-- Affirmation Modal — Message with Heart -->
+<div id="affirmationModal" style="display:none;position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,0.6);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:16px;">
+  <div style="background:var(--surface);border-radius:24px;max-width:420px;width:calc(100% - 32px);box-shadow:0 24px 80px rgba(212,160,23,0.3);overflow:hidden;animation:slideUpFade 0.3s ease;border:2px solid var(--bee-l);margin:0 auto;">
+    <!-- Header gradient -->
+    <div style="background:linear-gradient(135deg,#D4A017 0%,#B8860B 100%);padding:32px 28px;text-align:center;position:relative;overflow:hidden;">
+      <div style="position:absolute;right:-20px;top:-20px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.06);pointer-events:none;"></div>
+      <!-- Message icon (speech bubble with lines) -->
+      <div style="width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,0.18);border:2.5px solid rgba(255,255,255,0.4);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;animation:msgHeartPulse 2s ease-in-out infinite;">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          <line x1="7" y1="8" x2="17" y2="8"/>
+          <line x1="7" y1="12" x2="13" y2="12"/>
+        </svg>
+      </div>
+      <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,0.8);">Message from caregiver</div>
     </div>
-    <div style="font-family:'Nunito',sans-serif;font-size:1.35rem;font-weight:900;color:var(--brand);margin-bottom:6px;display:flex;align-items:center;gap:6px;justify-content:center;">
-      <svg class="icon" style="color:var(--brand);"><use href="#icon-mail"/></svg> A message for you!
+    <!-- Body -->
+    <div style="padding:32px 28px;">
+      <div id="affirmationBody" style="font-size:1.2rem;font-weight:700;color:var(--ink);line-height:1.7;font-style:italic;text-align:center;margin-bottom:10px;"></div>
+      <div id="affirmationSender" style="font-size:0.9rem;font-weight:700;color:var(--bee-d);text-align:center;margin-bottom:32px;"></div>
+      <!-- Actions -->
+      <div style="display:flex;gap:12px;">
+        <button onclick="dismissAffirmation()" style="flex:1;padding:16px;border-radius:var(--r-md);border:1.5px solid var(--rule);background:var(--surface);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.95rem;font-weight:700;color:var(--muted);cursor:pointer;transition:background 0.15s;" onmouseenter="this.style.background='var(--canvas-2)'" onmouseleave="this.style.background='var(--surface)'">Dismiss</button>
+        <button onclick="thankAffirmation()" style="flex:2;padding:16px;border-radius:var(--r-md);border:none;background:var(--bee);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.95rem;font-weight:800;color:#fff;cursor:pointer;box-shadow:0 4px 16px rgba(212,160,23,0.35);transition:transform 0.1s;" onmousedown="this.style.transform='scale(0.97)'" onmouseup="this.style.transform='scale(1)'">Thank you!</button>
+      </div>
     </div>
-    <div id="affirmationBody" style="font-size:1.05rem;font-weight:700;color:var(--ink);margin:16px 0;line-height:1.6;font-style:italic;"></div>
-    <div id="affirmationSender" style="font-size:0.85rem;font-weight:700;color:var(--brand);margin-bottom:24px;"></div>
-    <button onclick="document.getElementById('affirmationModal').style.display='none'" style="width:100%;padding:14px;border-radius:14px;border:none;background:var(--brand);font-family:'Plus Jakarta Sans',sans-serif;font-size:1rem;font-weight:800;color:#fff;cursor:pointer;">Thank you!</button>
   </div>
 </div>
+<style>
+@keyframes msgHeartPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212,160,23,0.25); transform: scale(1); }
+  50% { box-shadow: 0 0 0 10px rgba(212,160,23,0); transform: scale(1.05); }
+}
+</style>
+<?php endif; /* end self_managed check for messages */ ?>
 
-<!-- SOS Countdown Modal (10 sec before alarm) -->
-<div id="sosCountdownModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);align-items:center;justify-content:center;">
-  <div style="background:#fff;border-radius:var(--r-xl);max-width:380px;width:92%;box-shadow:0 24px 80px rgba(239,68,68,0.2);overflow:hidden;animation:slideUpFade 0.2s ease;text-align:center;">
+<!-- Appointment Attendance Confirmation Modal -->
+<?php
+$unconfirmedAppts = $unconfirmed_appts ?? [];
+?>
+<?php if (!empty($unconfirmedAppts)): ?>
+<div id="apptConfirmModal" style="display:none;position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,0.6);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:16px;">
+  <div style="background:var(--surface);border-radius:28px;max-width:380px;width:calc(100% - 32px);box-shadow:0 24px 80px rgba(139,92,246,0.2),0 0 0 1px rgba(139,92,246,0.08);overflow:hidden;animation:slideUpFade 0.3s ease;margin:0 auto;">
+    <!-- Header -->
+    <div style="background:linear-gradient(135deg,#8B5CF6 0%,#7C3AED 50%,#6D28D9 100%);padding:36px 28px 28px;text-align:center;position:relative;overflow:hidden;">
+      <div style="position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.05);pointer-events:none;"></div>
+      <div style="position:absolute;left:-20px;bottom:-20px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,0.04);pointer-events:none;"></div>
+      <div style="width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,0.15);border:2px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;backdrop-filter:blur(4px);">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="M9 16l2 2 4-4"/>
+        </svg>
+      </div>
+      <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:2px;color:rgba(255,255,255,0.7);">Appointment Check-In</div>
+    </div>
+    <!-- Body -->
+    <div style="padding:28px 24px 24px;">
+      <div style="font-size:1.15rem;font-weight:900;color:var(--ink);text-align:center;margin-bottom:6px;line-height:1.3;">Did you attend your appointment?</div>
+      <div id="apptConfirmDetails" style="font-size:0.85rem;color:var(--muted);text-align:center;margin-bottom:28px;line-height:1.7;"></div>
+      <div style="display:flex;gap:10px;">
+        <button onclick="confirmAppt('no')" style="flex:1;padding:14px 12px;border-radius:14px;border:1.5px solid #FECACA;background:#FEF2F2;font-family:inherit;font-size:0.88rem;font-weight:700;color:#DC2626;cursor:pointer;transition:all 0.15s;" onmouseenter="this.style.background='#FEE2E2';this.style.transform='scale(0.97)'" onmouseleave="this.style.background='#FEF2F2';this.style.transform='scale(1)'">No, I didn't go</button>
+        <button onclick="confirmAppt('yes')" style="flex:1.5;padding:14px 12px;border-radius:14px;border:none;background:linear-gradient(135deg,#16A34A 0%,#15803D 100%);font-family:inherit;font-size:0.88rem;font-weight:800;color:#fff;cursor:pointer;box-shadow:0 4px 16px rgba(22,163,74,0.3);transition:all 0.15s;" onmouseenter="this.style.transform='scale(0.97)'" onmouseleave="this.style.transform='scale(1)'">Yes, I attended</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+var _apptConfirmData = <?= json_encode(array_map(function($a) {
+    return [
+        'id' => (int)($a['apm_id'] ?? 0),
+        'doctor' => $a['apm_DoctorName'] ?? 'the doctor',
+        'datetime' => $a['apm_DateTime'] ?? '',
+        'location' => $a['apm_Location'] ?? '',
+    ];
+}, $unconfirmedAppts)) ?>;
+</script>
+<?php endif; ?>
+
+<!-- SOS Countdown Modal (5 sec before alarm) -->
+<div id="sosCountdownModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;">
+  <div style="background:var(--surface);border-radius:24px;max-width:380px;width:calc(100% - 32px);box-shadow:0 24px 80px rgba(239,68,68,0.2);overflow:hidden;animation:slideUpFade 0.2s ease;text-align:center;margin:0 auto;">
     <div style="background:linear-gradient(135deg,#EF4444 0%,#B91C1C 100%);padding:28px;position:relative;overflow:hidden;">
       <div style="position:absolute;right:-20px;top:-20px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.06);"></div>
       <div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,0.7);margin-bottom:8px;">Emergency SOS</div>
-      <div style="font-size:3rem;font-weight:900;color:#fff;line-height:1;" id="sosCountdownNum">10</div>
+      <div style="font-size:3rem;font-weight:900;color:#fff;line-height:1;" id="sosCountdownNum">5</div>
       <div style="font-size:0.82rem;color:rgba(255,255,255,0.7);font-weight:600;margin-top:8px;">Sending alert in...</div>
     </div>
-    <div style="padding:24px;">
+    <div style="padding:24px;text-align:center;">
       <div style="font-size:0.85rem;color:var(--muted);font-weight:600;margin-bottom:18px;">Tap cancel if this was accidental</div>
       <button onclick="cancelSosCountdown()" style="width:100%;padding:15px;border-radius:var(--r-md);border:1.5px solid var(--rule);background:var(--surface);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.95rem;font-weight:800;color:var(--ink);cursor:pointer;">Cancel</button>
     </div>
@@ -344,8 +410,8 @@
 </div>
 
 <!-- Emergency SOS Modal -->
-<div id="sosModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);align-items:center;justify-content:center;">
-  <div style="background:#fff;border-radius:var(--r-xl);max-width:440px;width:94%;box-shadow:0 24px 80px rgba(239,68,68,0.3);overflow:hidden;animation:slideUpFade 0.2s ease;border:2px solid rgba(239,68,68,0.3);">
+<div id="sosModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:16px;">
+  <div style="background:var(--surface);border-radius:24px;max-width:440px;width:calc(100% - 32px);box-shadow:0 24px 80px rgba(239,68,68,0.3);overflow:hidden;animation:slideUpFade 0.2s ease;border:2px solid rgba(239,68,68,0.3);margin:0 auto;">
     <!-- Header -->
     <div style="background:linear-gradient(135deg,#EF4444 0%,#B91C1C 100%);padding:24px 28px;text-align:center;position:relative;overflow:hidden;">
       <div style="position:absolute;right:-20px;top:-20px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.06);"></div>
@@ -356,11 +422,11 @@
       <div style="font-size:0.78rem;color:rgba(255,255,255,0.7);font-weight:600;margin-top:4px;">Alarm sounding — family is being alerted</div>
     </div>
     <!-- Body -->
-    <div style="padding:24px 28px;">
+    <div style="padding:20px;text-align:center;">
       <!-- Location status -->
-      <div style="background:var(--canvas-2);border:1.5px solid var(--rule);border-radius:var(--r-md);padding:14px 16px;margin-bottom:12px;">
-        <div id="sosLocationStatus" style="font-size:0.82rem;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:6px;"><svg class="icon icon-sm"><use href="#icon-map-pin"/></svg> Getting your location...</div>
-        <div id="sosLocationDisplay" style="font-size:0.82rem;color:var(--green);font-weight:700;font-family:'DM Mono',monospace;margin-top:4px;min-height:16px;"></div>
+      <div style="background:var(--canvas-2);border:1.5px solid var(--rule);border-radius:var(--r-md);padding:14px 16px;margin-bottom:12px;text-align:center;">
+        <div id="sosLocationStatus" style="font-size:0.82rem;color:var(--muted);font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;"><svg class="icon icon-sm"><use href="#icon-map-pin"/></svg> Getting your location...</div>
+        <div id="sosLocationDisplay" style="font-size:0.82rem;color:var(--green);font-weight:700;font-family:'DM Mono',monospace;margin-top:4px;min-height:16px;word-break:break-all;"></div>
       </div>
       <!-- Map -->
       <div id="sosElderMapWrap" style="display:none;width:100%;height:180px;border-radius:var(--r-md);overflow:hidden;border:1.5px solid var(--rule);margin-bottom:16px;">
@@ -379,8 +445,62 @@
 
 <div id="toast"><span id="toastIcon"></span><span id="toastMsg"></span></div>
 <?php require __DIR__ . '/../partials/logout_modal.php'; ?>
+
+<?php
+// Get unread messages for today to show as popup
+$unreadMessages = [];
+if (!empty($home_messages)) {
+    foreach ($home_messages as $hm) {
+        if (empty($hm['am_IsRead']) && ($hm['am_DisplayDate'] ?? '') === date('Y-m-d')) {
+            $unreadMessages[] = $hm;
+        }
+    }
+}
+?>
+<?php if (!empty($unreadMessages)): ?>
+<script>
+var _unreadMessages = <?= json_encode(array_map(function($m) {
+    return [
+        'id' => (int)($m['am_id'] ?? 0),
+        'body' => $m['am_MessageContent'] ?? $m['body'] ?? '',
+        'sender' => $m['sender_name'] ?? 'Your Caregiver',
+    ];
+}, $unreadMessages)) ?>;
+</script>
+<?php endif; ?>
+
 <script src="assets/js/app.js?v=<?= APP_VER ?>"></script>
 <script>
+// Text-to-speech helper for elders
+function speakText(text) {
+  if (!('speechSynthesis' in window)) return;
+  // Cancel any ongoing speech
+  speechSynthesis.cancel();
+  var utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = 0.85;   // slightly slower for elders
+  utterance.pitch = 1.2;   // slightly higher for sweeter tone
+  utterance.volume = 0.9;
+  utterance.lang = 'en-US';
+  // Try to pick a female voice
+  var voices = speechSynthesis.getVoices();
+  var femaleVoice = voices.find(function(v) {
+    return v.lang.indexOf('en') === 0 && (/female|woman|zira|samantha|karen|victoria|fiona|moira|tessa/i.test(v.name));
+  });
+  if (!femaleVoice) {
+    femaleVoice = voices.find(function(v) {
+      return v.lang.indexOf('en') === 0 && !(/male|david|james|daniel|mark|guy/i.test(v.name));
+    });
+  }
+  if (femaleVoice) utterance.voice = femaleVoice;
+  // Delay slightly to let chime play first
+  setTimeout(function() { speechSynthesis.speak(utterance); }, 1500);
+}
+// Ensure voices are loaded (some browsers load them async)
+if ('speechSynthesis' in window) {
+  speechSynthesis.getVoices();
+  speechSynthesis.onvoiceschanged = function() { speechSynthesis.getVoices(); };
+}
+
 (function() {
   function updateGreeting() {
     const h = new Date().getHours();
@@ -413,7 +533,7 @@ window.openSosModal = function() {
   var countdownModal = document.getElementById('sosCountdownModal');
   if (!countdownModal) return;
   countdownModal.style.display = 'flex';
-  var seconds = 10;
+  var seconds = 5;
   var numEl = document.getElementById('sosCountdownNum');
   if (numEl) numEl.textContent = seconds;
   if (navigator.vibrate) navigator.vibrate([100]);
@@ -450,7 +570,11 @@ function triggerSosAlarm() {
   sosAudio.volume = (parseFloat(localStorage.getItem('warmbee_sos_vol') || '90')) / 100;
   sosAudio.play().catch(() => {});
   if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500, 200, 500]);
-  const locEnabled = localStorage.getItem('wb_loc_enabled') === '1';
+  const locEnabled = localStorage.getItem('wb_loc_enabled') !== '0';
+  // Auto-enable location sharing for new accounts (default ON)
+  if (localStorage.getItem('wb_loc_enabled') === null) {
+    localStorage.setItem('wb_loc_enabled', '1');
+  }
   const storedLat  = localStorage.getItem('wb_loc_lat');
   const storedLon  = localStorage.getItem('wb_loc_lon');
 
@@ -542,8 +666,21 @@ const _storedAlarms = sessionStorage.getItem('triggeredAlarms');
 let triggeredAlarms = new Set(_storedAlarms ? JSON.parse(_storedAlarms) : []);
 function _saveTriggeredAlarms() { sessionStorage.setItem('triggeredAlarms', JSON.stringify([...triggeredAlarms])); }
 
+// Server time offset (compensates for device clock drift)
+var _serverTimeOffset = 0;
+(function() {
+  fetch('index.php?page=api&action=server_time')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.time) {
+        _serverTimeOffset = (data.time * 1000) - Date.now();
+      }
+    }).catch(function(){});
+})();
+function getServerNow() { return new Date(Date.now() + _serverTimeOffset); }
+
 function checkMedAlarms() {
-  const now = new Date(), nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const now = getServerNow(), nowMinutes = now.getHours() * 60 + now.getMinutes();
   medSchedule.forEach(med => {
     if (med.status === 'taken' || med.status === 'missed') return;
     if (triggeredAlarms.has(med.id)) return;
@@ -593,6 +730,8 @@ function triggerMedAlarm(med) {
   medAlarmAudio.volume = (parseFloat(localStorage.getItem('warmbee_med_vol') || '70')) / 100;
   medAlarmAudio.loop = true;
   medAlarmAudio.play().catch(() => {});
+  // Text-to-speech for medicine name and dosage
+  speakText('Time to take ' + (med.name || 'your medicine') + ', ' + (med.dosage || ''));
   if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500]);
   startAutoSnooze();
 }
@@ -642,10 +781,14 @@ window.confirmTake = function(msId, logId, name) {
             if (bodyEl) bodyEl.textContent = '"' + data.affirmation.body + '"';
             if (senderEl) senderEl.textContent = '— ' + data.affirmation.sender;
             if (affModal) affModal.style.display = 'flex';
+            var origDismiss2 = window.dismissAffirmation;
+            var origThank2 = window.thankAffirmation;
+            window.dismissAffirmation = function() { origDismiss2(); setTimeout(function(){ window.location.reload(); }, 500); };
+            window.thankAffirmation = function() { origThank2(); setTimeout(function(){ window.location.reload(); }, 500); };
           } else { setTimeout(function() { window.location.reload(); }, 1500); }
         }
       }).catch(function() {});
-  });
+  }, false);
 };
 window.takeMedAlarm = function() {
   stopMedAudio();
@@ -669,7 +812,11 @@ window.takeMedAlarm = function() {
           if (bodyEl)   bodyEl.textContent   = '"' + data.affirmation.body + '"';
           if (senderEl) senderEl.textContent = '— ' + data.affirmation.sender;
           if (affModal) affModal.style.display = 'flex';
-          document.querySelector('#affirmationModal button').addEventListener('click', () => window.location.reload(), { once: true });
+          // After dose-triggered affirmation, reload on any dismiss
+          var origDismiss = window.dismissAffirmation;
+          var origThank = window.thankAffirmation;
+          window.dismissAffirmation = function() { origDismiss(); setTimeout(function(){ window.location.reload(); }, 500); };
+          window.thankAffirmation = function() { origThank(); setTimeout(function(){ window.location.reload(); }, 500); };
         } else { setTimeout(() => window.location.reload(), 1500); }
       }
     }).catch(() => { if (modal) modal.style.display = 'none'; });
@@ -696,9 +843,19 @@ window.promptMissDose = function() {
   document.getElementById('medAlarmModal').style.display  = 'none';
   document.getElementById('missReasonModal').style.display = 'flex';
 };
+window.toggleOtherReason = function() {
+  var sel = document.getElementById('missReasonInput');
+  var other = document.getElementById('missReasonOther');
+  if (sel && other) {
+    other.style.display = sel.value === 'Other' ? 'block' : 'none';
+    if (sel.value === 'Other') other.focus();
+  }
+};
 window.submitMissDose = function() {
   const missModal = document.getElementById('missReasonModal');
-  const reason    = document.getElementById('missReasonInput')?.value || '';
+  const selectVal = document.getElementById('missReasonInput')?.value || '';
+  const otherVal  = document.getElementById('missReasonOther')?.value || '';
+  const reason    = (selectVal === 'Other' && otherVal.trim()) ? otherVal.trim() : selectVal;
   const formData  = new FormData();
   formData.append('log_id', currentMedAlarmLogId || 0);
   formData.append('ms_id',  currentMedAlarmMsId  || 0);
@@ -731,6 +888,136 @@ try {
   const now = new Date();
   const msUntilMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5).getTime() - now.getTime();
   setTimeout(() => { sessionStorage.removeItem('triggeredAlarms'); triggeredAlarms.clear(); }, msUntilMidnight);
+})();
+
+// Auto-start location tracking in background if enabled
+(function() {
+  if (localStorage.getItem('wb_loc_enabled') === null) localStorage.setItem('wb_loc_enabled', '1');
+  if (localStorage.getItem('wb_loc_enabled') === '1' && navigator.geolocation) {
+    navigator.geolocation.watchPosition(
+      function(pos) {
+        localStorage.setItem('wb_loc_lat', pos.coords.latitude.toFixed(6));
+        localStorage.setItem('wb_loc_lon', pos.coords.longitude.toFixed(6));
+      },
+      function() {},
+      { enableHighAccuracy: true, maximumAge: 30000, timeout: 10000 }
+    );
+  }
+})();
+
+// Auto-show unread caregiver messages as popup on page load
+var _currentMsgId = 0;
+function showNextMessage() {
+  if (typeof _unreadMessages === 'undefined' || !_unreadMessages || !_unreadMessages.length) return;
+  var msg = _unreadMessages[0];
+  _currentMsgId = msg.id;
+  var affModal = document.getElementById('affirmationModal');
+  var bodyEl = document.getElementById('affirmationBody');
+  var senderEl = document.getElementById('affirmationSender');
+  if (!affModal || !bodyEl || !senderEl) return;
+  bodyEl.textContent = '"' + msg.body + '"';
+  senderEl.textContent = '— ' + msg.sender;
+  affModal.style.display = 'flex';
+  // Play notification chime
+  try {
+    var msgChime = new Audio('assets/sounds/notif_chime.wav');
+    msgChime.volume = 0.6;
+    msgChime.play().catch(function(){});
+  } catch(e) {}
+  // Text-to-speech for message
+  speakText('Message from ' + msg.sender + '. ' + msg.body);
+}
+function dismissAffirmation() {
+  var affModal = document.getElementById('affirmationModal');
+  if (affModal) affModal.style.display = 'none';
+  // Mark as read
+  var fd = new FormData();
+  fd.append('id', _currentMsgId);
+  fetch('index.php?page=api&action=mark_message_read', { method: 'POST', body: fd }).catch(function(){});
+  _unreadMessages.shift();
+  if (_unreadMessages.length > 0) { setTimeout(showNextMessage, 800); }
+}
+function thankAffirmation() {
+  var affModal = document.getElementById('affirmationModal');
+  if (affModal) affModal.style.display = 'none';
+  // Mark as read + send thank you notification to caregiver
+  var fd = new FormData();
+  fd.append('id', _currentMsgId);
+  fd.append('thank_you', '1');
+  fetch('index.php?page=api&action=mark_message_read', { method: 'POST', body: fd }).then(function() {
+    if (typeof showToast === 'function') showToast('success', 'Thank you sent to your caregiver!');
+  }).catch(function(){});
+  _unreadMessages.shift();
+  if (_unreadMessages.length > 0) { setTimeout(showNextMessage, 800); }
+}
+// Show unread messages on page load
+(function() {
+  if (typeof _unreadMessages === 'undefined' || !_unreadMessages || !_unreadMessages.length) return;
+  setTimeout(showNextMessage, 1500);
+})();
+
+// Appointment attendance confirmation
+(function() {
+  if (typeof _apptConfirmData === 'undefined' || !_apptConfirmData || !_apptConfirmData.length) return;
+  var appt = _apptConfirmData[0];
+  var modal = document.getElementById('apptConfirmModal');
+  var details = document.getElementById('apptConfirmDetails');
+  if (!modal || !details) return;
+  var dt = appt.datetime ? new Date(appt.datetime) : null;
+  var timeStr = dt ? dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '';
+  details.innerHTML = '<strong>' + appt.doctor + '</strong>' + (timeStr ? '<br>' + timeStr : '') + (appt.location ? '<br>' + appt.location : '');
+  // Show after messages (delay 3s to not overlap with message popup)
+  var delay = (typeof _unreadMessages !== 'undefined' && _unreadMessages && _unreadMessages.length) ? 5000 : 2000;
+  setTimeout(function() {
+    modal.style.display = 'flex';
+    speakText('Did you attend your appointment with ' + appt.doctor + '?');
+  }, delay);
+})();
+
+window.confirmAppt = function(attended) {
+  var modal = document.getElementById('apptConfirmModal');
+  if (modal) modal.style.display = 'none';
+  if (!_apptConfirmData || !_apptConfirmData.length) return;
+  var appt = _apptConfirmData[0];
+  var fd = new FormData();
+  fd.append('id', appt.id);
+  fd.append('attended', attended);
+  fetch('index.php?page=api&action=confirm_appointment', { method: 'POST', body: fd })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.success) {
+        if (attended === 'yes') {
+          if (typeof showToast === 'function') showToast('success', 'Great! Appointment marked as attended.');
+        } else {
+          if (typeof showToast === 'function') showToast('info', 'Your caregiver has been notified.');
+        }
+      }
+    }).catch(function() {});
+};
+
+// Poll for new messages every 10 seconds
+(function() {
+  var knownIds = [];
+  if (typeof _unreadMessages !== 'undefined' && _unreadMessages) {
+    knownIds = _unreadMessages.map(function(m) { return m.id; });
+  }
+  setInterval(function() {
+    var affModal = document.getElementById('affirmationModal');
+    // Don't poll if modal is already showing
+    if (affModal && affModal.style.display === 'flex') return;
+    fetch('index.php?page=api&action=check_new_messages')
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (!data.messages || !data.messages.length) return;
+        var newMsgs = data.messages.filter(function(m) { return knownIds.indexOf(m.id) === -1; });
+        if (newMsgs.length === 0) return;
+        // Add new messages to the queue
+        newMsgs.forEach(function(m) { knownIds.push(m.id); });
+        if (typeof _unreadMessages === 'undefined') window._unreadMessages = [];
+        _unreadMessages = _unreadMessages.concat(newMsgs);
+        showNextMessage();
+      }).catch(function() {});
+  }, 10000);
 })();
 </script>
 </body></html>

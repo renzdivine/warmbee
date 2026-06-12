@@ -20,9 +20,18 @@ $elderName   = htmlspecialchars($elderFull);
         </div>
 
         <?php if (!$elder): ?>
-          <div class="alert alert-warn mb-14">
-            <svg class="icon icon-sm" style="flex-shrink:0;"><use href="#icon-alert-triangle"/></svg>
-            <div>No elder linked to your account. Link an elder first to manage appointments.</div>
+          <div class="flex-between mb-14">
+            <div class="small text-muted">0 Upcoming · 0 Past</div>
+            <button class="btn btn-brand" disabled style="opacity:0.4;cursor:not-allowed;pointer-events:none;">
+              <svg class="icon icon-sm"><use href="#icon-plus"/></svg> Add Appointment
+            </button>
+          </div>
+          <div class="card card-p" style="text-align:center;padding:48px;">
+            <svg class="icon icon-xl" style="color:var(--muted);margin-bottom:12px;"><use href="#icon-stethoscope"/></svg>
+            <div class="h3">No appointments yet</div>
+            <div class="small text-muted mt-6">
+              <a href="index.php?page=manager&tab=profile" style="color:var(--brand);text-decoration:underline;text-underline-offset:3px;font-weight:700;">Link an elder</a> to schedule appointments here.
+            </div>
           </div>
         <?php else: ?>
 
@@ -53,9 +62,9 @@ $elderName   = htmlspecialchars($elderFull);
               $badge = '<span style="font-size:0.68rem;font-weight:800;color:#dc2626;background:#fef2f2;border:1.5px solid #ef444440;padding:3px 10px;border-radius:var(--r-pill);">Today</span>';
               $topBar = '<div style="height:3px;background:linear-gradient(90deg,#ef4444,#f87171);"></div>';
             } elseif ($dt >= $tomorrow && $dt < $tomorrow + 86400) {
-              $accentBg = '#fffbeb'; $accentBorder = '#f59e0b'; $accentText = '#b45309'; $timeColor = '#b45309';
-              $badge = '<span style="font-size:0.68rem;font-weight:800;color:#b45309;background:#fef3c7;border:1.5px solid #f59e0b40;padding:3px 10px;border-radius:var(--r-pill);">Tomorrow</span>';
-              $topBar = '<div style="height:3px;background:linear-gradient(90deg,#f59e0b,#fbbf24);"></div>';
+              $accentBg = '#F3F0FF'; $accentBorder = '#8B5CF6'; $accentText = '#6D28D9'; $timeColor = '#6D28D9';
+              $badge = '<span style="font-size:0.68rem;font-weight:800;color:#6D28D9;background:#F3F0FF;border:1.5px solid #8B5CF640;padding:3px 10px;border-radius:var(--r-pill);">Tomorrow</span>';
+              $topBar = '<div style="height:3px;background:linear-gradient(90deg,#8B5CF6,#A78BFA);"></div>';
             } elseif ($diffDays <= 7) {
               $accentBg = '#eff6ff'; $accentBorder = '#3b82f6'; $accentText = '#1d4ed8'; $timeColor = 'var(--brand)';
               $badge = '<span style="font-size:0.68rem;font-weight:800;color:#1d4ed8;background:#dbeafe;border:1.5px solid #3b82f640;padding:3px 10px;border-radius:var(--r-pill);">In '.$diffDays.' day'.($diffDays!==1?'s':'').'</span>';
@@ -66,7 +75,7 @@ $elderName   = htmlspecialchars($elderFull);
               $topBar = '';
             }
           ?>
-          <div style="background:#fff;border:1.5px solid var(--rule);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-xs);transition:box-shadow 0.2s;"
+          <div style="background:var(--surface);border:1.5px solid var(--rule);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-xs);transition:box-shadow 0.2s;"
                onmouseenter="this.style.boxShadow='var(--shadow-sm)'" onmouseleave="this.style.boxShadow='var(--shadow-xs)'">
             <?= $topBar ?>
             <div style="display:flex;align-items:center;gap:16px;padding:16px 20px;">
@@ -131,7 +140,7 @@ $elderName   = htmlspecialchars($elderFull);
           <?php foreach ($past as $i => $a):
             $dt = strtotime($a['apm_DateTime']);
           ?>
-          <div style="background:#fff;border:1.5px solid var(--rule);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-xs);">
+          <div style="background:var(--surface);border:1.5px solid var(--rule);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-xs);">
             <div style="display:flex;align-items:center;gap:16px;padding:16px 20px;">
               <div style="background:var(--canvas-2);border:1.5px solid var(--rule);border-radius:12px;padding:10px 14px;text-align:center;min-width:58px;flex-shrink:0;opacity:0.5;">
                 <div style="font-size:0.65rem;font-weight:800;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);"><?= date('M', $dt) ?></div>

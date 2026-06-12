@@ -1431,6 +1431,12 @@ html.dark select option {
     background: #1A1A1A;
     color: var(--ink);
 }
+html.dark select.form-control,
+html.dark select[id="missReasonInput"] {
+    background-image: url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%222.5%22 stroke-linecap=%22round%22><polyline points=%226 9 12 15 18 9%22/></svg>') !important;
+    background-repeat: no-repeat !important;
+    background-position: right 14px center !important;
+}
 
 /* Day picker buttons in dark mode */
 html.dark .day-btn {
@@ -1445,6 +1451,50 @@ html.dark .day-btn.active {
     background: var(--brand);
     border-color: var(--brand);
     color: #fff;
+}
+
+/* Date/time input — spacing for picker icon */
+input[type="date"],
+input[type="time"],
+input[type="datetime-local"],
+.form-control[type="date"],
+.form-control[type="time"],
+.form-control[type="datetime-local"] {
+    padding-right: 14px;
+}
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+.form-control[type="date"]::-webkit-calendar-picker-indicator,
+.form-control[type="time"]::-webkit-calendar-picker-indicator,
+.form-control[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    padding: 4px;
+    margin-right: 4px;
+    cursor: pointer;
+    opacity: 0.6;
+}
+
+/* Dark mode: date/time input icons white */
+html.dark input[type="date"]::-webkit-calendar-picker-indicator,
+html.dark input[type="time"]::-webkit-calendar-picker-indicator,
+html.dark input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+html.dark .form-control[type="date"]::-webkit-calendar-picker-indicator,
+html.dark .form-control[type="time"]::-webkit-calendar-picker-indicator,
+html.dark .form-control[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    filter: invert(1) brightness(2) !important;
+    opacity: 0.9 !important;
+    cursor: pointer;
+}
+/* Ensure dark mode doesn't override our custom background */
+html.dark input[type="date"],
+html.dark input[type="time"],
+html.dark input[type="datetime-local"],
+html.dark .form-control[type="date"],
+html.dark .form-control[type="time"],
+html.dark .form-control[type="datetime-local"] {
+    background: var(--canvas) !important;
+    color: var(--ink) !important;
+    border-color: var(--rule) !important;
 }
 
 /* Toast in dark mode */

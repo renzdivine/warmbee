@@ -521,7 +521,7 @@
 }
 
 .wl-c-stats {
-    background: #E8F0FE;
+    background: #F4F9F8;
     border: none;
     animation-delay: 0.7s;
 }
@@ -905,39 +905,139 @@
     }
 
     .wl-btn-nav {
-        font-size: 0.75rem;
-        padding: 8px 14px;
+        font-size: 0.78rem;
+        padding: 10px 18px;
     }
 
     .wl-top-grid {
-        padding: 20px 16px 0;
-        gap: 24px;
+        padding: 10px 16px 0;
+        gap: 28px;
+        display: flex;
+        flex-direction: column-reverse;
+    }
+
+    .wl-hero-text {
+        background: #ffffff;
+        border-radius: 24px;
+        padding: 32px 24px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+        text-align: left;
+        margin-top: 20px;
     }
 
     .wl-hero-title {
-        font-size: 1.8rem;
+        font-size: 1.9rem;
         letter-spacing: -1px;
+        line-height: 1.15;
     }
 
     .wl-hero-desc {
-        font-size: 0.9rem;
+        font-size: 0.92rem;
+        margin: 0 0 28px;
+        text-align: left;
+    }
+
+    .wl-hero-btn {
+        padding: 14px 28px;
+        font-size: 0.95rem;
     }
 
     .wl-visual-area {
         height: 280px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #E2F2ED 0%, #E6F0FA 100%);
+        overflow: visible;
+        position: relative;
     }
 
     .wl-bg-circle {
-        width: 220px;
-        height: 220px;
+        width: 200px;
+        height: 200px;
+    }
+
+    .wl-bg-grid-sm {
+        width: 100px;
+        height: 100px;
+        top: 10px;
+        right: 10px;
     }
 
     .wl-doc-img {
-        max-height: 260px;
+        max-height: 270px;
+        position: relative;
+        z-index: 3;
     }
 
     .wl-glass {
-        display: none;
+        display: flex;
+    }
+
+    .wl-fc-1 {
+        bottom: -20px;
+        left: -80px;
+        padding: 8px 14px 8px 8px;
+        border-radius: 50px;
+        transform: scale(0.82);
+        transform-origin: bottom left;
+        z-index: 5;
+    }
+
+    .wl-fc-1-av {
+        width: 36px;
+        height: 36px;
+    }
+
+    .wl-fc-1-info h4 {
+        font-size: 0.75rem;
+    }
+
+    .wl-fc-1-info p {
+        font-size: 0.62rem;
+    }
+
+    .wl-fc-1-btn {
+        font-size: 0.6rem;
+        padding: 4px 10px;
+    }
+
+    .wl-fc-2 {
+        display: flex;
+        transform: none;
+        top: 5%;
+        right: -80px;
+        padding: 10px 12px;
+        border-radius: 16px;
+        z-index: 5;
+        max-width: 125px;
+        flex-direction: column;
+    }
+
+    .wl-fc-2-title {
+        font-size: 0.65rem;
+        margin-bottom: 6px;
+    }
+
+    .wl-fc-2-avs img {
+        width: 24px;
+        height: 24px;
+        margin-left: -8px;
+    }
+
+    .wl-fc-2-avs img:first-child {
+        margin-left: 0;
+    }
+
+    .wl-fc-2-add {
+        width: 24px;
+        height: 24px;
+        font-size: 0.75rem;
+        margin-left: -8px;
+    }
+
+    .wl-fc-2-btn {
+        font-size: 0.6rem;
+        padding: 5px;
+        margin-top: 6px;
     }
 
     .wl-bento-grid {
@@ -946,16 +1046,17 @@
     }
 
     .wl-card {
-        padding: 18px;
+        padding: 22px 20px;
+        border-radius: 24px;
     }
 
     .wl-c-title {
-        font-size: 1rem;
+        font-size: 1.05rem;
     }
 
     .wl-c-info p,
     .wl-ci-desc {
-        font-size: 0.82rem;
+        font-size: 0.85rem;
     }
 
     .wl-c-info-btns {
@@ -964,17 +1065,18 @@
     }
 
     .wl-l-item {
-        padding: 10px 12px;
-        gap: 10px;
+        padding: 12px 14px;
+        gap: 12px;
+        border-radius: 16px;
     }
 
     .wl-l-av {
-        width: 36px;
-        height: 36px;
+        width: 40px;
+        height: 40px;
     }
 
     .wl-l-name {
-        font-size: 0.85rem;
+        font-size: 0.88rem;
     }
 
     .wl-l-sub {
@@ -982,11 +1084,15 @@
     }
 
     .wl-ci-img {
-        height: 160px;
+        height: 180px;
+    }
+
+    .wl-ci-content {
+        padding: 24px 20px;
     }
 
     .wl-ci-title {
-        font-size: 1.1rem;
+        font-size: 1.2rem;
     }
 
     .wl-s-val {
@@ -994,7 +1100,7 @@
     }
 
     .wl-f-row {
-        padding: 10px 12px;
+        padding: 10px 14px;
         font-size: 0.82rem;
     }
 
@@ -1010,14 +1116,26 @@
 
 @media(max-width:400px) {
     .wl-hero-title {
-        font-size: 1.5rem;
+        font-size: 1.6rem;
     }
 
     .wl-visual-area {
         height: 220px;
     }
 
+    .wl-doc-img {
+        max-height: 200px;
+    }
+
     .wl-card {
-        padding: 14px;
+        padding: 16px;
+    }
+
+    .wl-fc-1 {
+        transform: scale(0.75);
+    }
+
+    .wl-fc-2 {
+        transform: scale(0.7);
     }
 }

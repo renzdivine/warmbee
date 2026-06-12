@@ -13,7 +13,7 @@ $upcomingAppts= $upcoming_appts ?? [];
 $takenToday   = $taken_today    ?? [];
 $twoFaEnabled = $twofa_enabled  ?? false;
 $totalCount   = count($missedAlerts) + count($sosAlerts);
-$unackedCount = count(array_filter($missedAlerts, fn($a) => !($a['mds_Acknowledged'] ?? false)));
+// Count all unread notifications from the full $allNotifs array (calculated after it's built)
 
 $allNotifs = [];
 if (!$twoFaEnabled) {
@@ -41,8 +41,15 @@ foreach ($upcomingAppts as $a) {
 foreach ($takenToday as $log) {
     $allNotifs[] = ['type'=>'taken','timestamp'=>$log['dl_ActionTimestamp']??date('Y-m-d H:i:s'),'title'=>'Medicine Taken — '.htmlspecialchars($log['mdn_Name']??'Medicine'),'body'=>'Taken '.($log['dl_ActionTimestamp']?date('M j',strtotime($log['dl_ActionTimestamp'])).' at '.date('g:i A',strtotime($log['dl_ActionTimestamp'])):'today'),'is_read'=>1,'id'=>0,'link'=>null,'extra'=>''];
 }
+foreach ($thank_you_msgs ?? [] as $ty) {
+    $allNotifs[] = ['type'=>'thank_you','timestamp'=>$ty['am_DateAdded']??date('Y-m-d H:i:s'),'title'=>'Thank You Received','body'=>htmlspecialchars($ty['am_MessageContent']??''),'is_read'=>(int)($ty['am_IsRead']??0),'id'=>$ty['am_id']??0,'link'=>null,'extra'=>''];
+}
+foreach ($missed_appt_msgs ?? [] as $ma) {
+    $allNotifs[] = ['type'=>'missed_appt','timestamp'=>$ma['am_DateAdded']??date('Y-m-d H:i:s'),'title'=>'Missed Appointment','body'=>htmlspecialchars($ma['am_MessageContent']??''),'is_read'=>(int)($ma['am_IsRead']??0),'id'=>$ma['am_id']??0,'link'=>'index.php?page=manager&tab=appointments','extra'=>''];
+}
 
 usort($allNotifs, function($x,$y){ if($x['is_read']!==$y['is_read']) return $x['is_read']-$y['is_read']; return strtotime($y['timestamp'])-strtotime($x['timestamp']); });
+$unackedCount = count(array_filter($allNotifs, fn($n) => !$n['is_read']));
 $typeConfig = [
     'security'    => ['icon'=>'icon-shield',         'iconBg'=>'#fef2f2', 'iconColor'=>'#dc2626', 'accent'=>'#dc2626'],
     'sos'         => ['icon'=>'icon-alert-triangle',  'iconBg'=>'#fef2f2', 'iconColor'=>'#dc2626', 'accent'=>'#dc2626'],
@@ -50,6 +57,8 @@ $typeConfig = [
     'low_stock'   => ['icon'=>'icon-alert-triangle',  'iconBg'=>'#fffbeb', 'iconColor'=>'#d97706', 'accent'=>'#f59e0b'],
     'appointment' => ['icon'=>'icon-calendar',        'iconBg'=>'#eff6ff', 'iconColor'=>'#2563eb', 'accent'=>'#3b82f6'],
     'taken'       => ['icon'=>'icon-check-circle',    'iconBg'=>'#f0fdf4', 'iconColor'=>'#16a34a', 'accent'=>'#22c55e'],
+    'thank_you'   => ['icon'=>'icon-heart',           'iconBg'=>'#fffbeb', 'iconColor'=>'#D4A017', 'accent'=>'#D4A017'],
+    'missed_appt' => ['icon'=>'icon-calendar',        'iconBg'=>'#fef2f2', 'iconColor'=>'#dc2626', 'accent'=>'#dc2626'],
 ];
 ?>
 <div id="managerApp" style="display:block;" data-twofa="<?= $twoFaEnabled ? '1' : '0' ?>">
@@ -62,10 +71,14 @@ $typeConfig = [
       <div class="page active">
         <div class="page-title-bar"><div class="h2">Notifications</div></div>
 
-        <?php if (!$elder): ?>
-          <div class="alert alert-warn mb-14">
-            <svg class="icon icon-sm" style="flex-shrink:0;"><use href="#icon-alert-triangle"/></svg>
-            <div>No elder linked to your account. Link an elder first to view notifications.</div>
+        <?php if (!$elder && empty($allNotifs)): ?>
+          <div style="text-align:center;padding:60px 24px;">
+            <div style="width:80px;height:80px;border-radius:50%;background:var(--canvas-2);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;border:2px solid var(--rule);">
+              <svg class="icon icon-xl" style="color:var(--muted-2);"><use href="#icon-bell"/></svg>
+            </div>
+            <div style="font-size:1.1rem;font-weight:800;color:var(--ink);margin-bottom:8px;">No Notifications</div>
+            <div style="font-size:0.85rem;color:var(--muted);max-width:300px;margin:0 auto 24px;line-height:1.6;">Link an elder to receive medicine alerts, SOS notifications, and appointment reminders.</div>
+            <a href="index.php?page=manager&tab=profile" class="btn btn-brand" style="opacity:0.85;"><svg class="icon icon-sm"><use href="#icon-link"/></svg> Link an Elder</a>
           </div>
         <?php else: ?>
 
@@ -74,23 +87,16 @@ $typeConfig = [
             <div class="small text-muted"><?= count($allNotifs) ?> notification<?= count($allNotifs)!==1?'s':'' ?></div>
             <?php if ($unackedCount > 0): ?><span class="badge badge-red"><?= $unackedCount ?> unread</span><?php endif; ?>
           </div>
+          <?php if ($elder): ?>
           <div style="display:flex;gap:8px;align-items:center;">
-            <?php if ($unackedCount > 0): ?>
+            <?php if ($unackedCount > 1): ?>
             <form method="POST" action="index.php?page=manager&tab=alerts" style="display:inline;">
               <input type="hidden" name="_action" value="ack_all">
-              <button type="submit" class="btn btn-ghost btn-sm">Mark all read</button>
-            </form>
-            <?php endif; ?>
-            <?php if ($totalCount > 0): ?>
-            <form method="POST" action="index.php?page=manager&tab=alerts" style="display:inline;"
-              onsubmit="event.preventDefault(); showConfirmModal('Clear All Notifications', 'This will permanently delete all notifications. This cannot be undone.', () => this.submit());">
-              <input type="hidden" name="_action" value="delete_all">
-              <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--red);border-color:var(--red-l);">
-                <svg class="icon icon-sm"><use href="#icon-trash"/></svg> Clear All
-              </button>
+              <button type="submit" class="btn btn-ghost btn-sm">Mark all as read</button>
             </form>
             <?php endif; ?>
           </div>
+          <?php endif; ?>
         </div>
 
         <?php if (empty($allNotifs)): ?>

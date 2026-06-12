@@ -112,7 +112,11 @@ $managerName = htmlspecialchars($manager['name'] ?? $_SESSION['user_name'] ?? 'M
                 </div>
                 <?php if ($st === 'taken'): ?><span class="badge badge-brand" style="font-size:0.6rem;flex-shrink:0;">Taken</span>
                 <?php elseif ($st === 'missed'): ?><span class="badge badge-red" style="font-size:0.6rem;flex-shrink:0;">Missed</span>
-                <?php else: ?><span class="badge badge-neutral" style="font-size:0.6rem;flex-shrink:0;">Pending</span><?php endif; ?>
+                <?php else: ?>
+                <button type="button" class="btn btn-sm" style="background:var(--green-l);color:var(--green);border:1.5px solid var(--green);font-size:0.6rem;padding:4px 10px;flex-shrink:0;" onclick="mgrMarkTaken(<?= (int)($log['dl_id'] ?? 0) ?>, <?= (int)($log['ms_id'] ?? 0) ?>, <?= (int)($elder['user_id'] ?? 0) ?>, this)">
+                  <svg class="icon icon-sm" style="width:12px;height:12px;"><use href="#icon-check"/></svg> Take
+                </button>
+                <?php endif; ?>
               </div>
               <?php endforeach; ?>
             </div>
@@ -259,7 +263,7 @@ $elderIdNum   = (int)($elder['user_id'] ?? $elder['id'] ?? 0);
 ?>
 const elderInfo = {
   name:    <?= json_encode($elderFull) ?>,
-  id:      <?= json_encode('USR-' . str_pad($elderIdNum, 3, '0', STR_PAD_LEFT)) ?>,
+  id:      <?= json_encode('Elder') ?>,
   phone:   <?= json_encode($elderPhone) ?>,
   blood:   <?= json_encode($elderBloodJs) ?>,
   allergy: <?= json_encode($elderAllergy) ?>,
@@ -311,5 +315,32 @@ function updateRecentActivity() {
 }
 setInterval(updateRecentActivity, 10000);
 updateRecentActivity();
+
+function mgrMarkTaken(dlId, msId, userId, btn) {
+  btn.disabled = true;
+  btn.innerHTML = '...';
+  var fd = new FormData();
+  fd.append('dl_id', dlId);
+  fd.append('ms_id', msId);
+  fd.append('user_id', userId);
+  fetch('index.php?page=api&action=mark_taken_by_manager', { method: 'POST', body: fd })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.success && data.marked) {
+        btn.outerHTML = '<span class="badge badge-brand" style="font-size:0.6rem;flex-shrink:0;">Taken</span>';
+        if (typeof showToast === 'function') showToast('success', 'Marked as taken!');
+      } else if (data.success && !data.marked) {
+        btn.outerHTML = '<span class="badge badge-brand" style="font-size:0.6rem;flex-shrink:0;">Taken</span>';
+        if (typeof showToast === 'function') showToast('info', 'Already marked as taken.');
+      } else {
+        btn.disabled = false;
+        btn.innerHTML = '<svg class="icon icon-sm" style="width:12px;height:12px;"><use href="#icon-check"/></svg> Take';
+        if (typeof showToast === 'function') showToast('error', data.msg || 'Failed to mark as taken.');
+      }
+    }).catch(function() {
+      btn.disabled = false;
+      btn.innerHTML = '<svg class="icon icon-sm" style="width:12px;height:12px;"><use href="#icon-check"/></svg> Take';
+    });
+}
 </script>
 </body></html>

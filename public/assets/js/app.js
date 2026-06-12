@@ -30,27 +30,11 @@ function selectSignupRole(el) {
 }
 
 function doLogin() {
-  document.getElementById('authScreen').style.display = 'none';
-  if (loginRole === 'elder') {
-    document.getElementById('elderApp').style.display = 'block';
-    document.getElementById('managerApp').style.display = 'none';
-    updateElderClock();
-    renderElderNotifs();
-    setTimeout(() => showMedAlarm('Metformin 500mg', '1 tablet · Take with lunch'), 2500);
-  } else {
-    document.getElementById('managerApp').style.display = 'block';
-    document.getElementById('elderApp').style.display = 'none';
-    mgrNav(document.querySelector('[data-page="dashboard"]'), 'dashboard');
-  }
+  // Legacy demo function — not used in production
 }
 
 function doLogout() {
-  document.getElementById('managerApp').style.display = 'none';
-  document.getElementById('elderApp').style.display = 'none';
-  loginRole = 'manager';
-  document.getElementById('login-mgr-btn').classList.add('selected');
-  document.getElementById('login-eld-btn').classList.remove('selected');
-  showWelcome();
+  // Legacy demo function — not used in production
 }
 
 function mgrNav(el, pageId) {
@@ -446,7 +430,8 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 let confirmCallback = null;
-function showConfirmModal(title, text, callback, isDestructive = true) {
+function showConfirmModal(title, text, callback, isDestructive) {
+    if (typeof isDestructive === 'undefined') isDestructive = true;
     let modal = document.getElementById('globalConfirmModal');
     if (!modal) {
         const modalHtml = `
@@ -461,20 +446,15 @@ function showConfirmModal(title, text, callback, isDestructive = true) {
               </div>
               <!-- Body -->
               <div style="padding:20px 20px 8px;display:flex;align-items:flex-start;gap:14px;">
-                <div id="confirmModalIconWrap" style="width:48px;height:48px;border-radius:14px;background:var(--red-l);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                  <svg id="confirmModalIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
-                  </svg>
+                <div id="confirmModalIconWrap" style="width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                  <svg id="confirmModalIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></svg>
                 </div>
                 <div id="confirmModalText" style="font-size:0.9rem;color:var(--muted);font-weight:600;line-height:1.5;padding-top:4px;">This action cannot be undone.</div>
               </div>
               <!-- Footer -->
               <div style="padding:14px 20px;border-top:1.5px solid var(--rule);display:flex;gap:10px;justify-content:flex-end;margin-top:12px;">
                 <button onclick="document.getElementById('globalConfirmModal').style.display='none'" style="padding:9px 18px;border-radius:10px;border:1.5px solid var(--rule-2);background:transparent;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.85rem;font-weight:700;color:var(--muted);cursor:pointer;transition:background 0.15s;" onmouseenter="this.style.background='var(--canvas-2)'" onmouseleave="this.style.background='transparent'">Cancel</button>
-                <button id="confirmModalYes" style="padding:9px 18px;border-radius:10px;border:none;background:var(--red);font-family:'Plus Jakarta Sans',sans-serif;font-size:0.85rem;font-weight:700;color:#fff;cursor:pointer;display:flex;align-items:center;gap:6px;transition:background 0.15s;" onmouseenter="this.style.background='#dc2626'" onmouseleave="this.style.background='var(--red)'">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-                  Delete
-                </button>
+                <button id="confirmModalYes" style="padding:9px 18px;border-radius:10px;border:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:0.85rem;font-weight:700;color:#fff;cursor:pointer;display:flex;align-items:center;gap:6px;transition:opacity 0.15s;">Confirm</button>
               </div>
             </div>
           </div>
@@ -492,6 +472,24 @@ function showConfirmModal(title, text, callback, isDestructive = true) {
     document.getElementById('confirmModalTitle').textContent = title;
     document.getElementById('confirmModalText').textContent = text;
     confirmCallback = callback;
+
+    // Style based on destructive vs non-destructive
+    var iconWrap = document.getElementById('confirmModalIconWrap');
+    var icon = document.getElementById('confirmModalIcon');
+    var yesBtn = document.getElementById('confirmModalYes');
+    if (isDestructive) {
+        iconWrap.style.background = 'var(--red-l)';
+        icon.setAttribute('stroke', 'var(--red)');
+        icon.innerHTML = '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>';
+        yesBtn.style.background = 'var(--red)';
+        yesBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg> Delete';
+    } else {
+        iconWrap.style.background = 'var(--green-l)';
+        icon.setAttribute('stroke', 'var(--green)');
+        icon.innerHTML = '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>';
+        yesBtn.style.background = 'var(--green)';
+        yesBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg> Confirm';
+    }
 }
 
 var confirmTake = function() {};
@@ -609,63 +607,8 @@ function sendNotification(title, options = {}) {
 
 document.addEventListener('DOMContentLoaded', requestNotificationPermission);
 
-let lastReminderTimestamps = {};
-
-function checkUpcomingReminders() {
-  if (document.getElementById('elderApp')?.style.display !== 'block') {
-    return;
-  }
-
-  fetch('reminder_check.php')
-    .then(res => res.json())
-    .then(data => {
-      if (!data.upcoming || data.upcoming.length === 0) return;
-
-      data.upcoming.forEach(med => {
-        const reminderId = 'med_' + med.ms_id;
-        const lastTime = lastReminderTimestamps[reminderId] || 0;
-        const now = Math.floor(Date.now() / 1000);
-
-        if (now - lastTime > 300) {
-          lastReminderTimestamps[reminderId] = now;
-
-          const title = med.isOverdue ? 'OVERDUE: ' + med.name : 'Time to take ' + med.name;
-          const options = {
-            body: `${med.dosage || 'Take medicine'} — ${med.timeFormatted}`,
-            tag: 'reminder_' + med.ms_id,
-            badge: 'assets/images/logo/final_logo.jpg',
-            icon: 'assets/images/logo/final_logo.jpg',
-            requireInteraction: med.isOverdue,
-          };
-
-          sendNotification(title, options);
-
-          if (med.isOverdue || med.minutesUntil <= 5) {
-            showMedAlarm(med.name, med.dosage || '1 dose', med);
-          }
-        }
-      });
-    })
-    .catch(err => console.log('Reminder check error:', err));
-}
-
-function startReminderPolling() {
-  checkUpcomingReminders();
-  setInterval(checkUpcomingReminders, 120000);
-  setInterval(() => {
-    const now = new Date();
-    const minutePart = now.getMinutes();
-    if (minutePart >= 55 || minutePart <= 5) {
-      checkUpcomingReminders();
-    }
-  }, 30000);
-}
-
-document.addEventListener('DOMContentLoaded', () => {
-  if (document.getElementById('elderApp')) {
-    setTimeout(startReminderPolling, 1000);
-  }
-});
+// Medicine reminders are handled by the page-specific alarm system in elder/home.php
+// No external polling needed.
 
 document.addEventListener('DOMContentLoaded', function() {
   var navLinks = document.querySelectorAll('.m-nav-item, .e-nav-item');
@@ -909,3 +852,82 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // ===== QR SCANNER: Page-specific implementations handle their own scanning =====
 // Generic scanner removed to avoid conflicts with page-specific implementations.
+
+
+// ===== GLOBAL: Check for pending link requests (elder side) =====
+(function() {
+  // Only run on elder pages
+  if (!document.getElementById('elderApp')) return;
+
+  function checkPendingLinks() {
+    // Don't show if another modal is already visible
+    var existingModal = document.getElementById('globalConfirmModal');
+    var affModal = document.getElementById('affirmationModal');
+    if ((existingModal && existingModal.style.display === 'flex') || (affModal && affModal.style.display === 'flex')) return;
+
+    fetch('index.php?page=api&action=pending_links')
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (!data.requests || !data.requests.length) return;
+        var req = data.requests[0];
+        var name = ((req.cm_FirstName || '') + ' ' + (req.cm_LastName || '')).trim();
+        showConfirmModal(
+          'Link Request',
+          name + ' wants to link with you as their caregiver. Accept?',
+          function() {
+            var fd = new FormData();
+            fd.append('lnk_id', req.lnk_id);
+            fetch('index.php?page=api&action=accept_link', { method: 'POST', body: fd })
+              .then(function() {
+                if (typeof showToast === 'function') showToast('success', 'Caregiver linked successfully!');
+                setTimeout(function() { window.location.reload(); }, 1500);
+              });
+          },
+          false
+        );
+        // Override cancel to deny
+        setTimeout(function() {
+          var modal = document.getElementById('globalConfirmModal');
+          if (!modal) return;
+          var btns = modal.querySelectorAll('button');
+          for (var i = 0; i < btns.length; i++) {
+            if (btns[i].textContent.trim() === 'Cancel') {
+              btns[i].onclick = function() {
+                modal.style.display = 'none';
+                var fd = new FormData();
+                fd.append('lnk_id', req.lnk_id);
+                fetch('index.php?page=api&action=deny_link', { method: 'POST', body: fd })
+                  .then(function() { if (typeof showToast === 'function') showToast('info', 'Link request denied.'); });
+              };
+              break;
+            }
+          }
+        }, 200);
+      }).catch(function(){});
+  }
+  setTimeout(checkPendingLinks, 5000);
+  setInterval(checkPendingLinks, 30000);
+})();
+
+// ===== GLOBAL: Notify manager when elder accepts link (manager side) =====
+(function() {
+  if (!document.getElementById('managerApp')) return;
+  var knownActiveCount = parseInt(localStorage.getItem('wb_mgr_active_links') || '-1', 10);
+
+  function checkLinkStatus() {
+    fetch('index.php?page=api&action=link_status_check')
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (!data.active_count && data.active_count !== 0) return;
+        var current = data.active_count;
+        if (knownActiveCount >= 0 && current > knownActiveCount) {
+          if (typeof showToast === 'function') showToast('success', 'An elder has accepted your link request!');
+          setTimeout(function() { window.location.reload(); }, 2000);
+        }
+        knownActiveCount = current;
+        localStorage.setItem('wb_mgr_active_links', String(current));
+      }).catch(function(){});
+  }
+  setTimeout(checkLinkStatus, 5000);
+  setInterval(checkLinkStatus, 15000);
+})();

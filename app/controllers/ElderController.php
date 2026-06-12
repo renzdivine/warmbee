@@ -71,9 +71,9 @@ class ElderController {
         }
         $taken = 0; $missed = 0; $pending = 0;
         $logMap = [];
-        foreach ($todayLogs as $l) { $logMap[$l['medicine_id']] = $l; }
+        foreach ($todayLogs as $l) { $logMap[$l['ms_id']] = $l; }
         foreach ($todayMedicines as $m) {
-            $log = $logMap[$m['id']] ?? null;
+            $log = $logMap[$m['ms_id']] ?? null;
             $status = $log ? $log['status'] : 'pending';
             if ($status === 'taken') $taken++;
             elseif ($status === 'missed') $missed++;
@@ -90,6 +90,7 @@ class ElderController {
             'home_messages' => $homeMessages,
             'low_stock'     => $this->medicines->getLowStock($this->userId),
             'upcoming_appointments' => $this->appointments->getUpcoming($this->userId),
+            'unconfirmed_appts' => $this->appointments->getRecentUnconfirmed($this->userId),
             'tab'           => 'home',
         ];
         $this->render('elder/home', $data);
@@ -137,13 +138,16 @@ class ElderController {
                 if ($dlId === 0) { $dlId = $this->doseLogs->create($this->userId, $msId, date('Y-m-d')); }
             }
             if ($dlId) {
-                $stmt = Database::getInstance()->prepare('SELECT dl_Status FROM tbl_doselog WHERE dl_id = ?');
-                $stmt->execute([$dlId]);
-                $status = $stmt->fetchColumn();
+                $db = Database::getInstance();
+                // Verify this dose belongs to the current user
+                $ownerCheck = $db->prepare('SELECT dl_Status FROM tbl_doselog WHERE dl_id = ? AND user_id = ?');
+                $ownerCheck->execute([$dlId, $this->userId]);
+                $status = $ownerCheck->fetchColumn();
+                if ($status === false) { $status = 'taken'; } // Not found or not owned — treat as already taken
                 $firstDose = false;
                 if ($status !== 'taken') {
                     $this->doseLogs->markTaken($dlId);
-                    $medRow = Database::getInstance()->prepare(
+                    $medRow = $db->prepare(
                         'SELECT m.mdn_id, m.mdn_StockCount
                          FROM tbl_doselog dl
                          JOIN tbl_medicationschedule ms ON dl.ms_id = ms.ms_id
@@ -276,6 +280,68 @@ class ElderController {
         }
 
         $this->alerts->createSos($this->userId, $latVal, $lonVal);
+
+        // Send SOS email to all linked caregivers (runs immediately on SOS creation)
+        try {
+            $linkedManagers = $this->managers->getLinkedManagers($this->userId);
+            if (!empty($linkedManagers)) {
+                require_once __DIR__ . '/../../config/mail.php';
+                $elderName = trim(($this->elder['first_name'] ?? '') . ' ' . ($this->elder['last_name'] ?? ''));
+                $gpsText = ($latVal && $lonVal) ? "GPS: {$latVal}, {$lonVal}" : 'GPS location being acquired...';
+                $mapLink = ($latVal && $lonVal) ? "https://maps.google.com/?q={$latVal},{$lonVal}" : '';
+                $time = date('g:i A, M j');
+                foreach ($linkedManagers as $mgr) {
+                    $mgrEmail = $mgr['cm_Email'] ?? '';
+                    if (!$mgrEmail || !filter_var($mgrEmail, FILTER_VALIDATE_EMAIL)) continue;
+                    $subject = 'EMERGENCY SOS — ' . $elderName . ' needs help!';
+                    $body = '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>'
+                        . '<body style="margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:#F0F4F8;">'
+                        . '<table width="100%" cellpadding="0" cellspacing="0" style="background:#F0F4F8;padding:40px 20px;">'
+                        . '<tr><td align="center">'
+                        . '<table width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#ffffff;border-radius:20px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.08);">'
+                        // Header — red gradient
+                        . '<tr><td style="background:linear-gradient(135deg,#EF4444 0%,#B91C1C 100%);padding:36px 32px;text-align:center;">'
+                        . '<div style="font-size:28px;font-weight:900;color:#ffffff;letter-spacing:-0.5px;">⚠️ EMERGENCY SOS</div>'
+                        . '<div style="font-size:13px;color:rgba(255,255,255,0.8);margin-top:8px;font-weight:600;">' . htmlspecialchars($elderName) . ' triggered an SOS alert</div>'
+                        . '</td></tr>'
+                        // Body
+                        . '<tr><td style="padding:32px;">'
+                        // Alert icon
+                        . '<div style="text-align:center;margin-bottom:24px;">'
+                        . '<div style="width:64px;height:64px;border-radius:50%;background:#FEF2F2;border:2px solid #FECACA;display:inline-block;line-height:64px;text-align:center;">'
+                        . '<img src="https://img.icons8.com/ios-filled/50/DC2626/alarm.png" width="28" height="28" alt="" style="vertical-align:middle;">'
+                        . '</div>'
+                        . '</div>'
+                        // Info rows
+                        . '<div style="background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:14px;padding:20px;margin-bottom:24px;">'
+                        . '<div style="display:flex;margin-bottom:12px;"><span style="font-size:13px;font-weight:700;color:#64748B;min-width:80px;">Time</span><span style="font-size:14px;font-weight:700;color:#1E293B;">' . $time . '</span></div>'
+                        . '<div style="height:1px;background:#E2E8F0;margin:0 0 12px;"></div>'
+                        . '<div style="display:flex;"><span style="font-size:13px;font-weight:700;color:#64748B;min-width:80px;">Location</span><span style="font-size:14px;font-weight:700;color:#1E293B;">' . $gpsText . '</span></div>'
+                        . '</div>'
+                        // Map button
+                        . ($mapLink ? '<div style="text-align:center;margin-bottom:24px;"><table cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;width:280px;"><tr><td align="center" bgcolor="#EF4444" style="background:#EF4444;border-radius:14px;padding:0;"><a href="' . $mapLink . '" style="display:block;padding:16px 0;width:280px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif;font-size:15px;font-weight:800;color:#ffffff;text-decoration:none;border-radius:14px;text-align:center;"><img src="https://warmbee.bsit2a.com/assets/images/location.png" width="16" height="16" alt="" style="vertical-align:middle;margin-right:6px;">View Location on Map</a></td></tr></table></div>' : '')
+                        // Warning
+                        . '<div style="background:#FEF2F2;border:1.5px solid #FECACA;border-radius:12px;padding:14px 18px;margin-bottom:16px;">'
+                        . '<p style="margin:0;font-size:13px;color:#991B1B;line-height:1.6;font-weight:600;">Please check on <strong>' . htmlspecialchars($elderName) . '</strong> immediately. If you cannot reach them, consider calling emergency services.</p>'
+                        . '</div>'
+                        // Open app button
+                        . '<div style="text-align:center;"><table cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;width:280px;"><tr><td align="center" bgcolor="#1E293B" style="background:#1E293B;border-radius:14px;padding:0;"><a href="https://warmbee.bsit2a.com" style="display:block;padding:14px 0;width:280px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:14px;text-align:center;">Open WarmBee for Live Updates</a></td></tr></table></div>'
+                        . '</td></tr>'
+                        // Footer
+                        . '<tr><td style="padding:20px 32px 28px;background:#F8FAFC;border-top:1px solid #E2E8F0;text-align:center;">'
+                        . '<p style="margin:0 0 4px;font-size:12px;color:#94A3B8;">This is an automated emergency alert from <strong style="color:#64748B;">WarmBee</strong>.</p>'
+                        . '<p style="margin:0;font-size:12px;color:#CBD5E1;">Do not reply to this email.</p>'
+                        . '</td></tr>'
+                        . '</table>'
+                        . '</td></tr></table>'
+                        . '</body></html>';
+                    smtpSendEmail($mgrEmail, $subject, $body);
+                }
+            }
+        } catch (\Exception $e) {
+            // Don't let email failure block the SOS alert
+        }
+
         $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Emergency SOS sent! Family has been alerted!'];
         if (isset($_POST['ajax'])) {
             header('Content-Type: application/json');
@@ -335,6 +401,10 @@ class ElderController {
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Medicine added!'];
             }
             if ($action === 'edit_med') {
+                $med = $this->medicines->findById((int) $_POST['id']);
+                if (!$med || (int)($med['user_id'] ?? 0) !== $this->userId) {
+                    header('Location: index.php?page=elder&tab=schedules'); exit;
+                }
                 $name   = ucwords(strtolower(trim($_POST['name'] ?? '')));
                 $dosage = trim($_POST['dosage'] ?? '');
                 if (empty($name) || empty($dosage)) {
@@ -357,8 +427,11 @@ class ElderController {
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Medicine updated!'];
             }
             if ($action === 'delete_med') {
-                $this->medicines->delete((int) $_POST['id']);
-                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Medicine removed.'];
+                $med = $this->medicines->findById((int) $_POST['id']);
+                if ($med && (int)($med['user_id'] ?? 0) === $this->userId) {
+                    $this->medicines->delete((int) $_POST['id']);
+                    $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Medicine removed.'];
+                }
             }
             if ($action === 'add_apt') {
                 $docName  = ucwords(strtolower(trim($_POST['doctor_name'] ?? '')));
@@ -371,7 +444,7 @@ class ElderController {
                 }
                 $this->appointments->create([
                     'user_id'     => $this->userId,
-                    'cm_id'       => 0,
+                    'cm_id'       => null,
                     'doctor_name' => $docName,
                     'location'    => $location,
                     'datetime'    => $datetime,
@@ -380,6 +453,10 @@ class ElderController {
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment saved!'];
             }
             if ($action === 'edit_apt') {
+                $appt = $this->appointments->findById((int) $_POST['id']);
+                if (!$appt || (int)($appt['user_id'] ?? 0) !== $this->userId) {
+                    header('Location: index.php?page=elder&tab=appointments'); exit;
+                }
                 $docName  = ucwords(strtolower(trim($_POST['doctor_name'] ?? '')));
                 $location = trim($_POST['location'] ?? '');
                 $datetime = trim($_POST['datetime'] ?? '');
@@ -397,8 +474,11 @@ class ElderController {
                 $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment updated!'];
             }
             if ($action === 'delete_apt') {
-                $this->appointments->delete((int) $_POST['id']);
-                $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment removed.'];
+                $appt = $this->appointments->findById((int) $_POST['id']);
+                if ($appt && (int)($appt['user_id'] ?? 0) === $this->userId) {
+                    $this->appointments->delete((int) $_POST['id']);
+                    $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment removed.'];
+                }
             }
             if ($action === 'add_msg') {
                 $body = trim($_POST['body'] ?? '');
@@ -435,14 +515,58 @@ class ElderController {
             'medicines'    => $this->normalizeMedicines($rawMeds),
             'appointments' => $appointments,
             'messages'     => $messages,
-            'flash'        => $_SESSION['flash'] ?? null,
             'tab'          => 'schedules',
         ];
-        unset($_SESSION['flash']);
-        extract($data);
-        require BASE_PATH . '/app/views/elder/schedules.php';
+        $this->render('elder/schedules', $data);
     }
     public function appointments(): void {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $action = $_POST['_action'] ?? '';
+            if ($action === 'add_apt') {
+                $docName  = ucwords(strtolower(trim($_POST['doctor_name'] ?? '')));
+                $location = trim($_POST['location'] ?? '');
+                $datetime = trim($_POST['datetime'] ?? '');
+                if (empty($docName) || empty($location) || empty($datetime)) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Doctor name, location, and date/time are required.'];
+                } else {
+                    $this->appointments->create([
+                        'user_id'     => $this->userId,
+                        'cm_id'       => null,
+                        'doctor_name' => $docName,
+                        'location'    => $location,
+                        'datetime'    => $datetime,
+                        'notes'       => trim($_POST['notes'] ?? ''),
+                    ]);
+                    $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment saved!'];
+                }
+            }
+            if ($action === 'edit_apt') {
+                $appt = $this->appointments->findById((int) $_POST['id']);
+                if ($appt && (int)($appt['user_id'] ?? 0) === $this->userId) {
+                    $docName  = ucwords(strtolower(trim($_POST['doctor_name'] ?? '')));
+                    $location = trim($_POST['location'] ?? '');
+                    $datetime = trim($_POST['datetime'] ?? '');
+                    if (!empty($docName) && !empty($location) && !empty($datetime)) {
+                        $this->appointments->update((int) $_POST['id'], [
+                            'doctor_name' => $docName,
+                            'location'    => $location,
+                            'datetime'    => $datetime,
+                            'notes'       => trim($_POST['notes'] ?? ''),
+                        ]);
+                        $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment updated!'];
+                    }
+                }
+            }
+            if ($action === 'delete_apt') {
+                $appt = $this->appointments->findById((int) $_POST['id']);
+                if ($appt && (int)($appt['user_id'] ?? 0) === $this->userId) {
+                    $this->appointments->delete((int) $_POST['id']);
+                    $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Appointment removed.'];
+                }
+            }
+            header('Location: index.php?page=elder&tab=appointments');
+            exit;
+        }
         $data = [
             'elder'    => $this->elder,
             'upcoming' => $this->appointments->getUpcoming($this->userId),
@@ -558,6 +682,7 @@ class ElderController {
                 }
             } elseif ($action === 'update_info') {
                 $firstName    = ucwords(strtolower(trim($_POST['first_name'] ?? '')));
+                $middleName   = ucwords(strtolower(trim($_POST['middle_name'] ?? '')));
                 $lastName     = ucwords(strtolower(trim($_POST['last_name']  ?? '')));
                 $phone        = trim($_POST['phone']          ?? '');
                 $bloodType    = trim($_POST['blood_type']     ?? '');
@@ -577,6 +702,7 @@ class ElderController {
                 }
                 $this->users->update($this->userId, [
                     'first_name'    => $firstName,
+                    'middle_name'   => $middleName,
                     'last_name'     => $lastName,
                     'phone'         => $phone,
                     'blood_type'    => $bloodType,
@@ -607,19 +733,27 @@ class ElderController {
                 $current = trim($_POST['current_password'] ?? '');
                 $newPw   = trim($_POST['new_password']     ?? '');
                 $confirm = trim($_POST['confirm_password'] ?? '');
-                $hash    = $raw['user_PIN'] ?? '';
+                $hash    = $raw['user_Password'] ?? '';
                 if (!password_verify($current, $hash)) {
-                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Current password is incorrect.'];
-                } elseif (strlen($newPw) < 4) {
-                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'New password must be at least 4 characters.'];
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Current PIN is incorrect.'];
+                } elseif (!preg_match('/^\d{4}$/', $newPw)) {
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'New PIN must be exactly 4 digits.'];
                 } elseif ($newPw !== $confirm) {
-                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'Passwords do not match.'];
+                    $_SESSION['flash'] = ['type' => 'error', 'msg' => 'PINs do not match.'];
                 } else {
                     $this->users->updatePassword($this->userId, password_hash($newPw, PASSWORD_DEFAULT));
-                    $_SESSION['flash'] = ['type' => 'success', 'msg' => 'Password updated successfully.'];
+                    $_SESSION['flash'] = ['type' => 'success', 'msg' => 'PIN updated successfully.'];
                 }
                 $this->redirectTab('settings');
                 return;
+            }
+            if ($action === 'delete_account') {
+                // Delete all linked data and the account (CASCADE handles related records)
+                $db = \Database::getInstance();
+                $db->prepare('DELETE FROM tbl_eldercomanagerlink WHERE user_id = ?')->execute([$this->userId]);
+                $db->prepare('DELETE FROM tbl_user WHERE user_id = ?')->execute([$this->userId]);
+                session_destroy();
+                header('Location: index.php?page=welcome'); exit;
             }
             $this->redirectTab('settings');
             return;
@@ -631,20 +765,27 @@ class ElderController {
         $this->render('elder/settings', $data);
     }
     private function calculateStreak(): int {
+        // Optimized: single query instead of 365 individual queries
+        $stmt = Database::getInstance()->prepare(
+            "SELECT dl_ScheduledDate, MIN(dl_Status) as worst_status
+             FROM tbl_doselog
+             WHERE user_id = ? AND dl_ScheduledDate <= CURDATE()
+             GROUP BY dl_ScheduledDate
+             ORDER BY dl_ScheduledDate DESC
+             LIMIT 60"
+        );
+        $stmt->execute([$this->userId]);
+        $days = $stmt->fetchAll();
         $streak = 0;
-        for ($i = 0; $i <= 365; $i++) {
-            $d    = date('Y-m-d', strtotime("-{$i} days"));
-            $logs = $this->doseLogs->getByUserAndDate($this->userId, $d);
-            if (empty($logs)) break;
-            $missed = array_filter($logs, fn($l) => $l['dl_Status'] === 'missed');
-            if (count($missed) > 0) break;
-            $taken = array_filter($logs, fn($l) => $l['dl_Status'] === 'taken');
-            if (count($taken) > 0) $streak++;
+        foreach ($days as $day) {
+            if ($day['worst_status'] === 'missed') break;
+            if ($day['worst_status'] === 'taken') $streak++;
             else break;
         }
         return $streak;
     }
     private function render(string $view, array $data = []): void {
+        $data['self_managed'] = !empty($_SESSION['self_managed']);
         extract($data);
         $flash             = $_SESSION['flash'] ?? null;
         $_SESSION['flash'] = null;

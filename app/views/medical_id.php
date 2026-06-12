@@ -2,347 +2,249 @@
 $firstName    = htmlspecialchars($elder['user_FirstName'] ?? '');
 $lastName     = htmlspecialchars($elder['user_LastName']  ?? '');
 $fullName     = trim($firstName . ' ' . $lastName) ?: 'Unknown';
-$blood        = htmlspecialchars($elder['user_BloodType'] ?? '—');
-$allergies    = htmlspecialchars($elder['user_Allergies'] ?? 'None on record');
-$phone        = htmlspecialchars($elder['user_PhoneNumber'] ?? '—');
+$blood        = htmlspecialchars($elder['user_BloodType'] ?? '');
+$allergies    = htmlspecialchars($elder['user_Allergies'] ?? '');
+$phone        = htmlspecialchars($elder['user_PhoneNumber'] ?? '');
 $photo        = $elder['user_PhotoURL'] ?? '';
 $code         = htmlspecialchars($elder['user_PairingCode'] ?? '');
 $allergyList  = array_filter(array_map('trim', explode(',', $elder['user_Allergies'] ?? '')));
 $dob          = $elder['user_DateOfBirth'] ?? null;
 $medNotes     = htmlspecialchars($elder['user_MedicalNotes'] ?? '');
 $age          = $dob ? (int)date_diff(date_create($dob), date_create('today'))->y : null;
+$caregivers   = $linkedCaregivers ?? [];
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title><?= $elder ? "Medical ID · {$fullName}" : 'Not Found' ?> – WarmBee</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/png" href="assets/images/logo/final_logo_round.png">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --red: #EF4444; --red-d: #B91C1C; --red-l: #FEE2E2;
-      --amber: #F59E0B; --amber-l: #FEF3C7;
-      --green: #22C55E; --green-l: #DCFCE7;
-      --brand: #2DD4BF; --brand-l: #CCFBF1;
-      --ink: #1A1208; --muted: #78716C;
-      --rule: #E7E5E4; --surface: #fff; --canvas: #FAFAF9;
-    }
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background: #0f0a0a;
-      color: var(--ink);
-      min-height: 100vh;
-      padding-bottom: 48px;
-    }
-
-    
-    .hero {
-      background: linear-gradient(145deg, #7f1d1d 0%, #991b1b 40%, #EF4444 100%);
-      padding: 28px 20px 56px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-    }
-    .hero::before {
-      content: '';
-      position: absolute; inset: 0;
-      background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.12) 0%, transparent 65%);
-    }
-    .hero-pulse {
-      width: 88px; height: 88px; border-radius: 50%;
-      background: rgba(255,255,255,0.15);
-      border: 2.5px solid rgba(255,255,255,0.4);
-      display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 16px;
-      animation: pulse 1.8s ease-in-out infinite;
-      position: relative; z-index: 1;
-    }
-    @keyframes pulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0.4); }
-      50%       { box-shadow: 0 0 0 16px rgba(255,255,255,0); }
-    }
-    .hero-badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(255,255,255,0.18); border: 1.5px solid rgba(255,255,255,0.3);
-      border-radius: 999px; padding: 4px 14px;
-      font-size: 0.68rem; font-weight: 800; color: #fff; letter-spacing: 1.8px;
-      text-transform: uppercase; margin-bottom: 10px; position: relative; z-index: 1;
-    }
-    .hero-title { font-size: 1.7rem; font-weight: 900; color: #fff; letter-spacing: -0.5px; position: relative; z-index: 1; }
-    .hero-sub   { font-size: 0.82rem; color: rgba(255,255,255,0.7); font-weight: 600; margin-top: 4px; position: relative; z-index: 1; }
-
-    
-    .call-911 {
-      display: flex; align-items: center; justify-content: center; gap: 10px;
-      background: #fff; color: var(--red-d);
-      border-radius: 16px; padding: 16px 24px;
-      text-decoration: none; font-size: 1.1rem; font-weight: 900;
-      margin: -28px 16px 0; position: relative; z-index: 10;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.35);
-      transition: transform 0.15s, box-shadow 0.15s;
-    }
-    .call-911:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
-    .call-911-icon {
-      width: 40px; height: 40px; border-radius: 10px;
-      background: var(--red-l); display: flex; align-items: center; justify-content: center;
-    }
-
-    
-    .wrap { padding: 16px; margin-top: 16px; display: flex; flex-direction: column; gap: 14px; }
-    .card {
-      background: var(--surface); border-radius: 20px;
-      border: 1.5px solid var(--rule);
-      box-shadow: 0 2px 16px rgba(0,0,0,0.07);
-      overflow: hidden;
-    }
-    .card-title {
-      font-size: 0.68rem; font-weight: 800; text-transform: uppercase;
-      letter-spacing: 1.2px; color: var(--muted);
-      padding: 14px 18px 10px; border-bottom: 1.5px solid var(--rule);
-      display: flex; align-items: center; gap: 8px;
-    }
-
-    
-    .person-row {
-      display: flex; align-items: center; gap: 16px; padding: 18px;
-    }
-    .avatar {
-      width: 76px; height: 76px; border-radius: 50%; object-fit: cover;
-      border: 3px solid var(--red); flex-shrink: 0;
-    }
-    .avatar-ph {
-      width: 76px; height: 76px; border-radius: 50%; flex-shrink: 0;
-      background: var(--red-l); border: 3px solid var(--red);
-      display: flex; align-items: center; justify-content: center;
-    }
-    .person-name { font-size: 1.35rem; font-weight: 900; color: var(--ink); line-height: 1.2; }
-    .person-phone {
-      display: inline-flex; align-items: center; gap: 6px;
-      margin-top: 6px; background: var(--green-l); border-radius: 999px;
-      padding: 4px 12px; font-size: 0.82rem; font-weight: 700; color: #166534;
-      text-decoration: none;
-    }
-    .person-code { font-size: 0.7rem; color: var(--muted); font-family: 'DM Mono', monospace; margin-top: 6px; }
-
-    
-    .blood-row { display: flex; align-items: center; gap: 18px; padding: 18px; }
-    .blood-badge {
-      width: 84px; height: 84px; border-radius: 20px;
-      background: linear-gradient(135deg, var(--red-d), var(--red));
-      display: flex; align-items: center; justify-content: center;
-      font-size: 2.2rem; font-weight: 900; color: #fff;
-      box-shadow: 0 8px 24px rgba(239,68,68,0.4); flex-shrink: 0;
-    }
-    .blood-label { font-size: 0.7rem; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
-    .blood-value { font-size: 2rem; font-weight: 900; color: var(--ink); line-height: 1.1; margin-top: 2px; }
-
-    
-    .allergy-wrap { padding: 10px 18px 18px; display: flex; flex-wrap: wrap; gap: 8px; }
-    .allergy-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: var(--amber-l); border: 1.5px solid var(--amber);
-      border-radius: 999px; padding: 6px 14px;
-      font-size: 0.84rem; font-weight: 700; color: #92400E;
-    }
-
-    
-    .ec-row {
-      display: flex; align-items: center; gap: 14px;
-      padding: 14px 18px; border-bottom: 1.5px solid var(--rule);
-    }
-    .ec-row:last-child { border-bottom: none; }
-    .ec-icon {
-      width: 42px; height: 42px; border-radius: 12px;
-      background: var(--red-l); display: flex; align-items: center;
-      justify-content: center; flex-shrink: 0;
-    }
-    .ec-name { font-size: 0.95rem; font-weight: 800; color: var(--ink); }
-    .ec-rel  { font-size: 0.78rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
-    .ec-call {
-      margin-left: auto;
-      display: flex; align-items: center; gap: 6px;
-      background: var(--green); color: #fff;
-      border-radius: 12px; padding: 10px 16px;
-      text-decoration: none; font-size: 0.85rem; font-weight: 800;
-      transition: opacity 0.15s; flex-shrink: 0;
-    }
-    .ec-call:hover { opacity: 0.85; }
-
-    
-    .footer {
-      text-align: center; padding: 20px 20px 0;
-      font-size: 0.75rem; color: #a8a29e; font-weight: 600; line-height: 1.8;
-    }
-    .footer strong { color: #fff; }
-    .footer .warn { color: #fca5a5; font-weight: 700; }
-
-    
-    .nf-wrap { max-width: 380px; margin: 60px auto 0; text-align: center; padding: 0 24px; }
-    .nf-icon {
-      width: 80px; height: 80px; border-radius: 50%; background: var(--red-l);
-      display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;
-    }
-    .nf-title { font-size: 1.4rem; font-weight: 900; color: #fff; margin-bottom: 8px; }
-    .nf-sub   { font-size: 0.9rem; color: #a8a29e; font-weight: 600; line-height: 1.7; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
 </head>
 <body>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+</style>
+<style>
+body{font-family:'Inter',sans-serif;background:#F1F5F9;color:#1E293B;min-height:100vh;-webkit-font-smoothing:antialiased}
+
+/* Back button */
+.back-float{position:fixed;top:16px;left:16px;z-index:100;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(0,0,0,0.08);border-radius:100px;padding:10px 18px 10px 14px;font-size:0.8rem;font-weight:700;color:#334155;text-decoration:none;box-shadow:0 4px 20px rgba(0,0,0,0.08);transition:all 0.2s}
+.back-float:active{transform:scale(0.95)}
+
+/* Hero header */
+.med-hero{background:linear-gradient(165deg,#1E293B 0%,#334155 50%,#475569 100%);padding:56px 24px 88px;text-align:center;position:relative;overflow:hidden}
+.med-hero::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle at 30% 20%,rgba(239,68,68,0.08) 0%,transparent 50%),radial-gradient(circle at 70% 80%,rgba(59,130,246,0.06) 0%,transparent 50%)}
+.med-hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:40px;background:#F1F5F9;border-radius:40px 40px 0 0}
+.hero-icon{width:64px;height:64px;border-radius:20px;background:rgba(239,68,68,0.15);border:1.5px solid rgba(239,68,68,0.3);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;position:relative;z-index:1}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.25);border-radius:100px;padding:5px 14px;font-size:0.6rem;font-weight:800;color:#FCA5A5;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:14px;position:relative;z-index:1}
+.hero-h1{font-size:1.5rem;font-weight:900;color:#fff;letter-spacing:-0.5px;position:relative;z-index:1;line-height:1.3}
+.hero-sub{font-size:0.75rem;color:rgba(255,255,255,0.5);font-weight:500;margin-top:8px;position:relative;z-index:1}
+
+/* 911 button */
+.sos-btn{display:flex;align-items:center;gap:14px;background:#fff;border:1.5px solid #FEE2E2;border-radius:20px;padding:18px 24px;margin:-44px 20px 24px;position:relative;z-index:10;text-decoration:none;box-shadow:0 10px 40px rgba(239,68,68,0.12),0 2px 8px rgba(0,0,0,0.04);transition:all 0.2s;max-width:480px;margin-left:auto;margin-right:auto}
+.sos-btn:active{transform:scale(0.98);box-shadow:0 4px 20px rgba(239,68,68,0.15)}
+.sos-icon{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,#EF4444,#DC2626);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(239,68,68,0.3)}
+.sos-text{font-size:1rem;font-weight:800;color:#991B1B}
+.sos-sub{font-size:0.72rem;color:#94A3B8;font-weight:500;margin-top:2px}
+</style>
+<style>
+/* Content area */
+.med-content{max-width:480px;margin:0 auto;padding:8px 16px 60px}
+
+/* Patient card - hero style */
+.patient-card{background:#fff;border-radius:24px;padding:28px 24px;text-align:center;border:1px solid #E2E8F0;box-shadow:0 4px 24px rgba(0,0,0,0.04);margin-bottom:16px;position:relative;overflow:hidden}
+.patient-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#EF4444,#F97316,#EAB308)}
+.patient-avatar{width:88px;height:88px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,0.12);margin:0 auto 16px;display:block}
+.patient-avatar-ph{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,#FEE2E2,#FECACA);border:4px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,0.12);margin:0 auto 16px;display:flex;align-items:center;justify-content:center}
+.patient-name{font-size:1.4rem;font-weight:900;color:#0F172A;letter-spacing:-0.5px;margin-bottom:4px}
+.patient-id{font-family:'DM Mono',monospace;font-size:0.72rem;color:#94A3B8;font-weight:500;margin-bottom:14px}
+.patient-phone-btn{display:inline-flex;align-items:center;gap:8px;background:#F0FDF4;border:1.5px solid #BBF7D0;border-radius:12px;padding:10px 20px;font-size:0.85rem;font-weight:700;color:#166534;text-decoration:none;transition:all 0.15s}
+.patient-phone-btn:active{background:#DCFCE7;transform:scale(0.97)}
+
+/* Info cards */
+.info-card{background:#fff;border-radius:20px;border:1px solid #E2E8F0;box-shadow:0 2px 12px rgba(0,0,0,0.03);margin-bottom:16px;overflow:hidden}
+.info-header{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid #F1F5F9}
+.info-header-icon{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.info-header-text{font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:#64748B}
+
+/* Blood type */
+.blood-section{display:flex;align-items:center;gap:20px;padding:20px}
+.blood-circle{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#DC2626,#EF4444);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 8px 24px rgba(239,68,68,0.25)}
+.blood-circle span{font-size:1.5rem;font-weight:900;color:#fff}
+.blood-details h3{font-size:0.68rem;font-weight:700;color:#94A3B8;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.blood-details p{font-size:1.8rem;font-weight:900;color:#0F172A;line-height:1}
+
+/* Allergies */
+.allergy-section{padding:16px 20px}
+.allergy-chips{display:flex;flex-wrap:wrap;gap:8px}
+.allergy-chip{display:inline-flex;align-items:center;gap:6px;background:#FFFBEB;border:1.5px solid #FDE68A;border-radius:10px;padding:8px 14px;font-size:0.8rem;font-weight:700;color:#92400E}
+.allergy-none{font-size:0.85rem;color:#94A3B8;font-weight:500;font-style:italic}
+
+/* Caregiver rows */
+.cg-row{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid #F8FAFC;transition:background 0.15s}
+.cg-row:last-child{border-bottom:none}
+.cg-avatar{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#DBEAFE,#BFDBFE);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cg-info{flex:1;min-width:0}
+.cg-name{font-size:0.9rem;font-weight:700;color:#1E293B}
+.cg-role{font-size:0.7rem;color:#94A3B8;font-weight:600;margin-top:2px}
+.cg-call{display:flex;align-items:center;gap:6px;background:#22C55E;color:#fff;border-radius:12px;padding:10px 18px;text-decoration:none;font-size:0.8rem;font-weight:700;flex-shrink:0;transition:all 0.15s}
+.cg-call:active{transform:scale(0.95);background:#16A34A}
+
+/* Footer */
+.med-footer{text-align:center;padding:8px 20px 32px;max-width:480px;margin:0 auto}
+.med-footer p{font-size:0.7rem;color:#94A3B8;font-weight:500;line-height:1.8}
+.med-footer strong{color:#475569}
+.med-footer .warn{display:inline-flex;align-items:center;gap:4px;color:#EF4444;font-weight:700;margin-top:6px}
+
+/* Not found */
+.nf-page{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;padding:40px 24px;text-align:center}
+.nf-icon{width:80px;height:80px;border-radius:50%;background:#FEE2E2;display:flex;align-items:center;justify-content:center;margin-bottom:24px}
+.nf-h{font-size:1.3rem;font-weight:900;color:#1E293B;margin-bottom:8px}
+.nf-p{font-size:0.88rem;color:#64748B;font-weight:500;line-height:1.7;max-width:300px}
+
+/* Mobile */
+@media(max-width:400px){
+  .med-hero{padding:48px 16px 72px}
+  .hero-h1{font-size:1.3rem}
+  .sos-btn{margin:-40px 12px 20px;padding:16px 18px;gap:12px}
+  .sos-icon{width:44px;height:44px;border-radius:12px}
+  .sos-text{font-size:0.9rem}
+  .patient-card{padding:24px 18px}
+  .patient-name{font-size:1.2rem}
+  .patient-avatar,.patient-avatar-ph{width:76px;height:76px}
+  .blood-section{flex-direction:column;text-align:center;gap:14px}
+  .blood-circle{width:68px;height:68px}
+  .blood-circle span{font-size:1.3rem}
+  .blood-details p{font-size:1.5rem}
+  .cg-row{flex-wrap:wrap;gap:10px}
+  .cg-call{width:100%;justify-content:center;margin-top:4px}
+  .back-float{top:12px;left:12px;padding:8px 14px 8px 10px;font-size:0.75rem}
+}
+</style>
+
+<!-- Back Button -->
+<a href="javascript:void(0)" onclick="goBack()" class="back-float">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+  Back
+</a>
 
 <?php if (!$elder): ?>
 
-<div class="hero">
-  <div class="hero-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" style="margin-right:4px;vertical-align:-1px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>WarmBee Medical ID</div>
-  <div class="hero-title">Profile Not Found</div>
+<div class="med-hero">
+  <div class="hero-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+  <div class="hero-tag">Medical ID</div>
+  <div class="hero-h1">Profile Not Found</div>
   <div class="hero-sub">Invalid or unregistered QR code</div>
 </div>
-<div class="nf-wrap">
-  <div class="nf-icon">
-    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+<div class="nf-page">
+  <div class="nf-icon"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+  <div class="nf-h">Medical ID Not Found</div>
+  <div class="nf-p">
+    The QR code does not match any registered patient.
+    <?php if ($code): ?><br><br>Code: <strong><?= $code ?></strong><?php endif; ?>
   </div>
-  <div class="nf-title">Medical ID Not Found</div>
-  <div class="nf-sub">
-    The QR code does not match any registered elder in WarmBee.
-    <?php if ($code): ?><br><br>Code scanned: <strong style="color:#fff"><?= $code ?></strong><?php endif; ?>
-    <br><br>Please call emergency services directly.
-  </div>
-  <a href="tel:911" style="display:inline-flex;align-items:center;gap:8px;margin-top:24px;background:var(--red);color:#fff;border-radius:14px;padding:14px 28px;font-weight:900;font-size:1rem;text-decoration:none;">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="margin-right:2px;vertical-align:-2px;"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 014.69 12 19.79 19.79 0 011.61 3.18 2 2 0 013.6 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L7.91 8.6a16 16 0 006 6l.96-.96a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg> Call 911
+  <a href="tel:911" style="display:inline-flex;align-items:center;gap:8px;margin-top:28px;background:#EF4444;color:#fff;border-radius:14px;padding:14px 28px;font-weight:800;font-size:0.95rem;text-decoration:none;box-shadow:0 4px 16px rgba(239,68,68,0.3);">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 014.69 12 19.79 19.79 0 011.61 3.18 2 2 0 013.6 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L7.91 8.6a16 16 0 006 6l.96-.96a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+    Call 911
   </a>
 </div>
 
 <?php else: ?>
 
-<!-- HERO -->
-<div class="hero">
-  <div class="hero-pulse">
-    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-    </svg>
+<!-- Hero -->
+<div class="med-hero">
+  <div class="hero-icon">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
   </div>
-  <div class="hero-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" style="margin-right:4px;vertical-align:-1px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>WarmBee Medical ID</div>
-  <div class="hero-title">First Responder Profile</div>
-  <div class="hero-sub">Scan provided by WarmBee · Emergency use only</div>
+  <div class="hero-tag">Emergency Medical ID</div>
+  <div class="hero-h1">First Responder Profile</div>
+  <div class="hero-sub">Provided by WarmBee · For emergency use only</div>
 </div>
 
-<!-- 911 CTA -->
-<a href="tel:911" class="call-911">
-  <div class="call-911-icon">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round">
-      <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 014.69 12 19.79 19.79 0 011.61 3.18 2 2 0 013.6 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L7.91 8.6a16 16 0 006 6l.96-.96a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>
-    </svg>
+<!-- 911 -->
+<a href="tel:911" class="sos-btn">
+  <div class="sos-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 014.69 12 19.79 19.79 0 011.61 3.18 2 2 0 013.6 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L7.91 8.6a16 16 0 006 6l.96-.96a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg></div>
+  <div>
+    <div class="sos-text">Call Emergency Services</div>
+    <div class="sos-sub">Tap to dial 911 immediately</div>
   </div>
-  <span>Call Emergency Services (911)</span>
 </a>
 
-<div class="wrap">
+<div class="med-content">
 
-  <!-- Person Card -->
-  <div class="card">
-    <div class="card-title">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      Patient
-    </div>
-    <div class="person-row">
-      <?php if (!empty($photo)): ?>
-        <img src="<?= htmlspecialchars($photo) ?>" class="avatar" alt="<?= $fullName ?>">
-      <?php else: ?>
-        <div class="avatar-ph">
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        </div>
-      <?php endif; ?>
-      <div>
-        <div class="person-name"><?= $fullName ?></div>
-        <?php if ($phone !== '—'): ?>
-          <a href="tel:<?= htmlspecialchars($elder['user_PhoneNumber'] ?? '') ?>" class="person-phone">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 014.69 12 19.79 19.79 0 011.61 3.18 2 2 0 013.6 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L7.91 8.6a16 16 0 006 6l.96-.96a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
-            <?= $phone ?>
-          </a>
-        <?php endif; ?>
-        <div class="person-code"><?= $code ?></div>
-      </div>
-    </div>
+  <!-- Patient Card -->
+  <div class="patient-card">
+    <?php if (!empty($photo)): ?>
+      <img src="<?= htmlspecialchars($photo) ?>" class="patient-avatar" alt="<?= $fullName ?>">
+    <?php else: ?>
+      <div class="patient-avatar-ph"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="1.8" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+    <?php endif; ?>
+    <div class="patient-name"><?= $fullName ?></div>
+    <div class="patient-id"><?= $code ?><?= $age !== null ? " · {$age} yrs old" : '' ?></div>
+    <?php if (!empty($phone)): ?>
+      <a href="tel:<?= htmlspecialchars($elder['user_PhoneNumber'] ?? '') ?>" class="patient-phone-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 014.69 12 19.79 19.79 0 011.61 3.18 2 2 0 013.6 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L7.91 8.6a16 16 0 006 6l.96-.96a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+        <?= $phone ?>
+      </a>
+    <?php endif; ?>
   </div>
 
   <!-- Blood Type & Allergies -->
-  <div class="card">
-    <div class="card-title">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z"/></svg>
-      Critical Medical Info
+  <div class="info-card">
+    <div class="info-header">
+      <div class="info-header-icon" style="background:#FEE2E2;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></div>
+      <span class="info-header-text">Critical Medical Info</span>
     </div>
-    <div class="blood-row">
-      <div class="blood-badge"><?= $blood !== '—' ? $blood : '?' ?></div>
-      <div>
-        <div class="blood-label">Blood Type</div>
-        <div class="blood-value"><?= $blood ?></div>
-        <?php if ($blood === '—'): ?>
-          <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;font-weight:600;">Not recorded</div>
-        <?php endif; ?>
+    <div class="blood-section">
+      <div class="blood-circle"><span><?= !empty($blood) ? $blood : '?' ?></span></div>
+      <div class="blood-details">
+        <h3>Blood Type</h3>
+        <p><?= !empty($blood) ? $blood : 'Not recorded' ?></p>
       </div>
     </div>
-    <div style="padding:0 18px 6px;">
-      <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="vertical-align:-1px;"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Known Allergies</div>
-      <div class="allergy-wrap" style="padding:0 0 12px;">
+    <div style="height:1px;background:#F1F5F9;margin:0 20px;"></div>
+    <div class="allergy-section">
+      <div class="info-header-text" style="margin-bottom:10px;display:flex;align-items:center;gap:6px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Allergies
+      </div>
+      <div class="allergy-chips">
         <?php if (!empty($allergyList)): foreach ($allergyList as $a): ?>
-          <span class="allergy-pill">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span class="allergy-chip">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             <?= htmlspecialchars($a) ?>
           </span>
         <?php endforeach; else: ?>
-          <span style="font-size:0.85rem;color:var(--muted);font-weight:600;">None on record</span>
+          <span class="allergy-none">None on record</span>
         <?php endif; ?>
       </div>
     </div>
   </div>
 
-  <!-- Medical Info (DOB + Notes) -->
-  <?php if ($age !== null || !empty($medNotes)): ?>
-  <div class="card">
-    <div class="card-title">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
-      Medical Information
+  <!-- Connected Caregivers -->
+  <div class="info-card">
+    <div class="info-header">
+      <div class="info-header-icon" style="background:#DBEAFE;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2.5" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+      <span class="info-header-text">Connected Caregivers</span>
     </div>
-    <div style="padding:14px 18px;">
-      <?php if ($age !== null): ?>
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:<?= !empty($medNotes) ? '12px' : '0' ?>;">
-        <div style="font-size:0.75rem;font-weight:700;color:var(--muted);min-width:80px;">Age</div>
-        <div style="font-size:0.9rem;font-weight:700;color:var(--ink);"><?= $age ?> years old (<?= date('M j, Y', strtotime($dob)) ?>)</div>
+    <?php if (empty($caregivers)): ?>
+      <div style="padding:28px 20px;text-align:center;">
+        <div style="font-size:0.85rem;color:#94A3B8;font-weight:500;">No caregivers linked</div>
       </div>
-      <?php endif; ?>
-      <?php if (!empty($medNotes)): ?>
-      <div style="display:flex;align-items:flex-start;gap:10px;">
-        <div style="font-size:0.75rem;font-weight:700;color:var(--muted);min-width:80px;padding-top:2px;">Notes</div>
-        <div style="font-size:0.9rem;font-weight:700;color:var(--ink);line-height:1.5;"><?= nl2br($medNotes) ?></div>
-      </div>
-      <?php endif; ?>
-    </div>
-  </div>
-  <?php endif; ?>
-
-  <!-- Emergency Contacts -->
-  <div class="card">
-    <div class="card-title">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 014.69 12 19.79 19.79 0 011.61 3.18 2 2 0 013.6 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L7.91 8.6a16 16 0 006 6l.96-.96a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
-      Emergency Contacts
-    </div>
-    <?php if (empty($emergencyContacts)): ?>
-      <div style="padding:20px;font-size:0.85rem;color:var(--muted);font-weight:600;text-align:center;">
-        No emergency contacts on file.
-      </div>
-    <?php else: foreach ($emergencyContacts as $ec): ?>
-      <div class="ec-row">
-        <div class="ec-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <?php else: foreach ($caregivers as $cg): ?>
+      <div class="cg-row">
+        <div class="cg-avatar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         </div>
-        <div style="flex:1;">
-          <div class="ec-name"><?= htmlspecialchars($ec['ec_ContactName'] ?? '') ?></div>
-          <div class="ec-rel"><?= htmlspecialchars($ec['ec_Relationship'] ?? '') ?></div>
+        <div class="cg-info">
+          <div class="cg-name"><?= htmlspecialchars(trim(($cg['cm_FirstName'] ?? '') . ' ' . ($cg['cm_LastName'] ?? ''))) ?></div>
+          <div class="cg-role">Caregiver</div>
         </div>
-        <?php if (!empty($ec['ec_PhoneNumber'])): ?>
-          <a href="tel:<?= htmlspecialchars($ec['ec_PhoneNumber']) ?>" class="ec-call">
+        <?php if (!empty($cg['cm_PhoneNumber'])): ?>
+          <a href="tel:<?= htmlspecialchars($cg['cm_PhoneNumber']) ?>" class="cg-call">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 014.69 12 19.79 19.79 0 011.61 3.18 2 2 0 013.6 1h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L7.91 8.6a16 16 0 006 6l.96-.96a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
             Call
           </a>
@@ -351,13 +253,41 @@ $age          = $dob ? (int)date_diff(date_create($dob), date_create('today'))->
     <?php endforeach; endif; ?>
   </div>
 
+  <?php if (!empty($medNotes)): ?>
+  <!-- Medical Notes -->
+  <div class="info-card">
+    <div class="info-header">
+      <div class="info-header-icon" style="background:#F0FDF4;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg></div>
+      <span class="info-header-text">Medical Notes</span>
+    </div>
+    <div style="padding:16px 20px;font-size:0.88rem;color:#475569;font-weight:500;line-height:1.7;">
+      <?= nl2br($medNotes) ?>
+    </div>
+  </div>
+  <?php endif; ?>
+
 </div>
 
-<div class="footer">
-  Powered by <strong>WarmBee</strong> — Family Caregiving Platform<br>
-  <span class="warn">In an emergency, always call 911 first.</span>
+<!-- Footer -->
+<div class="med-footer">
+  <p>Powered by <strong>WarmBee</strong> — Smart Medication Management</p>
+  <p class="warn">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    In an emergency, always call 911 first.
+  </p>
 </div>
 
 <?php endif; ?>
+
+<script>
+function goBack() {
+  if (window.history.length > 1) {
+    window.history.back();
+  } else {
+    window.close();
+    setTimeout(function() { window.location.href = 'index.php'; }, 100);
+  }
+}
+</script>
 </body>
 </html>

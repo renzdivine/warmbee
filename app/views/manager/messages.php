@@ -1,7 +1,7 @@
 <?php $pageTitle = 'Messages'; ?>
 <?php require __DIR__ . '/../partials/head.php'; ?>
 <?php require __DIR__ . '/../partials/icons.php'; ?>
-<?php $activeTab = 'messages'; $managerName = htmlspecialchars($manager['name'] ?? $_SESSION['user_name']); $elderName = htmlspecialchars($elder['name'] ?? 'Elder'); ?>
+<?php $activeTab = 'messages'; $managerName = htmlspecialchars($manager['name'] ?? $_SESSION['user_name']); $elderName = $elder ? htmlspecialchars($elder['name'] ?? 'Elder') : 'Elder'; ?>
 <div id="managerApp" style="display:block;">
   <?php include __DIR__ . '/nav.php'; ?>
   <div class="mgr-shell">
@@ -11,6 +11,15 @@
       <?php if (!empty($flash)): ?><div id="serverFlash" data-type="<?= $flash['type'] ?>" data-msg="<?= htmlspecialchars($flash['msg']) ?>"></div><?php endif; ?>
       <div class="page active">
         <div class="page-title-bar"><div class="h2">Messages</div></div>
+        <?php if (!$elder): ?>
+          <div class="card card-p" style="text-align:center;padding:48px;">
+            <svg class="icon icon-xl" style="color:var(--muted);margin-bottom:12px;"><use href="#icon-mail"/></svg>
+            <div class="h3">No messages yet</div>
+            <div class="small text-muted mt-6">
+              <a href="index.php?page=manager&tab=profile" style="color:var(--brand);text-decoration:underline;text-underline-offset:3px;font-weight:700;">Link an elder</a> to send them messages here.
+            </div>
+          </div>
+        <?php else: ?>
         <div class="card card-p" style="margin-bottom:20px;">
           <div class="h3 mb-14" style="display:flex;align-items:center;gap:8px;"><svg class="icon icon-sm" style="color:var(--brand-dd)"><use href="#icon-mail"/></svg> Send a Message</div>
           <form method="POST" action="index.php?page=manager&tab=messages" data-guard>
@@ -72,6 +81,7 @@
             <?php endforeach; endif; ?>
           </div>
         </div>
+        <?php endif; /* end if (!$elder) else */ ?>
       </div>
     </div>
   </div>

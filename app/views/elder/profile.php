@@ -42,8 +42,8 @@
           <input type="hidden" name="_action" value="remove_photo">
         </form>
 
-        <!-- Main 2-column grid -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;">
+        <!-- Main grid -->
+        <div style="display:grid;grid-template-columns:<?= !empty($self_managed) ? '1fr' : '1fr 1fr' ?>;gap:16px;align-items:start;">
 
           <!-- LEFT COLUMN: Personal Info -->
           <div class="card">
@@ -55,6 +55,12 @@
                   <div class="tiny text-muted fw-700" style="min-width:100px;">First Name</div>
                   <div class="small fw-700" style="color:var(--ink);flex:1;"><?= htmlspecialchars($elder['first_name'] ?? '—') ?></div>
                 </div>
+                <?php if (!empty($elder['user_MiddleName'])): ?>
+                <div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule);">
+                  <div class="tiny text-muted fw-700" style="min-width:100px;">Middle Name</div>
+                  <div class="small fw-700" style="color:var(--ink);flex:1;"><?= htmlspecialchars($elder['user_MiddleName']) ?></div>
+                </div>
+                <?php endif; ?>
                 <div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule);">
                   <div class="tiny text-muted fw-700" style="min-width:100px;">Last Name</div>
                   <div class="small fw-700" style="color:var(--ink);flex:1;"><?= htmlspecialchars($elder['last_name'] ?? '—') ?></div>
@@ -86,11 +92,11 @@
               </div>
             </div>
 
+          <?php if (empty($self_managed)): ?>
           <!-- RIGHT COLUMN: Connect Code + Linked Caregiver -->
           <div class="card" style="display:flex;flex-direction:column;">
               <div class="card-header">
                 <span class="card-header-title">Connect Code</span>
-                <a href="index.php?page=medical_id&code=<?= urlencode($elder['pairing_code'] ?? '') ?>" target="_blank" class="btn btn-ghost btn-sm" style="font-size:0.7rem;">Medical ID</a>
               </div>
               <div style="padding:14px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;flex:1;justify-content:center;">
                 <div style="padding:6px;background:var(--surface);border-radius:10px;border:1.5px solid var(--rule);">
@@ -139,7 +145,9 @@
                 <?php endif; ?>
               </div>
             </div>
+          <?php endif; ?>
           </div>
+
 
       </div>
     </div>
@@ -182,6 +190,7 @@
           <div class="form-group"><label class="form-label">First Name <span class="req">*</span></label><input class="form-control" name="first_name" value="<?= htmlspecialchars($elder['first_name'] ?? '') ?>" required></div>
           <div class="form-group"><label class="form-label">Last Name <span class="req">*</span></label><input class="form-control" name="last_name" value="<?= htmlspecialchars($elder['last_name'] ?? '') ?>" required></div>
         </div>
+        <div class="form-group"><label class="form-label">Middle Name <span style="font-weight:500;color:var(--muted);">(Optional)</span></label><input class="form-control" name="middle_name" value="<?= htmlspecialchars($elder['user_MiddleName'] ?? '') ?>" placeholder="e.g., Cruz"></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
           <div class="form-group"><label class="form-label">Phone Number</label><input class="form-control" type="tel" name="phone" value="<?= htmlspecialchars($elder['phone'] ?? '') ?>" placeholder="e.g. 09XX-XXX-XXXX"></div>
           <div class="form-group">

@@ -153,8 +153,9 @@ class DoseLogModel {
             WHERE ms.ms_IsActive = 1
               AND ms.ms_ScheduledTime < TIME(DATE_SUB(NOW(), INTERVAL ? MINUTE))
               AND dl.dl_id IS NULL
+              AND NOT (DATE(m.mdn_DateAdded) = ? AND TIME(m.mdn_DateAdded) > ms.ms_ScheduledTime)
         ");
-        $stmt2->execute([$todayDateStr, $minutesAllowed]);
+        $stmt2->execute([$todayDateStr, $minutesAllowed, $todayDateStr]);
         $missing = $stmt2->fetchAll();
         $todayStr = date('D');
         foreach ($missing as $row) {
@@ -166,7 +167,14 @@ class DoseLogModel {
                 $count++;
             }
         }
-        $lookbackDays = 90;
+        // Backfill: only run once per session to avoid flooding
+        $backfillKey = 'wb_backfill_' . date('Y-m-d');
+        if (!empty($_SESSION[$backfillKey])) {
+            return $count;
+        }
+        $_SESSION[$backfillKey] = true;
+
+        $lookbackDays = 7; // Only look back 7 days, not 90
         $stmtBackfill = $this->db->prepare("
             SELECT ms.ms_id, ms.ms_DaysOfWeek, m.user_id, ms.ms_ScheduledTime,
                    DATE(m.mdn_DateAdded) AS med_added_date
@@ -203,7 +211,26 @@ class DoseLogModel {
                 $schedDays = array_map('trim', explode(',', $sched['ms_DaysOfWeek']));
                 $hasEveryday = in_array('Everyday', $schedDays);
                 $medAddedDate = $sched['med_added_date'] ?? $startDate;
+                $medAddedTime = $sched['ms_ScheduledTime'] ?? '00:00:00';
                 $floorDate = max($startDate, $medAddedDate);
+                // If medicine was added on floorDate after the scheduled time, start from next day
+                if ($floorDate === $medAddedDate && isset($sched['ms_ScheduledTime'])) {
+                    $addedDt = new \DateTime($medAddedDate);
+                    $schedTimeParts = explode(':', $sched['ms_ScheduledTime']);
+                    $schedHour = (int)($schedTimeParts[0] ?? 0);
+                    $schedMin  = (int)($schedTimeParts[1] ?? 0);
+                    // Check if mdn_DateAdded time is after the scheduled time
+                    $rawAdded = $this->db->prepare("SELECT mdn_DateAdded FROM tbl_medication WHERE mdn_id = (SELECT mdn_id FROM tbl_medicationschedule WHERE ms_id = ? LIMIT 1) LIMIT 1");
+                    $rawAdded->execute([$msId]);
+                    $addedRow = $rawAdded->fetch();
+                    if ($addedRow && $addedRow['mdn_DateAdded']) {
+                        $addedTime = new \DateTime($addedRow['mdn_DateAdded']);
+                        $schedDt = new \DateTime($medAddedDate . ' ' . $sched['ms_ScheduledTime']);
+                        if ($addedTime > $schedDt) {
+                            $floorDate = (new \DateTime($medAddedDate))->modify('+1 day')->format('Y-m-d');
+                        }
+                    }
+                }
                 $current = new \DateTime($floorDate);
                 $end     = new \DateTime($yesterday);
 

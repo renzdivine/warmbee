@@ -74,7 +74,7 @@
         <!-- ═══ SECURITY ═══ -->
         <div id="security" class="tiny fw-800 text-muted" style="text-transform:uppercase;letter-spacing:1px;margin:24px 0 8px;">Security</div>
         <div class="card" style="margin-bottom:10px;">
-          <div style="display:flex;align-items:center;gap:13px;padding:14px 18px;cursor:pointer;border-bottom:1px solid var(--rule);transition:background 0.12s;" onclick="<?= ($twofa_enabled && !$setupSecret) ? "showConfirmModal('Turn Off 2FA','This will remove the extra login step. Are you sure?', function(){ document.getElementById(\'disable2faForm\').submit(); })" : "document.getElementById('setup2faForm').submit()" ?>" onmouseenter="this.style.background='var(--canvas-2)'" onmouseleave="this.style.background=''">
+          <div style="display:flex;align-items:center;gap:13px;padding:14px 18px;cursor:pointer;border-bottom:1px solid var(--rule);transition:background 0.12s;" onclick="<?php if ($twofa_enabled && !$setupSecret): ?>showConfirmModal('Turn Off 2FA','This will remove the extra login step. Are you sure?', function(){ document.getElementById('disable2faForm').submit(); })<?php else: ?>document.getElementById('setup2faForm').submit()<?php endif; ?>" onmouseenter="this.style.background='var(--canvas-2)'" onmouseleave="this.style.background=''">
             <div style="width:36px;height:36px;border-radius:10px;background:var(--green-l);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg class="icon icon-sm" style="color:var(--green);"><use href="#icon-shield"/></svg></div>
             <div style="flex:1;"><div class="small fw-800">Two-Factor Authentication</div><div class="tiny text-muted">Add an extra layer with an authenticator app</div></div>
             <span class="badge <?= $twofa_enabled ? 'badge-brand' : 'badge-neutral' ?>" style="font-size:0.65rem;"><?= $twofa_enabled ? 'On' : 'Off' ?></span>
@@ -112,12 +112,13 @@
         <!-- ═══ ACCOUNT ═══ -->
         <div class="tiny fw-800 text-muted" style="text-transform:uppercase;letter-spacing:1px;margin:24px 0 8px;">Account</div>
         <div class="card" style="margin-bottom:10px;">
-          <div style="display:flex;align-items:center;gap:13px;padding:14px 18px;cursor:pointer;transition:background 0.12s;" onclick="showConfirmModal('Delete Account','Your profile, medicines, appointments, and elder links will be permanently deleted. There is no going back.', function(){})" onmouseenter="this.style.background='var(--canvas-2)'" onmouseleave="this.style.background=''">
+          <div style="display:flex;align-items:center;gap:13px;padding:14px 18px;cursor:pointer;transition:background 0.12s;" onclick="showConfirmModal('Delete Account','Your profile, medicines, appointments, and elder links will be permanently deleted. There is no going back.', function(){ document.getElementById('deleteAccountForm').submit(); })" onmouseenter="this.style.background='var(--canvas-2)'" onmouseleave="this.style.background=''">
             <div style="width:36px;height:36px;border-radius:10px;background:var(--red-l);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg class="icon icon-sm" style="color:var(--red);"><use href="#icon-trash"/></svg></div>
             <div style="flex:1;"><div class="small fw-800" style="color:var(--red);">Delete Account</div><div class="tiny text-muted">Permanently remove your account and all data</div></div>
             <svg class="icon icon-sm" style="color:var(--muted-2);"><use href="#icon-chevron-right"/></svg>
           </div>
         </div>
+        <form id="deleteAccountForm" method="POST" action="index.php?page=manager&tab=settings" style="display:none;"><input type="hidden" name="_action" value="delete_account"></form>
 
       </div>
     </div>
@@ -224,23 +225,54 @@ input[type=range]::-webkit-slider-thumb:active{transform:scale(1.15);}
 <?php require __DIR__ . '/../partials/logout_modal.php'; ?>
 <script src="assets/js/app.js?v=<?= APP_VER ?>"></script>
 <script>
+function syncAllSettings(){
+  var fd=new FormData();
+  fd.append('dark',localStorage.getItem('warmbee_dark')||'0');
+  fd.append('contrast',localStorage.getItem('warmbee_contrast')||'0');
+  fd.append('font_scale',localStorage.getItem('warmbee_font_scale')||'3');
+  fd.append('med_sound',localStorage.getItem('warmbee_med_sound')||'medicine_warm_chime');
+  fd.append('med_vol',localStorage.getItem('warmbee_med_vol')||'70');
+  fd.append('sos_sound',localStorage.getItem('warmbee_sos_sound')||'sos_sos');
+  fd.append('sos_vol',localStorage.getItem('warmbee_sos_vol')||'90');
+  fetch('index.php?page=api&action=sync_settings',{method:'POST',body:fd}).catch(function(){});
+}
 var scales=[{label:'Extra Small',title:'12px',sub:'10.5px',root:'11px'},{label:'Small',title:'13px',sub:'11px',root:'12px'},{label:'Medium',title:'14px',sub:'12px',root:'13px'},{label:'Large',title:'16px',sub:'13.5px',root:'14px'},{label:'Extra Large',title:'18.5px',sub:'15px',root:'15px'}];
 var fontSlider=document.getElementById('fontSlider');
 var savedFont=localStorage.getItem('warmbee_font_scale') || '2';
 fontSlider.value=savedFont;
 var si=scales[savedFont-1];document.getElementById('fpTitle').style.fontSize=si.title;document.getElementById('fpSub').style.fontSize=si.sub;document.getElementById('fontPill').textContent=si.label;document.documentElement.style.fontSize=si.root;
-fontSlider.addEventListener('input',function(){var s=scales[this.value-1];document.getElementById('fpTitle').style.fontSize=s.title;document.getElementById('fpSub').style.fontSize=s.sub;document.getElementById('fontPill').textContent=s.label;document.documentElement.style.fontSize=s.root;localStorage.setItem('warmbee_font_scale',this.value);if(typeof repositionNavPills==='function')repositionNavPills();});
+fontSlider.addEventListener('input',function(){var s=scales[this.value-1];document.getElementById('fpTitle').style.fontSize=s.title;document.getElementById('fpSub').style.fontSize=s.sub;document.getElementById('fontPill').textContent=s.label;document.documentElement.style.fontSize=s.root;localStorage.setItem('warmbee_font_scale',this.value);if(typeof repositionNavPills==='function')repositionNavPills();syncAllSettings();});
 var dmToggle=document.getElementById('dmToggle'),dmTrack=document.getElementById('dmTrack'),dmThumb=document.getElementById('dmThumb');
 function updateDm(){if(dmToggle.checked){dmTrack.style.background='var(--brand)';dmThumb.style.transform='translateX(20px)';}else{dmTrack.style.background='var(--rule-2)';dmThumb.style.transform='translateX(0)';}}
 if(localStorage.getItem('warmbee_dark')==='1'){dmToggle.checked=true;document.documentElement.classList.add('dark');}
 updateDm();
-dmToggle.addEventListener('change',function(){document.documentElement.classList.toggle('dark',this.checked);localStorage.setItem('warmbee_dark',this.checked?'1':'0');updateDm();});
+dmToggle.addEventListener('change',function(){document.documentElement.classList.toggle('dark',this.checked);localStorage.setItem('warmbee_dark',this.checked?'1':'0');updateDm();syncAllSettings();});
 var ctToggle=document.getElementById('contrastToggle'),ctTrack=document.getElementById('contrastTrack'),ctThumb=document.getElementById('contrastThumb');
 function updateCt(){if(ctToggle.checked){ctTrack.style.background='var(--brand)';ctThumb.style.transform='translateX(20px)';}else{ctTrack.style.background='var(--rule-2)';ctThumb.style.transform='translateX(0)';}}
 if(localStorage.getItem('warmbee_contrast')==='1'){ctToggle.checked=true;document.documentElement.classList.add('high-contrast');}
 updateCt();
-ctToggle.addEventListener('change',function(){document.documentElement.classList.toggle('high-contrast',this.checked);localStorage.setItem('warmbee_contrast',this.checked?'1':'0');updateCt();});
-document.getElementById('sosVol').addEventListener('input',function(){document.getElementById('sosVolVal').textContent=Math.round(this.value)+'%';localStorage.setItem('warmbee_sos_vol',this.value);});
+ctToggle.addEventListener('change',function(){document.documentElement.classList.toggle('high-contrast',this.checked);localStorage.setItem('warmbee_contrast',this.checked?'1':'0');updateCt();syncAllSettings();});
+document.getElementById('sosVol').addEventListener('input',function(){
+  document.getElementById('sosVolVal').textContent=Math.round(this.value)+'%';
+  localStorage.setItem('warmbee_sos_vol',this.value);
+  // Real-time volume preview: start looping the current SOS sound while dragging
+  var key = localStorage.getItem('warmbee_sos_sound') || 'sos_sos';
+  if (!previewAudio || previewAudio.paused || previewAudio._volKey !== 'sos_'+key) {
+    if (previewAudio) { previewAudio.pause(); previewAudio.currentTime = 0; }
+    previewAudio = new Audio('assets/sounds/' + key + '.wav');
+    previewAudio.loop = true;
+    previewAudio._volKey = 'sos_'+key;
+    previewAudio.play().catch(function(){});
+  }
+  previewAudio.volume = this.value / 100;
+});
+document.getElementById('sosVol').addEventListener('change',function(){
+  // Stop preview after user releases slider
+  if (previewAudio && previewAudio._volKey && previewAudio._volKey.startsWith('sos_')) {
+    setTimeout(function(){ if(previewAudio){previewAudio.pause();previewAudio.currentTime=0;previewAudio=null;} }, 800);
+  }
+  syncAllSettings();
+});
 var savedSosVol=localStorage.getItem('warmbee_sos_vol');if(savedSosVol){document.getElementById('sosVol').value=savedSosVol;document.getElementById('sosVolVal').textContent=Math.round(savedSosVol)+'%';}
 function selectSound(group,el,key){
   var id='sosSoundList';
@@ -248,6 +280,7 @@ function selectSound(group,el,key){
   el.classList.add('sel');
   localStorage.setItem('warmbee_'+group+'_sound',key);
   playSound(key);
+  syncAllSettings();
 }
 var savedSosSnd=localStorage.getItem('warmbee_sos_sound');
 if(savedSosSnd){document.querySelectorAll('#sosSoundList .snd-row').forEach(function(r){r.classList.remove('sel');if(r.getAttribute('onclick')&&r.getAttribute('onclick').indexOf("'"+savedSosSnd+"'")>-1)r.classList.add('sel');});}

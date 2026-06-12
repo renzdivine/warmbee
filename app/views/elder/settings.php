@@ -61,12 +61,13 @@
         <div class="card" style="margin-bottom:10px;">
           <div style="display:flex;align-items:center;gap:13px;padding:14px 18px;cursor:pointer;transition:background 0.12s;" onclick="document.getElementById('changePwModal').classList.remove('hidden')" onmouseenter="this.style.background='var(--canvas-2)'" onmouseleave="this.style.background=''">
             <div style="width:36px;height:36px;border-radius:10px;background:var(--bee-ll);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg class="icon icon-sm" style="color:var(--bee-d);"><use href="#icon-lock"/></svg></div>
-            <div style="flex:1;"><div class="small fw-800">Change Password</div><div class="tiny text-muted">Update your login credentials</div></div>
+            <div style="flex:1;"><div class="small fw-800">Change PIN</div><div class="tiny text-muted">Update your 4-digit login PIN</div></div>
             <svg class="icon icon-sm" style="color:var(--muted-2);"><use href="#icon-chevron-right"/></svg>
           </div>
         </div>
 
         <!-- ═══ LOCATION ═══ -->
+        <?php if (empty($self_managed)): ?>
         <div class="tiny fw-800 text-muted" style="text-transform:uppercase;letter-spacing:1px;margin:24px 0 8px;">Location</div>
         <div class="card" style="margin-bottom:10px;">
           <div style="display:flex;align-items:center;gap:13px;padding:14px 18px;border-bottom:1px solid var(--rule);">
@@ -89,6 +90,7 @@
             </div>
           </div>
         </div>
+        <?php endif; ?>
 
         <!-- ═══ MEDICINE ALARM ═══ -->
         <div class="tiny fw-800 text-muted" style="text-transform:uppercase;letter-spacing:1px;margin:24px 0 8px;">Medicine Alarm</div>
@@ -110,6 +112,7 @@
           </div>
         </div>
 
+        <?php if (empty($self_managed)): ?>
         <!-- ═══ EMERGENCY SOS ═══ -->
         <div class="tiny fw-800 text-muted" style="text-transform:uppercase;letter-spacing:1px;margin:24px 0 8px;">Emergency SOS</div>
         <div class="card" style="margin-bottom:10px;">
@@ -129,54 +132,56 @@
             <span id="sosVolVal" style="min-width:32px;text-align:right;font-size:0.72rem;font-weight:800;color:var(--muted);">90%</span>
           </div>
         </div>
+        <?php endif; ?>
 
         <!-- ═══ ACCOUNT ═══ -->
         <div class="tiny fw-800 text-muted" style="text-transform:uppercase;letter-spacing:1px;margin:24px 0 8px;">Account</div>
         <div class="card" style="margin-bottom:10px;">
-          <div style="display:flex;align-items:center;gap:13px;padding:14px 18px;cursor:pointer;transition:background 0.12s;" onclick="showConfirmModal('Delete Account','Your profile, medicines, appointments, and caregiver links will be permanently deleted. There is no going back.', function(){})" onmouseenter="this.style.background='var(--canvas-2)'" onmouseleave="this.style.background=''">
+          <div style="display:flex;align-items:center;gap:13px;padding:14px 18px;cursor:pointer;transition:background 0.12s;" onclick="showConfirmModal('Delete Account','Your profile, medicines, appointments, and caregiver links will be permanently deleted. There is no going back.', function(){ document.getElementById('deleteElderAccountForm').submit(); })" onmouseenter="this.style.background='var(--canvas-2)'" onmouseleave="this.style.background=''">
             <div style="width:36px;height:36px;border-radius:10px;background:var(--red-l);display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg class="icon icon-sm" style="color:var(--red);"><use href="#icon-trash"/></svg></div>
             <div style="flex:1;"><div class="small fw-800" style="color:var(--red);">Delete Account</div><div class="tiny text-muted">Permanently remove your account and all data</div></div>
             <svg class="icon icon-sm" style="color:var(--muted-2);"><use href="#icon-chevron-right"/></svg>
           </div>
         </div>
+        <form id="deleteElderAccountForm" method="POST" action="index.php?page=elder&tab=settings" style="display:none;"><input type="hidden" name="_action" value="delete_account"></form>
 
       </div>
     </div>
   </div>
 </div>
 
-<!-- Change Password Modal -->
+<!-- Change PIN Modal -->
 <div class="overlay hidden" id="changePwModal">
   <div class="modal">
     <div class="modal-header">
-      <span class="modal-title">Change Password</span>
+      <span class="modal-title">Change PIN</span>
       <button class="modal-close" onclick="document.getElementById('changePwModal').classList.add('hidden')"><svg class="icon icon-sm"><use href="#icon-x"/></svg></button>
     </div>
     <form method="POST" action="index.php?page=elder&tab=settings" data-guard>
       <input type="hidden" name="_action" value="change_password">
       <div class="modal-body">
         <div class="form-group">
-          <label class="form-label">Current Password <span class="req">*</span></label>
+          <label class="form-label">Current PIN <span class="req">*</span></label>
           <div style="position:relative;">
-            <input class="form-control" type="password" name="current_password" id="eldCurPw" placeholder="Your current password" required style="padding-right:42px;">
+            <input class="form-control" type="password" name="current_password" id="eldCurPw" placeholder="Your current 4-digit PIN" maxlength="4" inputmode="numeric" required style="padding-right:42px;">
             <button type="button" tabindex="-1" onclick="togglePw('eldCurPw',this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:none;cursor:pointer;padding:4px;display:flex;align-items:center;color:var(--muted-2);">
               <svg class="icon icon-sm"><use href="#icon-eye"/></svg>
             </button>
           </div>
         </div>
         <div class="form-group">
-          <label class="form-label">New Password <span class="req">*</span></label>
+          <label class="form-label">New PIN <span class="req">*</span></label>
           <div style="position:relative;">
-            <input class="form-control" type="password" name="new_password" id="eldNewPw" placeholder="At least 4 characters" minlength="4" required style="padding-right:42px;">
+            <input class="form-control" type="password" name="new_password" id="eldNewPw" placeholder="4-digit PIN" minlength="4" maxlength="4" pattern="\d{4}" inputmode="numeric" required style="padding-right:42px;">
             <button type="button" tabindex="-1" onclick="togglePw('eldNewPw',this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:none;cursor:pointer;padding:4px;display:flex;align-items:center;color:var(--muted-2);">
               <svg class="icon icon-sm"><use href="#icon-eye"/></svg>
             </button>
           </div>
         </div>
         <div class="form-group" style="margin-bottom:0;">
-          <label class="form-label">Confirm New Password <span class="req">*</span></label>
+          <label class="form-label">Confirm New PIN <span class="req">*</span></label>
           <div style="position:relative;">
-            <input class="form-control" type="password" name="confirm_password" id="eldConfPw" placeholder="Repeat new password" required style="padding-right:42px;">
+            <input class="form-control" type="password" name="confirm_password" id="eldConfPw" placeholder="Repeat 4-digit PIN" maxlength="4" pattern="\d{4}" inputmode="numeric" required style="padding-right:42px;">
             <button type="button" tabindex="-1" onclick="togglePw('eldConfPw',this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:none;cursor:pointer;padding:4px;display:flex;align-items:center;color:var(--muted-2);">
               <svg class="icon icon-sm"><use href="#icon-eye"/></svg>
             </button>
@@ -185,7 +190,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-ghost" onclick="document.getElementById('changePwModal').classList.add('hidden')">Cancel</button>
-        <button type="submit" class="btn btn-brand">Update Password</button>
+        <button type="submit" class="btn btn-brand">Update PIN</button>
       </div>
     </form>
   </div>
@@ -214,24 +219,76 @@ input[type=range]::-webkit-slider-thumb:active{transform:scale(1.15);}
 <?php require __DIR__ . '/../partials/logout_modal.php'; ?>
 <script src="assets/js/app.js?v=<?= APP_VER ?>"></script>
 <script>
+function syncAllSettings(){
+  var fd=new FormData();
+  fd.append('dark',localStorage.getItem('warmbee_dark')||'0');
+  fd.append('contrast',localStorage.getItem('warmbee_contrast')||'0');
+  fd.append('font_scale',localStorage.getItem('warmbee_font_scale')||'3');
+  fd.append('med_sound',localStorage.getItem('warmbee_med_sound')||'medicine_warm_chime');
+  fd.append('med_vol',localStorage.getItem('warmbee_med_vol')||'70');
+  fd.append('sos_sound',localStorage.getItem('warmbee_sos_sound')||'sos_sos');
+  fd.append('sos_vol',localStorage.getItem('warmbee_sos_vol')||'90');
+  fd.append('loc_enabled',localStorage.getItem('wb_loc_enabled')||'1');
+  fetch('index.php?page=api&action=sync_settings',{method:'POST',body:fd}).catch(function(){});
+}
 var scales=[{label:'Extra Small',title:'12px',sub:'10.5px',root:'11px'},{label:'Small',title:'13px',sub:'11px',root:'12px'},{label:'Medium',title:'14px',sub:'12px',root:'13px'},{label:'Large',title:'16px',sub:'13.5px',root:'14px'},{label:'Extra Large',title:'18.5px',sub:'15px',root:'15px'}];
 var fontSlider=document.getElementById('fontSlider');
 var savedFont=localStorage.getItem('warmbee_font_scale') || '2';
 fontSlider.value=savedFont;
 var si=scales[savedFont-1];document.getElementById('fpTitle').style.fontSize=si.title;document.getElementById('fpSub').style.fontSize=si.sub;document.getElementById('fontPill').textContent=si.label;document.documentElement.style.fontSize=si.root;
-fontSlider.addEventListener('input',function(){var s=scales[this.value-1];document.getElementById('fpTitle').style.fontSize=s.title;document.getElementById('fpSub').style.fontSize=s.sub;document.getElementById('fontPill').textContent=s.label;document.documentElement.style.fontSize=s.root;localStorage.setItem('warmbee_font_scale',this.value);if(typeof repositionNavPills==='function')repositionNavPills();});
+fontSlider.addEventListener('input',function(){var s=scales[this.value-1];document.getElementById('fpTitle').style.fontSize=s.title;document.getElementById('fpSub').style.fontSize=s.sub;document.getElementById('fontPill').textContent=s.label;document.documentElement.style.fontSize=s.root;localStorage.setItem('warmbee_font_scale',this.value);if(typeof repositionNavPills==='function')repositionNavPills();syncAllSettings();});
 var dmToggle=document.getElementById('dmToggle'),dmTrack=document.getElementById('dmTrack'),dmThumb=document.getElementById('dmThumb');
 function updateDm(){if(dmToggle.checked){dmTrack.style.background='var(--bee)';dmThumb.style.transform='translateX(20px)';}else{dmTrack.style.background='var(--rule-2)';dmThumb.style.transform='translateX(0)';}}
 if(localStorage.getItem('warmbee_dark')==='1'){dmToggle.checked=true;document.documentElement.classList.add('dark');}
 updateDm();
-dmToggle.addEventListener('change',function(){document.documentElement.classList.toggle('dark',this.checked);localStorage.setItem('warmbee_dark',this.checked?'1':'0');updateDm();});
+dmToggle.addEventListener('change',function(){document.documentElement.classList.toggle('dark',this.checked);localStorage.setItem('warmbee_dark',this.checked?'1':'0');updateDm();syncAllSettings();});
 var ctToggle=document.getElementById('contrastToggle'),ctTrack=document.getElementById('contrastTrack'),ctThumb=document.getElementById('contrastThumb');
 function updateCt(){if(ctToggle.checked){ctTrack.style.background='var(--bee)';ctThumb.style.transform='translateX(20px)';}else{ctTrack.style.background='var(--rule-2)';ctThumb.style.transform='translateX(0)';}}
 if(localStorage.getItem('warmbee_contrast')==='1'){ctToggle.checked=true;document.documentElement.classList.add('high-contrast');}
 updateCt();
-ctToggle.addEventListener('change',function(){document.documentElement.classList.toggle('high-contrast',this.checked);localStorage.setItem('warmbee_contrast',this.checked?'1':'0');updateCt();});
-document.getElementById('medVol').addEventListener('input',function(){document.getElementById('medVolVal').textContent=Math.round(this.value)+'%';localStorage.setItem('warmbee_med_vol',this.value);});
-document.getElementById('sosVol').addEventListener('input',function(){document.getElementById('sosVolVal').textContent=Math.round(this.value)+'%';localStorage.setItem('warmbee_sos_vol',this.value);});
+ctToggle.addEventListener('change',function(){document.documentElement.classList.toggle('high-contrast',this.checked);localStorage.setItem('warmbee_contrast',this.checked?'1':'0');updateCt();syncAllSettings();});
+document.getElementById('medVol').addEventListener('input',function(){
+  document.getElementById('medVolVal').textContent=Math.round(this.value)+'%';
+  localStorage.setItem('warmbee_med_vol',this.value);
+  // Real-time volume preview: start looping the current med sound while dragging
+  var key = localStorage.getItem('warmbee_med_sound') || 'medicine_warm_chime';
+  if (!previewAudio || previewAudio.paused || previewAudio._volKey !== 'med_'+key) {
+    if (previewAudio) { previewAudio.pause(); previewAudio.currentTime = 0; }
+    previewAudio = new Audio('assets/sounds/' + key + '.wav');
+    previewAudio.loop = true;
+    previewAudio._volKey = 'med_'+key;
+    previewAudio.play().catch(function(){});
+  }
+  previewAudio.volume = this.value / 100;
+});
+document.getElementById('medVol').addEventListener('change',function(){
+  // Stop preview after user releases slider
+  if (previewAudio && previewAudio._volKey && previewAudio._volKey.startsWith('med_')) {
+    setTimeout(function(){ if(previewAudio){previewAudio.pause();previewAudio.currentTime=0;previewAudio=null;} }, 800);
+  }
+  syncAllSettings();
+});
+document.getElementById('sosVol').addEventListener('input',function(){
+  document.getElementById('sosVolVal').textContent=Math.round(this.value)+'%';
+  localStorage.setItem('warmbee_sos_vol',this.value);
+  // Real-time volume preview: start looping the current SOS sound while dragging
+  var key = localStorage.getItem('warmbee_sos_sound') || 'sos_sos';
+  if (!previewAudio || previewAudio.paused || previewAudio._volKey !== 'sos_'+key) {
+    if (previewAudio) { previewAudio.pause(); previewAudio.currentTime = 0; }
+    previewAudio = new Audio('assets/sounds/' + key + '.wav');
+    previewAudio.loop = true;
+    previewAudio._volKey = 'sos_'+key;
+    previewAudio.play().catch(function(){});
+  }
+  previewAudio.volume = this.value / 100;
+});
+document.getElementById('sosVol').addEventListener('change',function(){
+  // Stop preview after user releases slider
+  if (previewAudio && previewAudio._volKey && previewAudio._volKey.startsWith('sos_')) {
+    setTimeout(function(){ if(previewAudio){previewAudio.pause();previewAudio.currentTime=0;previewAudio=null;} }, 800);
+  }
+  syncAllSettings();
+});
 var savedMedVol=localStorage.getItem('warmbee_med_vol');if(savedMedVol){document.getElementById('medVol').value=savedMedVol;document.getElementById('medVolVal').textContent=Math.round(savedMedVol)+'%';}
 var savedSosVol=localStorage.getItem('warmbee_sos_vol');if(savedSosVol){document.getElementById('sosVol').value=savedSosVol;document.getElementById('sosVolVal').textContent=Math.round(savedSosVol)+'%';}
 function selectSound(group,el,key){
@@ -240,6 +297,7 @@ function selectSound(group,el,key){
   el.classList.add('sel');
   localStorage.setItem('warmbee_'+group+'_sound',key);
   playSound(key);
+  syncAllSettings();
 }
 var savedMedSnd=localStorage.getItem('warmbee_med_sound');
 var savedSosSnd=localStorage.getItem('warmbee_sos_sound');
@@ -297,6 +355,7 @@ function toggleLocationSharing() {
     localStorage.removeItem('wb_loc_lon');
     if (locWatchId !== null) { navigator.geolocation.clearWatch(locWatchId); locWatchId = null; }
     applyLocUI(false, null, null);
+    syncAllSettings();
     if (typeof showToast === 'function') showToast('info', 'Location sharing disabled.');
   } else {
     if (!navigator.geolocation) {
@@ -307,13 +366,36 @@ function toggleLocationSharing() {
     localStorage.setItem('wb_loc_enabled', '1');
     applyLocUI(true, null, null);
     startLocationWatch();
+    syncAllSettings();
     if (typeof showToast === 'function') showToast('success', 'Location sharing enabled.');
   }
 }
+var locTimeoutId = null;
 function startLocationWatch() {
   if (locWatchId !== null) return;
+  // Safety net: if geolocation doesn't respond within 10s, show error
+  locTimeoutId = setTimeout(function() {
+    if (locWatchId !== null) {
+      navigator.geolocation.clearWatch(locWatchId);
+      locWatchId = null;
+    }
+    var lat = localStorage.getItem('wb_loc_lat');
+    var lon = localStorage.getItem('wb_loc_lon');
+    if (lat && lon) {
+      // Already have cached coords — show them
+      applyLocUI(true, lat, lon);
+    } else {
+      // No coords at all — show error and toggle off
+      localStorage.setItem('wb_loc_enabled', '0');
+      applyLocUI(false, null, null);
+      var checkbox = document.getElementById('locToggleCheckbox');
+      if (checkbox) checkbox.checked = false;
+      if (typeof showToast === 'function') showToast('error', 'Location access denied. Please enable it in your device settings.');
+    }
+  }, 10000);
   locWatchId = navigator.geolocation.watchPosition(
     function(pos) {
+      if (locTimeoutId) { clearTimeout(locTimeoutId); locTimeoutId = null; }
       var lat = pos.coords.latitude.toFixed(6);
       var lon = pos.coords.longitude.toFixed(6);
       localStorage.setItem('wb_loc_lat', lat);
@@ -321,16 +403,30 @@ function startLocationWatch() {
       applyLocUI(true, lat, lon);
     },
     function() {
+      if (locTimeoutId) { clearTimeout(locTimeoutId); locTimeoutId = null; }
       localStorage.setItem('wb_loc_enabled', '0');
       localStorage.removeItem('wb_loc_lat');
       localStorage.removeItem('wb_loc_lon');
       applyLocUI(false, null, null);
-      if (typeof showToast === 'function') showToast('error', 'Location access denied. Please allow location in your browser settings.');
+      var checkbox = document.getElementById('locToggleCheckbox');
+      if (checkbox) checkbox.checked = false;
+      if (typeof showToast === 'function') showToast('error', 'Location access denied. Please enable it in your device settings.');
     },
     { enableHighAccuracy: true, maximumAge: 30000, timeout: 10000 }
   );
 }
 (function() {
+  // Default location sharing to ON for new accounts
+  if (localStorage.getItem('wb_loc_enabled') === null) {
+    localStorage.setItem('wb_loc_enabled', '1');
+    // Auto-start location watch for new accounts
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(function(pos) {
+        localStorage.setItem('wb_loc_lat', pos.coords.latitude.toFixed(6));
+        localStorage.setItem('wb_loc_lon', pos.coords.longitude.toFixed(6));
+      }, function() {}, { enableHighAccuracy: true, timeout: 10000 });
+    }
+  }
   var enabled = localStorage.getItem('wb_loc_enabled') === '1';
   var lat = localStorage.getItem('wb_loc_lat');
   var lon = localStorage.getItem('wb_loc_lon');

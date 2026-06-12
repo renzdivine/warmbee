@@ -134,7 +134,7 @@
         #detailsContent::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
         </style>
         <div id="dayDetailsModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,0.6);backdrop-filter:blur(10px);align-items:center;justify-content:center;" onclick="if(event.target===this)this.style.display='none'">
-          <div style="background:#fff;border-radius:24px;padding:32px 28px;width:92%;max-width:440px;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,0.3);animation:slideUpFade 0.2s ease;">
+          <div style="background:var(--surface);border-radius:24px;padding:32px 28px;width:92%;max-width:440px;max-height:80vh;display:flex;flex-direction:column;box-shadow:0 24px 80px rgba(0,0,0,0.3);animation:slideUpFade 0.2s ease;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-shrink:0;">
               <div id="detailsTitle" style="font-size:1.4rem;font-weight:900;color:var(--ink);font-family:'Nunito',sans-serif;"></div>
               <div onclick="document.getElementById('dayDetailsModal').style.display='none'" style="cursor:pointer;width:36px;height:36px;border-radius:50%;background:#f3f4f6;border:1.5px solid #d1d5db;display:flex;align-items:center;justify-content:center;transition:all 0.2s;">

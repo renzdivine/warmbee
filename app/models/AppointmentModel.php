@@ -13,7 +13,28 @@ class AppointmentModel {
                 $this->db->exec("ALTER TABLE `tbl_appointment` ADD COLUMN `apm_Reminder1DaySent` tinyint(1) DEFAULT 0");
                 $this->db->exec("ALTER TABLE `tbl_appointment` ADD COLUMN `apm_Reminder1HourSent` tinyint(1) DEFAULT 0");
             }
+            $stmt2 = $this->db->query("SHOW COLUMNS FROM `tbl_appointment` LIKE 'apm_Attended'");
+            if ($stmt2->rowCount() === 0) {
+                $this->db->exec("ALTER TABLE `tbl_appointment` ADD COLUMN `apm_Attended` enum('pending','yes','no') NOT NULL DEFAULT 'pending'");
+            }
         } catch (PDOException $e) { }
+    }
+    public function getRecentUnconfirmed(int $userId): array {
+        // Get appointments that ended 90 min ago but haven't been confirmed (within 48h window)
+        $cutoff = date('Y-m-d H:i:s', strtotime('-90 minutes'));
+        $now = date('Y-m-d H:i:s');
+        $stmt = $this->db->prepare(
+            "SELECT * FROM tbl_appointment
+             WHERE user_id = ? AND apm_DateTime <= ? AND apm_DateTime >= DATE_SUB(?, INTERVAL 48 HOUR)
+             AND apm_Attended = 'pending'
+             ORDER BY apm_DateTime DESC LIMIT 1"
+        );
+        $stmt->execute([$userId, $cutoff, $now]);
+        return $stmt->fetchAll();
+    }
+    public function markAttended(int $id, string $status): bool {
+        $stmt = $this->db->prepare("UPDATE tbl_appointment SET apm_Attended = ? WHERE apm_id = ?");
+        return $stmt->execute([$status, $id]);
     }
     public function getUpcoming(int $userId): array {
         $now = date('Y-m-d H:i:s');

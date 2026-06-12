@@ -194,14 +194,11 @@
 
 .page.active {
     display: block;
-    animation: none;
-}
-.page.active.animate-in {
-    animation: pageSlideUp 0.4s ease both;
+    animation: pageSlideUp 0.4s ease-out both;
 }
 
 @keyframes pageSlideUp {
-    from { opacity: 0; transform: translateY(16px); }
+    from { opacity: 0; transform: translateY(14px); }
     to { opacity: 1; transform: translateY(0); }
 }
 

@@ -54,7 +54,16 @@ class MedicineModel {
         $this->db->commit();
         return $mdnId;
     }
-    public function update(int $id, array $d): bool {
+    public function update(int $id, array $d): bool|string {
+        // Concurrent edit check
+        if (!empty($d['expected_updated_at'])) {
+            $stmt = $this->db->prepare('SELECT mdn_UpdatedAt FROM tbl_medication WHERE mdn_id = ?');
+            $stmt->execute([$id]);
+            $current = $stmt->fetchColumn();
+            if ($current && $current !== $d['expected_updated_at']) {
+                return 'conflict'; // Another user modified this medicine
+            }
+        }
         $updateFields = 'mdn_Name = :name, mdn_Dosage = :dosage, mdn_StockCount = :stock, mdn_Notes = :notes';
         $params = [':name' => $d['name'], ':dosage' => $d['dosage'] ?? '', ':stock' => $d['stock'],
                    ':notes' => $d['notes'] ?? null, ':id' => $id];

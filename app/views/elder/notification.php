@@ -114,19 +114,10 @@
             <?php if ($totalUnread > 0): ?><span class="badge badge-red"><?= $totalUnread ?> unread</span><?php endif; ?>
           </div>
           <div style="display:flex;gap:8px;align-items:center;">
-            <?php if ($totalUnread > 0): ?>
+            <?php if ($totalUnread > 1): ?>
             <form method="POST" action="index.php?page=elder&tab=notifications" style="display:inline;">
               <input type="hidden" name="alert_id" value="0">
               <button type="submit" class="btn btn-ghost btn-sm">Mark all as read</button>
-            </form>
-            <?php endif; ?>
-            <?php if (!empty($allNotifs)): ?>
-            <form method="POST" action="index.php?page=elder&tab=notifications" style="display:inline;"
-              onsubmit="event.preventDefault(); showConfirmModal('Clear All Notifications', 'This will permanently delete all notifications. This cannot be undone.', () => this.submit());">
-              <input type="hidden" name="_action" value="clear_all">
-              <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--red);border-color:var(--red-l);">
-                <svg class="icon icon-sm"><use href="#icon-trash"/></svg> Clear All
-              </button>
             </form>
             <?php endif; ?>
           </div>

@@ -19,9 +19,16 @@ $elderName   = htmlspecialchars($elderFull);
           <div class="h2">Medicines</div>
         </div>
         <?php if (!$elder): ?>
-          <div class="alert alert-warn mb-14">
-            <svg class="icon icon-sm" style="flex-shrink:0;"><use href="#icon-alert-triangle"/></svg>
-            <div>No elder is linked to your account yet. Link an elder first to manage medicines.</div>
+          <div class="flex-between mb-14">
+            <div class="small text-muted">0 Medicines</div>
+            <button class="btn btn-brand" disabled style="opacity:0.4;cursor:not-allowed;pointer-events:none;"><svg class="icon icon-sm"><use href="#icon-plus"/></svg> Add Medicine</button>
+          </div>
+          <div class="card card-p" style="text-align:center;padding:48px;">
+            <svg class="icon icon-xl" style="color:var(--muted);margin-bottom:12px;"><use href="#icon-pill"/></svg>
+            <div class="h3">No medicines yet</div>
+            <div class="small text-muted mt-6">
+              <a href="index.php?page=manager&tab=profile" style="color:var(--brand);text-decoration:underline;text-underline-offset:3px;font-weight:700;">Link an elder</a> to add medicines here.
+            </div>
           </div>
         <?php else: ?>
         <div class="flex-between mb-14">
@@ -127,6 +134,7 @@ $elderName   = htmlspecialchars($elderFull);
                       "is_active"      => $m["ms_IsActive"] ?? 1,
                       "photo"          => $m["mdn_PhotoURL"] ?? "",
                       "notes"          => $m["mdn_Notes"] ?? "",
+                      "updated_at"     => $m["mdn_UpdatedAt"] ?? "",
                     ], JSON_HEX_APOS) ?>)'>
                       <svg class="icon icon-sm"><use href="#icon-edit"/></svg><span>Edit</span>
                     </button>
@@ -242,6 +250,7 @@ $elderName   = htmlspecialchars($elderFull);
       <input type="hidden" name="id" id="editMedId">
       <input type="hidden" name="ms_id" id="editMedMsId">
       <input type="hidden" name="remove_photo" id="editMedRemovePhoto" value="0">
+      <input type="hidden" name="expected_updated_at" id="editMedUpdatedAt" value="">
       <div class="modal-header">
         <span class="modal-title">Edit Medicine</span>
         <button type="button" class="modal-close" onclick="document.getElementById('editMedModal').classList.add('hidden')"><svg class="icon icon-sm"><use href="#icon-x"/></svg></button>
@@ -337,6 +346,7 @@ function openEditMedModal(m) {
   document.getElementById('editMedStatus').value  = m.is_active;
   document.getElementById('editMedNotes').value   = m.notes || '';
   document.getElementById('editMedRemovePhoto').value = '0';
+  document.getElementById('editMedUpdatedAt').value = m.updated_at || '';
   const days = (m.days || 'Mon,Tue,Wed,Thu,Fri,Sat,Sun').split(',').map(d => d.trim());
   document.querySelectorAll('#editDayPicker .day-btn').forEach(btn => {
     btn.classList.toggle('active', days.includes(btn.dataset.day));

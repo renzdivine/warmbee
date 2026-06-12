@@ -5,7 +5,7 @@
   sosOverlay.id = 'sosOverlay';
   sosOverlay.style.cssText = 'display:none;position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,0.75);backdrop-filter:blur(8px);align-items:center;justify-content:center;';
   sosOverlay.innerHTML = `
-    <div style="background:#fff;border-radius:24px;padding:28px;max-width:520px;width:95%;text-align:center;box-shadow:0 24px 80px rgba(239,68,68,0.4);border:3px solid #EF4444;animation:slideUpFade 0.2s ease;max-height:92vh;overflow-y:auto;">
+    <div style="background:var(--surface);border-radius:24px;padding:28px;max-width:520px;width:95%;text-align:center;box-shadow:0 24px 80px rgba(239,68,68,0.4);border:3px solid #EF4444;animation:slideUpFade 0.2s ease;max-height:92vh;overflow-y:auto;">
       <div id="sosPulseRing" style="width:72px;height:72px;border-radius:50%;background:#EF4444;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;animation:sosPulse2 0.7s ease-in-out infinite alternate;box-shadow:0 0 0 0 rgba(239,68,68,0.5);">
         <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
@@ -14,21 +14,27 @@
       </div>
       <div style="font-size:1.6rem;font-weight:900;color:#EF4444;margin-bottom:6px;letter-spacing:-0.5px;display:flex;align-items:center;justify-content:center;gap:8px;">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        <span>SOS ALERT!</span>
+        <span>YOUR ELDER NEEDS HELP!</span>
       </div>
-      <div id="sosAlertName" style="font-size:1.05rem;font-weight:800;color:#1A1208;margin-bottom:2px;"></div>
-      <div id="sosAlertTime" style="font-size:0.82rem;color:#78716C;font-weight:600;margin-bottom:4px;"></div>
-      <div id="sosAlertGps"  style="font-size:0.78rem;color:#78716C;font-weight:600;margin-bottom:12px;"></div>
+      <div id="sosAlertName" style="font-size:1.05rem;font-weight:800;color:var(--ink);margin-bottom:2px;"></div>
+      <div id="sosAlertTime" style="font-size:0.82rem;color:var(--muted);font-weight:600;margin-bottom:4px;"></div>
+      <div id="sosAlertGps"  style="font-size:0.78rem;color:var(--muted);font-weight:600;margin-bottom:12px;"></div>
 
       <!-- Leaflet Map -->
       <div id="sosMapContainer" style="width:100%;height:260px;border-radius:14px;overflow:hidden;border:2px solid #fecaca;margin-bottom:14px;display:none;">
         <div id="sosLeafletMap" style="width:100%;height:100%;"></div>
       </div>
-      <div id="sosMapStatus" style="font-size:0.8rem;color:#78716C;margin-bottom:10px;display:none;"></div>
-      <div id="sosRouteInfo" style="display:none;background:#fff7ed;border:1.5px solid #fed7aa;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:0.85rem;font-weight:700;color:#9a3412;"></div>
+      <div id="sosMapStatus" style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;display:none;"></div>
+      <div id="sosRouteInfo" style="display:none;background:var(--amber-l);border:1.5px solid var(--amber);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:0.85rem;font-weight:700;color:var(--ink);"></div>
 
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button onclick="confirmDismissSos()" style="flex:1;min-width:120px;padding:13px;border-radius:14px;border:2px solid #E7E5E4;background:transparent;font-weight:700;font-size:0.9rem;color:#78716C;cursor:pointer;">Dismiss</button>
+        <button onclick="acknowledgeSos()" style="flex:1;min-width:120px;padding:13px;border-radius:14px;border:none;background:#16a34a;font-weight:700;font-size:0.9rem;color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(22,163,74,0.3);">✓ Acknowledge</button>
+        <button onclick="openDismissReason()" style="flex:1;min-width:120px;padding:13px;border-radius:14px;border:2px solid var(--rule);background:var(--surface);font-weight:700;font-size:0.9rem;color:var(--muted);cursor:pointer;">Dismiss</button>
+      </div>
+      <div id="sosDismissReasonBox" style="display:none;margin-top:12px;">
+        <textarea id="sosDismissReasonInput" placeholder="Please provide a reason for dismissing this alert..." style="width:100%;min-height:70px;border:2px solid var(--rule);border-radius:12px;padding:12px;font-size:0.85rem;font-family:inherit;resize:none;"></textarea>
+        <div id="sosDismissError" style="display:none;color:#EF4444;font-size:0.78rem;font-weight:700;margin-top:6px;">A reason is required to dismiss.</div>
+        <button onclick="submitDismissReason()" style="width:100%;margin-top:8px;padding:12px;border-radius:12px;border:none;background:#6B7280;font-weight:700;font-size:0.85rem;color:#fff;cursor:pointer;">Confirm Dismiss</button>
       </div>
     </div>`;
   document.body.appendChild(sosOverlay);
@@ -72,7 +78,8 @@
     }
   }
 
-  if (cachedCount > 0) applyBadgeCount(cachedCount);
+  // Don't show cached count immediately — wait for fresh API data
+  // This prevents stale badge after acknowledging notifications
 
   const mgrSidenav = document.getElementById('mgrSidenav');
   if (mgrSidenav) {
@@ -192,21 +199,55 @@
     document.getElementById('sosMapContainer').style.display = 'none';
     document.getElementById('sosMapStatus').style.display    = 'none';
     document.getElementById('sosRouteInfo').style.display    = 'none';
+    // Persist dismissed SOS ID in localStorage so it survives re-login
+    if (window._currentSosId) {
+      var dismissed = JSON.parse(localStorage.getItem('wb_dismissed_sos') || '[]');
+      if (dismissed.indexOf(window._currentSosId) === -1) dismissed.push(window._currentSosId);
+      // Keep only last 20 dismissed IDs
+      if (dismissed.length > 20) dismissed = dismissed.slice(-20);
+      localStorage.setItem('wb_dismissed_sos', JSON.stringify(dismissed));
+    }
     fetch('index.php?page=api&action=sos_check&dismiss=1').catch(function(){});
   }
   window.dismissSosOverlay = dismissSosOverlay;
   function confirmDismissSos() {
-    if (typeof showConfirmModal === 'function') {
-      showConfirmModal('Dismiss SOS', 'Are you sure you want to dismiss this emergency alert? The alarm will stop.', function() {
-        dismissSosOverlay();
-      });
-    } else {
-      if (confirm('Are you sure you want to dismiss this emergency alert?')) {
-        dismissSosOverlay();
-      }
-    }
+    // Dismiss directly — the SOS overlay has high z-index that blocks confirm modals
+    dismissSosOverlay();
+    if (typeof showToast === 'function') showToast('info', 'SOS alert dismissed.');
   }
   window.confirmDismissSos = confirmDismissSos;
+  function acknowledgeSos() {
+    dismissSosOverlay();
+    if (typeof showToast === 'function') showToast('success', 'SOS acknowledged. Please check on your elder.');
+  }
+  window.acknowledgeSos = acknowledgeSos;
+  function openDismissReason() {
+    document.getElementById('sosDismissReasonBox').style.display = 'block';
+    document.getElementById('sosDismissReasonInput').focus();
+  }
+  window.openDismissReason = openDismissReason;
+  function submitDismissReason() {
+    var reason = document.getElementById('sosDismissReasonInput').value.trim();
+    var errEl = document.getElementById('sosDismissError');
+    if (!reason) {
+      errEl.style.display = 'block';
+      document.getElementById('sosDismissReasonInput').style.borderColor = '#EF4444';
+      return;
+    }
+    errEl.style.display = 'none';
+    document.getElementById('sosDismissReasonInput').style.borderColor = 'var(--rule)';
+    // Send reason to server
+    var fd = new FormData();
+    fd.append('reason', reason);
+    fd.append('sos_id', window._currentSosId || '');
+    fetch('index.php?page=api&action=sos_dismiss_reason', { method: 'POST', body: fd }).catch(function(){});
+    dismissSosOverlay();
+    if (typeof showToast === 'function') showToast('info', 'SOS dismissed with reason.');
+    // Reset
+    document.getElementById('sosDismissReasonBox').style.display = 'none';
+    document.getElementById('sosDismissReasonInput').value = '';
+  }
+  window.submitDismissReason = submitDismissReason;
   function getSosVolume() {
     var vol = parseFloat(localStorage.getItem('warmbee_sos_vol') || '90') / 100;
     if (isNaN(vol) || vol < 0) vol = 0;
@@ -250,6 +291,12 @@
         return;
       }
       if (!data.sos) return;
+      // Check if this SOS was already dismissed (persisted in localStorage)
+      var sosId = data.sos_id || 0;
+      var dismissedSos = JSON.parse(localStorage.getItem('wb_dismissed_sos') || '[]');
+      if (sosId && dismissedSos.indexOf(sosId) !== -1) return;
+      window._currentSosId = sosId;
+
       const alreadyOpen = sosOverlay.style.display === 'flex';
       document.getElementById('sosAlertName').textContent = (data.name || 'Your Elder') + ' triggered an SOS!';
       document.getElementById('sosAlertTime').textContent = 'Triggered at ' + (data.time || '');

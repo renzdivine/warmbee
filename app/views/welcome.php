@@ -179,7 +179,7 @@
         <form method="POST" action="index.php?page=auth&action=login" id="loginForm">
           <label class="auth-label">Email Address</label>
           <input class="auth-input" type="email" name="email" placeholder="your@email.com" autocomplete="off" required>
-          <label class="auth-label">Password</label>
+          <label class="auth-label">Password / PIN</label>
           <div class="pw-wrap" style="position:relative;display:flex;align-items:center;width:100%;">
             <input class="auth-input" type="password" name="password" placeholder="••••••••" id="loginPasswordField" autocomplete="current-password" required style="padding-right:46px;flex:1;width:100%;">
             <button type="button" tabindex="-1" style="position:absolute;right:10px;background:transparent;border:none;cursor:pointer;padding:0;display:flex;align-items:center;opacity:0.6;" onclick="togglePasswordVisibility(this)">
@@ -193,6 +193,23 @@
       <div class="auth-section" id="auth-signup">
         <form method="POST" action="index.php?page=auth&action=register" id="signupForm">
           <input type="hidden" name="role" id="signupRoleInput" value="manager">
+
+          <!-- Role selection first -->
+          <label class="auth-label">Role</label>
+          <div class="auth-role-row">
+            <div class="auth-role-btn selected" id="signup-mgr-btn" onclick="selectSignupRole(this,'manager')">
+              <div class="auth-role-icon"><svg class="icon icon-lg" style="color:var(--brand)"><use href="#icon-shield"/></svg></div>
+              <div class="auth-role-label">Caregiver</div>
+              <div class="auth-role-desc">I manage care</div>
+            </div>
+            <div class="auth-role-btn" id="signup-eld-btn" onclick="selectSignupRole(this,'elder')">
+              <div class="auth-role-icon"><svg class="icon icon-lg" style="color:var(--bee)"><use href="#icon-user-circle"/></svg></div>
+              <div class="auth-role-label">Elder</div>
+              <div class="auth-role-desc">I receive care</div>
+            </div>
+          </div>
+
+          <!-- Name fields -->
           <div class="auth-form-row">
             <div>
               <label class="auth-label">First Name</label>
@@ -203,38 +220,55 @@
               <input class="auth-input" type="text" name="last_name" placeholder="Santos" required>
             </div>
           </div>
+          <label class="auth-label">Middle Name <span style="font-weight:500;color:var(--muted-2);text-transform:none;letter-spacing:0;">(optional)</span></label>
+          <input class="auth-input" type="text" name="middle_name" placeholder="Dela Cruz">
+
+          <!-- Email -->
           <label class="auth-label">Email Address</label>
           <input class="auth-input" type="email" name="email" placeholder="your@email.com" autocomplete="off" required>
+          <div style="font-size:0.72rem;color:#64748B;font-weight:600;margin-top:5px;margin-bottom:14px;display:flex;align-items:center;gap:5px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            Double-check your email — we'll send a verification link here.
+          </div>
+
+          <!-- Password / PIN -->
           <label class="auth-label">Password</label>
-          <div class="pw-wrap" style="position:relative;display:flex;align-items:center;width:100%;">
+          <div class="pw-wrap" id="signupPassWrap" style="position:relative;display:flex;align-items:center;width:100%;">
             <input class="auth-input" type="password" name="password" placeholder="Min. 8 characters" id="signupPassField" minlength="8" autocomplete="new-password" required style="padding-right:46px;flex:1;width:100%;">
             <button type="button" tabindex="-1" style="position:absolute;right:10px;background:transparent;border:none;cursor:pointer;padding:0;display:flex;align-items:center;opacity:0.6;" onclick="togglePasswordVisibility(this)">
               <img src="assets/images/hide.png" alt="Show password" width="28" height="28" style="width:28px;height:28px;object-fit:contain;border-radius:50%;">
             </button>
           </div>
           <label class="auth-label">Confirm Password</label>
-          <div class="pw-wrap" style="position:relative;display:flex;align-items:center;width:100%;">
+          <div class="pw-wrap" id="signupConfirmWrap" style="position:relative;display:flex;align-items:center;width:100%;">
             <input class="auth-input" type="password" placeholder="Re-enter your password" id="signupConfirmPassField" autocomplete="new-password" required style="padding-right:46px;flex:1;width:100%;">
             <button type="button" tabindex="-1" style="position:absolute;right:10px;background:transparent;border:none;cursor:pointer;padding:0;display:flex;align-items:center;opacity:0.6;" onclick="togglePasswordVisibility(this)">
               <img src="assets/images/hide.png" alt="Show password" width="28" height="28" style="width:28px;height:28px;object-fit:contain;border-radius:50%;">
             </button>
           </div>
-          <div style="font-size:.72rem;color:rgba(255,255,255,.38);margin-top:18px;margin-bottom:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;">I am a</div>
-          <div class="auth-role-row">
-            <div class="auth-role-btn selected" id="signup-mgr-btn" onclick="selectSignupRole(this,'manager')">
-              <div class="auth-role-icon"><svg class="icon icon-lg" style="color:var(--brand)"><use href="#icon-shield"/></svg></div>
-              <div class="auth-role-label">Caregiver</div>
-              <div class="auth-role-desc">I manage care</div>
-            </div>
-            <div class="auth-role-btn" id="signup-eld-btn" onclick="selectSignupRole(this,'elder')">
-              <div class="auth-role-icon"><svg class="icon icon-lg" style="color:var(--bee)"><use href="#icon-user-circle"/></svg></div>
-              <div class="auth-role-label">Elder</div>
-              <div class="auth-role-desc">I take medicines</div>
+
+          <!-- Self-managed elder option (only visible when Elder role selected) -->
+          <div id="selfManagedWrap" style="display:none;margin-top:16px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <input type="checkbox" name="self_managed" id="selfManagedCheck" value="1" style="width:18px;height:18px;accent-color:#2E9AB8;flex-shrink:0;cursor:pointer;">
+              <label for="selfManagedCheck" style="font-size:0.82rem;font-weight:600;color:#1E293B;line-height:1.4;cursor:pointer;">
+                I can manage my own account <span style="font-weight:500;color:#94A3B8;">(no caregiver needed)</span>
+              </label>
             </div>
           </div>
+
+          <!-- Terms -->
+          <div style="display:flex;align-items:center;gap:10px;margin-top:16px;margin-bottom:18px;">
+            <input type="checkbox" id="agreeTerms" required style="width:18px;height:18px;accent-color:#2E9AB8;flex-shrink:0;cursor:pointer;">
+            <label for="agreeTerms" style="font-size:0.82rem;font-weight:600;color:#1E293B;line-height:1.4;cursor:pointer;">
+              I agree to the <a href="index.php?page=terms" style="color:#2E9AB8;font-weight:700;text-decoration:none;">Terms of Service</a> and <a href="index.php?page=terms#privacy" style="color:#2E9AB8;font-weight:700;text-decoration:none;">Privacy Policy</a>
+            </label>
+          </div>
+
+          <!-- Submit -->
           <button type="submit" class="auth-btn" id="signupBtn"
             onclick="return validateSignupForm();">
-            Create Account
+            Create account
           </button>
         </form>
       </div>
@@ -268,10 +302,28 @@ function selectLoginRole(el, role) {
 function validateSignupForm() {
   const pass    = document.getElementById('signupPassField').value;
   const confirm = document.getElementById('signupConfirmPassField').value;
-  if (pass !== confirm) {
-    showToast('error', 'Passwords do not match.');
-    document.getElementById('signupConfirmPassField').focus();
-    return false;
+  if (signupRole === 'elder') {
+    if (!/^\d{4}$/.test(pass)) {
+      showToast('error', 'PIN must be exactly 4 digits.');
+      document.getElementById('signupPassField').focus();
+      return false;
+    }
+    if (pass !== confirm) {
+      showToast('error', 'PINs do not match.');
+      document.getElementById('signupConfirmPassField').focus();
+      return false;
+    }
+  } else {
+    if (pass.length < 8) {
+      showToast('error', 'Password must be at least 8 characters.');
+      document.getElementById('signupPassField').focus();
+      return false;
+    }
+    if (pass !== confirm) {
+      showToast('error', 'Passwords do not match.');
+      document.getElementById('signupConfirmPassField').focus();
+      return false;
+    }
   }
   return true;
 }
@@ -288,6 +340,38 @@ function pwFieldDisplay(id, show) {
   document.getElementById('signup-mgr-btn').classList.remove('selected');
   document.getElementById('signup-eld-btn').classList.remove('selected');
   el.classList.add('selected');
+  // Show/hide self-managed checkbox
+  var smWrap = document.getElementById('selfManagedWrap');
+  if (smWrap) smWrap.style.display = (role === 'elder') ? 'block' : 'none';
+  if (role !== 'elder') { var smCheck = document.getElementById('selfManagedCheck'); if (smCheck) smCheck.checked = false; }
+  // Switch password/PIN fields based on role
+  var passField = document.getElementById('signupPassField');
+  var confirmField = document.getElementById('signupConfirmPassField');
+  var passLabel = document.getElementById('signupPassWrap').previousElementSibling;
+  var confirmLabel = document.getElementById('signupConfirmWrap').previousElementSibling;
+  if (role === 'elder') {
+    passField.placeholder = '4-digit PIN';
+    passField.minLength = 4;
+    passField.maxLength = 4;
+    passField.inputMode = 'numeric';
+    passField.pattern = '\\d{4}';
+    confirmField.placeholder = 'Re-enter your PIN';
+    confirmField.maxLength = 4;
+    confirmField.inputMode = 'numeric';
+    if (passLabel) passLabel.textContent = 'PIN';
+    if (confirmLabel) confirmLabel.textContent = 'Confirm PIN';
+  } else {
+    passField.placeholder = 'Min. 8 characters';
+    passField.minLength = 8;
+    passField.removeAttribute('maxLength');
+    passField.inputMode = '';
+    passField.removeAttribute('pattern');
+    confirmField.placeholder = 'Re-enter your password';
+    confirmField.removeAttribute('maxLength');
+    confirmField.inputMode = '';
+    if (passLabel) passLabel.textContent = 'Password';
+    if (confirmLabel) confirmLabel.textContent = 'Confirm Password';
+  }
 }
 const serverFlash = document.getElementById('serverFlash');
 if (serverFlash) {
@@ -326,6 +410,27 @@ document.addEventListener('DOMContentLoaded', function() {
       if (e.target === this) closeForgotModal();
     });
   }
+  // Skip splash and go straight to login if #login hash is present
+  if (window.location.hash === '#login') {
+    var splashEl = document.getElementById('splash');
+    if (splashEl) { splashEl.style.display = 'none'; splashEl.style.opacity = '0'; }
+    var wsEl = document.getElementById('welcomeScreen');
+    if (wsEl) wsEl.style.display = 'none';
+    var asEl = document.getElementById('authScreen');
+    if (asEl) asEl.style.display = 'block';
+    var tabSignin = document.getElementById('tab-signin');
+    if (tabSignin) tabSignin.click();
+  }
+  if (window.location.hash === '#signup') {
+    var splashEl = document.getElementById('splash');
+    if (splashEl) { splashEl.style.display = 'none'; splashEl.style.opacity = '0'; }
+    var wsEl = document.getElementById('welcomeScreen');
+    if (wsEl) wsEl.style.display = 'none';
+    var asEl = document.getElementById('authScreen');
+    if (asEl) asEl.style.display = 'block';
+    var tabSignup = document.getElementById('tab-signup');
+    if (tabSignup) tabSignup.click();
+  }
 });
 </script>
 <div id="forgotModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(10,20,35,0.7);backdrop-filter:blur(8px);align-items:center;justify-content:center;">
@@ -336,8 +441,8 @@ document.addEventListener('DOMContentLoaded', function() {
           <svg class="icon icon-sm" style="color:var(--brand);"><use href="#icon-shield"/></svg>
         </div>
         <div>
-          <div style="font-size:1rem;font-weight:800;color:var(--ink);">Reset Password</div>
-          <div style="font-size:0.75rem;color:var(--muted);">Manager accounts only</div>
+          <div style="font-size:1rem;font-weight:800;color:var(--ink);">Reset Password / PIN</div>
+          <div style="font-size:0.75rem;color:var(--muted);">All account types</div>
         </div>
       </div>
       <button onclick="closeForgotModal()" style="background:transparent;border:none;cursor:pointer;color:var(--muted);">

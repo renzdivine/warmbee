@@ -2,6 +2,19 @@
 <?php require __DIR__ . '/../partials/head.php'; ?>
 <?php require __DIR__ . '/../partials/icons.php'; ?>
 <?php $activeTab = 'profile'; $managerName = htmlspecialchars($manager['name'] ?? $_SESSION['user_name']); ?>
+<?php
+  $setupSecret = $twofa_setup_secret ?? null;
+  $qrDataUri   = null;
+  if ($setupSecret) {
+      $google2fa = new \PragmaRX\Google2FA\Google2FA();
+      $qrDataUri = 'data:image/svg+xml;base64,' . base64_encode(
+          (new \BaconQrCode\Writer(new \BaconQrCode\Renderer\ImageRenderer(
+              new \BaconQrCode\Renderer\RendererStyle\RendererStyle(190),
+              new \BaconQrCode\Renderer\Image\SvgImageBackEnd()
+          )))->writeString($google2fa->getQRCodeUrl('WarmBee', $manager['email'] ?? 'user', $setupSecret))
+      );
+  }
+?>
 <div id="managerApp" style="display:block;">
   <?php include __DIR__ . '/nav.php'; ?>
   <div class="mgr-shell">
@@ -50,6 +63,10 @@
               <div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule);">
                 <div class="tiny text-muted fw-700" style="min-width:100px;">First Name</div>
                 <div class="small fw-700" style="color:var(--ink);flex:1;"><?= htmlspecialchars($manager['first_name'] ?? '—') ?></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule);">
+                <div class="tiny text-muted fw-700" style="min-width:100px;">Middle Name</div>
+                <div class="small fw-700" style="color:var(--ink);flex:1;"><?= htmlspecialchars($manager['middle_name'] ?? $manager['cm_MiddleName'] ?? '') ?: '—' ?></div>
               </div>
               <div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule);">
                 <div class="tiny text-muted fw-700" style="min-width:100px;">Last Name</div>
@@ -111,7 +128,6 @@
 
         </div>
 
-      </div>
     </div>
   </div>
 </div>
@@ -131,7 +147,7 @@
     </div>
     <div style="padding:20px 24px;">
       <div style="font-size:0.82rem;color:var(--muted);margin-bottom:16px;">Scan the QR code with your authenticator app</div>
-    <?php if ($setupSecret && $qrDataUri): ?>
+    <?php if (!empty($setupSecret) && !empty($qrDataUri)): ?>
     <div style="text-align:center;margin-bottom:18px;">
       <div style="display:inline-block;padding:10px;background:#fff;border-radius:12px;border:2px solid var(--rule);box-shadow:0 2px 8px rgba(0,0,0,0.06);"><img src="<?= $qrDataUri ?>" width="190" height="190" alt="2FA QR Code" style="display:block;"></div>
       <div style="margin-top:10px;font-size:0.72rem;color:var(--muted);">Can't scan? Enter this key manually:</div>
@@ -167,9 +183,15 @@
     <div style="padding:16px;text-align:center;">
       <div id="qrReaderContainer" style="width:100%;border-radius:12px;overflow:hidden;margin-bottom:14px;min-height:280px;background:#000;"></div>
       <div id="qrStatus" style="font-size:0.85rem;color:var(--muted);font-weight:600;">Initializing camera...</div>
-      <button onclick="manualCodeEntry()" class="btn btn-ghost btn-sm" style="margin-top:12px;width:100%;">
-        <svg class="icon icon-sm"><use href="#icon-edit"/></svg> Enter code manually
-      </button>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button onclick="importQrPhoto()" class="btn btn-ghost btn-sm" style="flex:1;">
+          <svg class="icon icon-sm"><use href="#icon-camera"/></svg> Import Photo
+        </button>
+        <button onclick="manualCodeEntry()" class="btn btn-ghost btn-sm" style="flex:1;">
+          <svg class="icon icon-sm"><use href="#icon-edit"/></svg> Enter Code
+        </button>
+      </div>
+      <input type="file" id="qrPhotoInput" accept="image/*" style="display:none;" onchange="scanQrFromFile(this)">
     </div>
   </div>
 </div>
@@ -230,6 +252,7 @@
           <div class="form-group"><label class="form-label">First Name <span class="req">*</span></label><input class="form-control" name="first_name" value="<?= htmlspecialchars($manager['first_name'] ?? '') ?>" required></div>
           <div class="form-group"><label class="form-label">Last Name <span class="req">*</span></label><input class="form-control" name="last_name" value="<?= htmlspecialchars($manager['last_name'] ?? '') ?>" required></div>
         </div>
+        <div class="form-group"><label class="form-label">Middle Name</label><input class="form-control" name="middle_name" value="<?= htmlspecialchars($manager['middle_name'] ?? $manager['cm_MiddleName'] ?? '') ?>" placeholder="Optional"></div>
         <div class="form-group"><label class="form-label">Email Address <span class="req">*</span></label><input class="form-control" type="email" name="email" value="<?= htmlspecialchars($manager['email'] ?? '') ?>" required></div>
         <div class="form-group" style="margin-bottom:0;"><label class="form-label">Phone Number</label><input class="form-control" type="tel" name="phone" value="<?= htmlspecialchars($manager['phone'] ?? '') ?>" placeholder="e.g. 09XX-XXX-XXXX"></div>
       </div>
@@ -372,12 +395,31 @@ var qrConfirmEl = document.getElementById('qrConfirmModal');
 if (qrScanEl) qrScanEl.addEventListener('click', function(e) { if (e.target === this) closeQrScanner(); });
 if (qrConfirmEl) qrConfirmEl.addEventListener('click', function(e) { if (e.target === this) dismissQrConfirm(); });
 
+function importQrPhoto() {
+  document.getElementById('qrPhotoInput').click();
+}
+
+function scanQrFromFile(input) {
+  if (!input.files || !input.files[0]) return;
+  loadQrLibrary(function() {
+    var scanner = new Html5Qrcode('qrReaderContainer');
+    scanner.scanFile(input.files[0], true)
+      .then(function(decodedText) {
+        processQrResult(decodedText.trim());
+      })
+      .catch(function() {
+        showToast('error', 'No QR code found in the image. Try another photo.');
+      });
+    input.value = '';
+  });
+}
+
 function open2faModal()  { var m = document.getElementById('twoFaModal'); if (m) m.style.display = 'flex'; }
 function close2faModal() { var m = document.getElementById('twoFaModal'); if (m) m.style.display = 'none'; }
 function cancel2faSetup() { var f = document.getElementById('twoFaCancelForm'); if (f) f.submit(); }
 var twoFaModalEl = document.getElementById('twoFaModal');
 if (twoFaModalEl) twoFaModalEl.addEventListener('click', function(e) { if (e.target === this) close2faModal(); });
-<?php if ($setupSecret && $qrDataUri): ?>document.addEventListener('DOMContentLoaded', open2faModal);<?php endif; ?>
+<?php if (!empty($setupSecret) && !empty($qrDataUri)): ?>document.addEventListener('DOMContentLoaded', open2faModal);<?php endif; ?>
 
 const otpIn = document.getElementById('twoFaOtpInput');
 if (otpIn) otpIn.addEventListener('input', function() { this.value = this.value.replace(/\D/g, '').slice(0, 6); });

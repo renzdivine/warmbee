@@ -3,14 +3,18 @@
 <?php require __DIR__ . '/../partials/icons.php'; ?>
 <style>
 body {
-  background: linear-gradient(145deg, #0F2235 0%, #1A3A55 40%, #0D2840 100%);
+  background: linear-gradient(145deg, #F4F9FF 0%, #E6F0FA 50%, #F5F8FF 100%);
   min-height: 100vh;
 }
 </style>
 <div class="auth-bg-grid"></div>
 <div class="auth-orb-1"></div>
 <div class="auth-orb-2"></div>
-<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;">
+<a href="index.php?page=welcome#login" style="position:fixed;top:16px;left:16px;z-index:100;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.9);backdrop-filter:blur(10px);border:1px solid #E2E8F0;border-radius:100px;padding:10px 18px 10px 14px;font-size:0.82rem;font-weight:700;color:#334155;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,0.06);transition:background 0.15s;">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+  Back to Login
+</a>
+<div class="auth-wrap">
   <div class="auth-card" style="max-width:400px;width:100%;">
     <div class="auth-logo">
       <div class="auth-logo-icon">
@@ -36,7 +40,7 @@ body {
         class="auth-input"
         type="text"
         name="otp"
-        placeholder="000 000"
+        placeholder="000000"
         maxlength="6"
         pattern="[0-9]{6}"
         inputmode="numeric"
@@ -46,7 +50,6 @@ body {
       <button type="submit" class="auth-btn" style="margin-top:20px;">Verify &amp; Sign In</button>
     </form>
     <div style="text-align:center;margin-top:16px;">
-      <a href="index.php?page=welcome" style="font-size:0.82rem;color:var(--muted);text-decoration:none;font-weight:600;">← Back to Login</a>
     </div>
   </div>
 </div>

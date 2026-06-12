@@ -1,8 +1,8 @@
-# WarmBee
+```markdown
+# WarmBee - Smart Medication Management System
 
-A medication management web app for elders and their family caregivers developed using PHP and MySQL.
-
-This system helps families take care of their elders by tracking medicine schedules, sending reminders, and providing an emergency SOS feature with GPS location sharing.
+A web-based Smart Medication Management System developed using PHP and MySQL.
+This system connects family caregivers with elderly users to manage medication schedules, appointments, emergency alerts, and daily wellness through an intuitive and accessible interface.
 
 ---
 
@@ -20,34 +20,18 @@ This system helps families take care of their elders by tracking medicine schedu
 # Installation
 
 ## Requirements
-- XAMPP
-- PHP
-- MySQL
-- Web Browser
+- Web Browser (Chrome, Firefox, Safari)
+- Internet Connection
 
-## Steps to Run
+## Steps to Access
 
-1. Download or clone the repository.
-2. Copy the project folder into the `htdocs` folder and name it `BSIT2A_WarmBee`.
-3. Start Apache and MySQL in XAMPP.
-4. Open phpMyAdmin.
-5. Create a database named
+1. Open your browser and go to:
 
 ```plaintext
-warmbee_db
+https://warmbee.bsit2a.com
 ```
 
-6. Import the SQL file found in the `database` folder or open this URL to auto populate demo data
-
-```plaintext
-http://localhost/BSIT2A_WarmBee/public/seed_demo.php
-```
-
-7. Open your browser and go to
-
-```plaintext
-http://localhost/BSIT2A_WarmBee/public
-```
+2. Register a new account or use the demo credentials below.
 
 ---
 
@@ -55,31 +39,82 @@ http://localhost/BSIT2A_WarmBee/public
 
 ## Demo Accounts
 
-See `demo_credentials.md` for full list of test accounts.
+### Caregiver Account
+
+Email: elisha.hayag@gmail.com
+Password: password123
+
+### Elder Accounts
+
+| Name | Email | PIN |
+|------|-------|-----|
+| Ia Kassandra Bañares | iakassandra.banares@gmail.com | 1234 |
+| Cham Dela Cruz | cham.delacruz@gmail.com | 1234 |
 
 ## How to Use
 
-1. Open the app and create an account as Caregiver or Elder.
-2. As a Caregiver you can add medicines, set schedules, manage appointments, and monitor your elder.
-3. As an Elder you can view your medicines, take doses, and use the Emergency SOS button.
-4. Link accounts using the pairing code found in the Elder profile page.
-5. Both sides share the same data so changes reflect on both accounts.
+1. Login using a caregiver or elder account.
+2. Navigate using the sidebar menu.
+3. Caregivers can manage medicines, set schedules, send messages, and monitor alerts.
+4. Elders receive alarms with voice reminders, confirm doses, and trigger SOS alerts.
+5. Caregivers link to elders using the elder's pairing code (requires elder approval).
 6. Logout after using the system.
 
 ---
 
 # Features
-- Two separate interfaces for Elder and Caregiver
-- Medicine schedule management with day of week selection
-- Medicine alarm with sound and vibration
-- Emergency SOS with 10 second countdown and GPS location
-- Calendar view with color coded dose history
-- Appointment management with reminders
-- Notification system for missed doses and low stock
-- Dark mode and font size settings
-- Profile with QR code for easy account linking
-- Responsive design that works on mobile and desktop
 
+## Authentication & Security
+- Email verification on registration and password reset
+- Two-factor authentication (2FA) for caregivers via Google Authenticator
+- Rate limiting — account lockout after 5 failed login attempts
+- CSRF protection on all form submissions
+- Password hashing with bcrypt
+- Elder-side link approval (caregivers must be accepted before gaining access)
+
+## Caregiver Features
+- Dashboard with real-time elder stats (taken/missed/consistency)
+- Medicine management (add, edit, delete with photo, notes, stock tracking)
+- Medication scheduling (time, days of week, active/inactive)
+- Appointment management with automated reminders (1 day and 1 hour before)
+- Affirmation messaging (real-time delivery to elder)
+- Calendar view with color-coded dose history
+- Notifications (missed doses, SOS alerts, low stock, thank-you responses, missed appointments)
+- Multi-elder management with elder selector
+- Dark mode and accessibility settings
+
+## Elder Features
+- Smart medicine alarms with audio and text-to-speech voice reminders
+- Take, snooze, or skip dose with reason logging
+- Emergency SOS with GPS location sharing and 5-second countdown
+- Real-time message popups from caregivers with TTS
+- Appointment attendance confirmation (Did you attend?)
+- Honey Drops reward system (+10 per dose taken)
+- Calendar view with dose history
+- Notifications (missed doses, low stock, appointments, messages)
+- Connect code and QR code for caregiver linking
+- Dark mode, high contrast, adjustable font sizes
+
+## Self-Managed Elder Mode
+- Full CRUD access to medicines and appointments
+- No caregiver required
+- SOS, messages, and location sharing hidden
+- Alarms and TTS still active
+
+## General
+- Responsive design (desktop and mobile)
+- Smooth page transitions (fade-up animation)
+- Mobile card layout for medicines
+- Real-time polling (messages every 10s, notifications every 10s)
+- Emergency contacts management
+
+---
+
+# Screenshots
+
+
+
+---
 
 # Folder Structure
 
@@ -88,14 +123,21 @@ BSIT2A_WarmBee/
 │── app/
 │   │── controllers/
 │   │── models/
-│   └── views/
+│   │── views/
+│       │── auth/
+│       │── elder/
+│       │── manager/
+│       │── partials/
 │── config/
 │── database/
 │── public/
 │   │── assets/
-│   │── index.php
-│   └── seed_demo.php
+│       │── css/
+│       │── images/
+│       │── js/
+│       │── sounds/
 │── vendor/
+│── .htaccess
 │── composer.json
 │── README.md
 ```
@@ -103,12 +145,14 @@ BSIT2A_WarmBee/
 ---
 
 # Developers
-- HAYAG, ELISHA JESSEL P.
-- BAÑARES, IA KASSANDRA P.
-- DELA CRUZ, JHON ERICH
+- Elisha Jessel P. Hayag
+- Ia Kassandra P. Bañares
+- Jhon Erich Dela Cruz
+- BSIT 2A
 
 ---
 
 # License
 
 This project is for educational purposes only.
+```
